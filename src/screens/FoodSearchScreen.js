@@ -1,3 +1,6 @@
+import {useLocalKey} from '../context/local'
+import {aiAvailable} from '../services/geminiService'
+import {dayKey} from '../utils/training'
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import CustomText from '../components/CustomText';
 import { View, StyleSheet, TextInput, TouchableOpacity, FlatList, Dimensions, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
@@ -24,7 +27,7 @@ export default function FoodSearchScreen({ navigation, route }) {
     const { theme } = useTheme();
     const styles = useMemo(() => getStyles(theme), [theme]);
     const mealSlot = route.params?.mealSlot || 'snack';
-    const date = route.params?.date || new Date().toISOString().split('T')[0];
+    const date = route.params?.date || dayKey(new Date());
     const swapId = route.params?.swapId || null;
     const swapFoodObj = route.params?.swapFoodObj || null;
 
@@ -36,18 +39,19 @@ export default function FoodSearchScreen({ navigation, route }) {
 
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState('all');
-    const [tab, setTab] = useState((aiSuggestions.length > 0 || swapFoodObj) ? 'suggested' : 'search');
+    const [tab, setTab] = useState((aiSuggestions.length > 0 || (swapFoodObj && aiAvailable())) ? 'suggested' : 'search');
     const [selectedFood, setSelectedFood] = useState(null);
     const [selectedServing, setSelectedServing] = useState(1); // index
     const [customGrams, setCustomGrams] = useState('100');
     const [aiSearching, setAiSearching] = useState(false);
     const [aiResult, setAiResult] = useState(null);
-    const [customFoodsLoaded, setCustomFoodsLoaded] = useState(false);
+    const foodKey=useLocalKey('customFoods')
+    const [customFoods,setCustomFoods]=useState([])
     const [smartSwapLoading, setSmartSwapLoading] = useState(false);
 
     // Fetch smart swaps on mount if a swap object was provided
     useEffect(() => {
-        if (swapFoodObj && aiSuggestions.length === 0) {
+        if (aiAvailable() && swapFoodObj && aiSuggestions.length === 0) {
             let isMounted = true;
             const fetchSwaps = async () => {
                 setSmartSwapLoading(true);
@@ -72,7 +76,7 @@ export default function FoodSearchScreen({ navigation, route }) {
 
     // Load custom foods from cache on mount
     useEffect(() => {
-        loadCustomFoods().then(() => setCustomFoodsLoaded(true));
+        loadCustomFoods(foodKey).then(setCustomFoods);
     }, []);
 
     const results = useMemo(() => {
@@ -81,8 +85,8 @@ export default function FoodSearchScreen({ navigation, route }) {
             const q = query.toLowerCase().trim();
             return aiSuggestions.filter(f => f.name.toLowerCase().includes(q));
         }
-        return searchFoods(query, category);
-    }, [query, category, tab, aiSuggestions]);
+        return searchFoods(query,category,customFoods);
+    }, [query, category, tab, aiSuggestions,customFoods]);
 
     const handleSelectFood = useCallback((food) => {
         setSelectedFood(food);
@@ -98,14 +102,14 @@ export default function FoodSearchScreen({ navigation, route }) {
             const food = await analyzeFood(query.trim());
             setAiResult(food);
             // Save to custom foods cache for future searches
-            await addCustomFood(food);
+            setCustomFoods(await addCustomFood(foodKey,food,customFoods));
         } catch (error) {
             Alert.alert('AI Search Failed', 'Could not analyze this food. Please try again.');
             console.warn('[FoodSearch] AI error:', error.message);
         } finally {
             setAiSearching(false);
         }
-    }, [query]);
+    }, [query,customFoods]);
 
     const getMultiplier = () => {
         const opt = SERVING_OPTIONS[selectedServing];
@@ -333,11 +337,11 @@ export default function FoodSearchScreen({ navigation, route }) {
                                 <>
                                     <Ionicons name="search-outline" size={40} color={theme.textTertiary} />
                                     <CustomText style={styles.emptyText}>No foods found for "{query}"</CustomText>
-                                    <TouchableOpacity style={styles.aiSearchBtn} onPress={handleAISearch} activeOpacity={0.85}>
+                                    {aiAvailable()&&<><TouchableOpacity style={styles.aiSearchBtn} onPress={handleAISearch} activeOpacity={0.85}>
                                         <Ionicons name="sparkles" size={18} color={theme.onPrimary} />
                                         <CustomText style={styles.aiSearchText}>SEARCH WITH AI</CustomText>
                                     </TouchableOpacity>
-                                    <CustomText style={styles.aiSearchHint}>AI will analyze nutritional data</CustomText>
+                                    <CustomText style={styles.aiSearchHint}>AI will analyze nutritional data</CustomText></>}
                                 </>
                             ) : (
                                 <>

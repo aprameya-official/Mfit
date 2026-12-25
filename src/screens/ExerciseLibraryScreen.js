@@ -1,3 +1,4 @@
+import {aiAvailable} from '../services/geminiService'
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import CustomText from '../components/CustomText';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground, Image, Modal, TouchableWithoutFeedback, Dimensions, Alert, Linking } from 'react-native';
@@ -641,7 +642,7 @@ export default function ExerciseLibraryScreen({ navigation, route }) {
 
                                     {/* Action Buttons */}
                                     <View style={styles.startWorkoutContainer}>
-                                        <TouchableOpacity style={styles.startButton} activeOpacity={0.8} onPress={() => navigation.navigate('ActiveSession', { workout: activeWorkout })}>
+                                        <TouchableOpacity style={styles.startButton} activeOpacity={0.8} onPress={() => activeWorkout?.exercises?.length?navigation.navigate('ActiveSession', { workout: activeWorkout }):navigation.navigate('FastWorkout')}>
                                             <CustomText style={styles.startButtonText}>START WORKOUT</CustomText>
                                         </TouchableOpacity>
                                     </View>
@@ -654,13 +655,13 @@ export default function ExerciseLibraryScreen({ navigation, route }) {
                             <CustomText style={styles.sectionTitle}>YOUR DAILY WORKOUT</CustomText>
                             <TouchableOpacity
                                 style={styles.ctaCard}
-                                onPress={() => navigation.navigate('OnboardingAIGenerating', { fromDashboard: true })}
+                                onPress={() => aiAvailable()?navigation.navigate('OnboardingAIGenerating', { fromDashboard: true }):navigation.navigate('PlanSettings')}
                             >
                                 <LinearGradient colors={['rgba(57,255,20,0.2)', 'rgba(57,255,20,0.05)']} style={styles.ctaGrad}>
                                     <View style={styles.ctaContent}>
                                         <Ionicons name="sparkles" size={24} color={theme.primary} />
                                         <View style={{ marginLeft: 16, flex: 1 }}>
-                                            <CustomText style={styles.ctaTitle}>Generate Your AI Plan</CustomText>
+                                            <CustomText style={styles.ctaTitle}>{aiAvailable()?'Generate Your AI Plan':'Personalize my plan'}</CustomText>
                                             <CustomText style={styles.ctaSub}>Get personalized workouts tailored to your goals.</CustomText>
                                         </View>
                                         <Ionicons name="chevron-forward" size={20} color={theme.primary} />

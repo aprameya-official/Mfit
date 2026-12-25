@@ -4,7 +4,7 @@ export const PREBUILT_WORKOUTS = {
     beginner: [
         {
             id: 'b1',
-            title: 'Beginner Full Body 3x',
+            title: 'Beginner Full Body',
             badge: 'Beginner',
             duration: '45 min',
             location: 'Large Gym',
@@ -30,12 +30,12 @@ export const PREBUILT_WORKOUTS = {
                             locationAlternatives: { small_gym: 'Lat Pulldown', home_gym: 'Dumbbell Row', bodyweight: 'Inverted Row' }
                         },
                         {
-                            name: 'Dumbbell Shoulder Press', sets: 3, reps: '10-12',
+                            name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '10-12',
                             targetMuscles: ['deltoids', 'triceps'],
                             locationAlternatives: { small_gym: 'Dumbbell Shoulder Press', home_gym: 'Pike Push-ups', bodyweight: 'Pike Push-ups' }
                         },
                         {
-                            name: 'Plank', sets: 3, reps: '30-45 sec',
+                            name: 'Side Plank with Hip Dip', sets: 3, reps: '30-45 sec',
                             targetMuscles: ['core', 'abs'],
                             locationAlternatives: { small_gym: 'Plank', home_gym: 'Plank', bodyweight: 'Plank' }
                         }
@@ -56,7 +56,7 @@ export const PREBUILT_WORKOUTS = {
                             locationAlternatives: { small_gym: 'Dumbbell Lunge', home_gym: 'Walking Lunges', bodyweight: 'Walking Lunges' }
                         },
                         {
-                            name: 'Incline Dumbbell Press', sets: 3, reps: '10-12',
+                            name: 'Incline Dumbbell Bench Press', sets: 3, reps: '10-12',
                             targetMuscles: ['chest', 'deltoids', 'triceps'],
                             locationAlternatives: { small_gym: 'Incline Dumbbell Press', home_gym: 'Decline Push-ups', bodyweight: 'Decline Push-ups' }
                         },
@@ -71,7 +71,7 @@ export const PREBUILT_WORKOUTS = {
                             locationAlternatives: { small_gym: 'Dumbbell Romanian Deadlift', home_gym: 'Single Leg Glute Bridge', bodyweight: 'Single Leg Glute Bridge' }
                         },
                         {
-                            name: 'Crunch', sets: 3, reps: '15-20',
+                            name: 'Sit-Up', sets: 3, reps: '15-20',
                             targetMuscles: ['abs', 'core'],
                             locationAlternatives: { small_gym: 'Crunch', home_gym: 'Crunch', bodyweight: 'Crunch' }
                         }
@@ -92,7 +92,7 @@ export const PREBUILT_WORKOUTS = {
                     title: 'Upper Body Basics',
                     exercises: [
                         { name: 'Machine Chest Press', sets: 3, reps: '10', targetMuscles: ['chest', 'triceps'], locationAlternatives: { bodyweight: 'Push-ups' } },
-                        { name: 'Machine Row', sets: 3, reps: '10', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Superman Holds' } },
+                        { name: 'Seated Machine Row', sets: 3, reps: '10', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Superman Holds' } },
                         { name: 'Dumbbell Lateral Raise', sets: 3, reps: '12', targetMuscles: ['deltoids'], locationAlternatives: { bodyweight: 'Arm Circles' } }
                     ]
                 },
@@ -101,8 +101,8 @@ export const PREBUILT_WORKOUTS = {
                     title: 'Lower Body Basics',
                     exercises: [
                         { name: 'Leg Extension', sets: 3, reps: '12', targetMuscles: ['quadriceps'], locationAlternatives: { bodyweight: 'Bodyweight Squat' } },
-                        { name: 'Leg Curl', sets: 3, reps: '12', targetMuscles: ['hamstring'], locationAlternatives: { bodyweight: 'Glute Bridge' } },
-                        { name: 'Calf Raise Machine', sets: 3, reps: '15', targetMuscles: ['calves'], locationAlternatives: { bodyweight: 'Standing Calf Raise' } }
+                        { name: 'Lying Leg Curl', sets: 3, reps: '12', targetMuscles: ['hamstring'], locationAlternatives: { bodyweight: 'Glute Bridge' } },
+                        { name: 'Standing Calf Raise', sets: 3, reps: '15', targetMuscles: ['calves'], locationAlternatives: { bodyweight: 'Standing Calf Raise' } }
                     ]
                 }
             ]
@@ -111,7 +111,7 @@ export const PREBUILT_WORKOUTS = {
     intermediate: [
         {
             id: 'i1',
-            title: 'Upper / Lower Split 4x',
+            title: 'Upper / Lower Split',
             badge: 'Intermediate',
             duration: '60 min',
             location: 'Large Gym',
@@ -122,19 +122,19 @@ export const PREBUILT_WORKOUTS = {
                     title: 'Upper Strength',
                     exercises: [
                         { name: 'Barbell Bench Press', sets: 4, reps: '5-8', targetMuscles: ['chest', 'triceps', 'deltoids'], locationAlternatives: { bodyweight: 'Decline Push-ups' } },
-                        { name: 'Barbell Row', sets: 4, reps: '5-8', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Inverted Row' } },
+                        { name: 'Barbell Bent-Over Row', sets: 4, reps: '5-8', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Inverted Row' } },
                         { name: 'Overhead Press', sets: 3, reps: '8-10', targetMuscles: ['deltoids', 'triceps'], locationAlternatives: { bodyweight: 'Pike Push-ups' } },
                         { name: 'Lat Pulldown', sets: 3, reps: '8-10', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Pull-ups' } },
-                        { name: 'Cable Tricep Pushdown', sets: 3, reps: '10-15', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Diamond Push-ups' } },
-                        { name: 'Dumbbell Bicep Curl', sets: 3, reps: '10-15', targetMuscles: ['biceps'], locationAlternatives: { bodyweight: 'Chin-ups' } }
+                        { name: 'V-Bar Tricep Pushdown', sets: 3, reps: '10-15', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Diamond Push-ups' } },
+                        { name: 'Alternating Dumbbell Curl', sets: 3, reps: '10-15', targetMuscles: ['biceps'], locationAlternatives: { bodyweight: 'Chin-ups' } }
                     ]
                 },
                 {
                     day: 'Day 2',
                     title: 'Lower Strength',
                     exercises: [
-                        { name: 'Barbell Squat', sets: 4, reps: '5-8', targetMuscles: ['quadriceps', 'gluteal'], locationAlternatives: { bodyweight: 'Pistol Squat Progressions' } },
-                        { name: 'Romanian Deadlift', sets: 4, reps: '8-10', targetMuscles: ['hamstring', 'lower-back'], locationAlternatives: { bodyweight: 'Single Leg Glute Bridge' } },
+                        { name: 'Barbell Back Squat', sets: 4, reps: '5-8', targetMuscles: ['quadriceps', 'gluteal'], locationAlternatives: { bodyweight: 'Pistol Squat Progressions' } },
+                        { name: 'Dumbbell Romanian Deadlift', sets: 4, reps: '8-10', targetMuscles: ['hamstring', 'lower-back'], locationAlternatives: { bodyweight: 'Single Leg Glute Bridge' } },
                         { name: 'Leg Press', sets: 3, reps: '10-12', targetMuscles: ['quadriceps'], locationAlternatives: { bodyweight: 'Bulgarian Split Squat' } },
                         { name: 'Seated Leg Curl', sets: 3, reps: '10-12', targetMuscles: ['hamstring'], locationAlternatives: { bodyweight: 'Sliding Leg Curls' } },
                         { name: 'Standing Calf Raise', sets: 4, reps: '15-20', targetMuscles: ['calves'], locationAlternatives: { bodyweight: 'Single Leg Calf Raise' } }
@@ -154,10 +154,10 @@ export const PREBUILT_WORKOUTS = {
                     day: 'Day 1',
                     title: 'HIIT & Abs',
                     exercises: [
-                        { name: 'Burpees', sets: 4, reps: '15', targetMuscles: ['chest', 'quadriceps', 'core'], locationAlternatives: {} },
-                        { name: 'Mountain Climbers', sets: 4, reps: '40 sec', targetMuscles: ['core', 'deltoids'], locationAlternatives: {} },
-                        { name: 'Hanging Leg Raises', sets: 3, reps: '12-15', targetMuscles: ['abs', 'core'], locationAlternatives: { bodyweight: 'Lying Leg Raises' } },
-                        { name: 'Russian Twists', sets: 3, reps: '20', targetMuscles: ['obliques', 'core'], locationAlternatives: {} }
+                        { name: 'Bodyweight Squat Jump', sets: 4, reps: '15', targetMuscles: ['chest', 'quadriceps', 'core'], locationAlternatives: {} },
+                        { name: 'Cradle Walk', sets: 4, reps: '40 sec', targetMuscles: ['core', 'deltoids'], locationAlternatives: {} },
+                        { name: 'Lying Leg Raise', sets: 3, reps: '12-15', targetMuscles: ['abs', 'core'], locationAlternatives: { bodyweight: 'Lying Leg Raises' } },
+                        { name: '90/90 Hip Crossover', sets: 3, reps: '20', targetMuscles: ['obliques', 'core'], locationAlternatives: {} }
                     ]
                 }
             ]
@@ -177,11 +177,11 @@ export const PREBUILT_WORKOUTS = {
                     title: 'Push Heavy',
                     exercises: [
                         { name: 'Barbell Bench Press', sets: 5, reps: '3-5', targetMuscles: ['chest', 'triceps', 'deltoids'], locationAlternatives: { bodyweight: 'Weighted Dips' } },
-                        { name: 'Seated Dumbbell Press', sets: 4, reps: '8-10', targetMuscles: ['deltoids', 'triceps'], locationAlternatives: { bodyweight: 'Handstand Push-ups' } },
-                        { name: 'Incline Dumbbell Press', sets: 4, reps: '8-10', targetMuscles: ['chest', 'deltoids'], locationAlternatives: { bodyweight: 'Decline Push-ups' } },
+                        { name: 'Seated Dumbbell Shoulder Press', sets: 4, reps: '8-10', targetMuscles: ['deltoids', 'triceps'], locationAlternatives: { bodyweight: 'Handstand Push-ups' } },
+                        { name: 'Incline Dumbbell Bench Press', sets: 4, reps: '8-10', targetMuscles: ['chest', 'deltoids'], locationAlternatives: { bodyweight: 'Decline Push-ups' } },
                         { name: 'Cable Lateral Raise', sets: 4, reps: '12-15', targetMuscles: ['deltoids'], locationAlternatives: { bodyweight: 'Pike Push-ups' } },
-                        { name: 'Overhead Tricep Extension', sets: 4, reps: '10-12', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Tricep Extensions (Bodyweight)' } },
-                        { name: 'Tricep Rope Pushdown', sets: 3, reps: '12-15', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Diamond Push-ups' } }
+                        { name: 'Seated Overhead Dumbbell Extension', sets: 4, reps: '10-12', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Tricep Extensions (Bodyweight)' } },
+                        { name: 'V-Bar Tricep Pushdown', sets: 3, reps: '12-15', targetMuscles: ['triceps'], locationAlternatives: { bodyweight: 'Diamond Push-ups' } }
                     ]
                 },
                 {
@@ -189,23 +189,23 @@ export const PREBUILT_WORKOUTS = {
                     title: 'Pull Heavy',
                     exercises: [
                         { name: 'Barbell Deadlift', sets: 5, reps: '3-5', targetMuscles: ['lower-back', 'hamstring', 'upper-back', 'trapezius'], locationAlternatives: { bodyweight: 'Nordic Curls' } },
-                        { name: 'Weighted Pull-ups', sets: 4, reps: '6-8', targetMuscles: ['upper-back', 'biceps', 'latissimus'], locationAlternatives: { bodyweight: 'Pull-ups' } },
-                        { name: 'Barbell Row', sets: 4, reps: '8-10', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Front Lever Progressions' } },
-                        { name: 'Face Pulls', sets: 4, reps: '12-15', targetMuscles: ['deltoids', 'upper-back'], locationAlternatives: { bodyweight: 'Band Pull-Aparts' } },
-                        { name: 'Barbell Bicep Curl', sets: 4, reps: '8-10', targetMuscles: ['biceps'], locationAlternatives: { bodyweight: 'Chin-ups' } },
-                        { name: 'Hammer Curls', sets: 3, reps: '10-12', targetMuscles: ['biceps', 'forearm'], locationAlternatives: { bodyweight: 'Bodyweight Bicep Curls' } }
+                        { name: 'Wide-Grip Pull-Up', sets: 4, reps: '6-8', targetMuscles: ['upper-back', 'biceps', 'latissimus'], locationAlternatives: { bodyweight: 'Pull-ups' } },
+                        { name: 'Barbell Bent-Over Row', sets: 4, reps: '8-10', targetMuscles: ['upper-back', 'biceps'], locationAlternatives: { bodyweight: 'Front Lever Progressions' } },
+                        { name: 'Cable Face Pull', sets: 4, reps: '12-15', targetMuscles: ['deltoids', 'upper-back'], locationAlternatives: { bodyweight: 'Band Pull-Aparts' } },
+                        { name: 'Standing Barbell Curl', sets: 4, reps: '8-10', targetMuscles: ['biceps'], locationAlternatives: { bodyweight: 'Chin-ups' } },
+                        { name: 'Standing Hammer Curl', sets: 3, reps: '10-12', targetMuscles: ['biceps', 'forearm'], locationAlternatives: { bodyweight: 'Bodyweight Bicep Curls' } }
                     ]
                 },
                 {
                     day: 'Day 3',
                     title: 'Legs Heavy',
                     exercises: [
-                        { name: 'Barbell Squat', sets: 5, reps: '3-5', targetMuscles: ['quadriceps', 'gluteal'], locationAlternatives: { bodyweight: 'Pistol Squats' } },
+                        { name: 'Barbell Back Squat', sets: 5, reps: '3-5', targetMuscles: ['quadriceps', 'gluteal'], locationAlternatives: { bodyweight: 'Pistol Squats' } },
                         { name: 'Leg Press', sets: 4, reps: '8-10', targetMuscles: ['quadriceps', 'gluteal'], locationAlternatives: { bodyweight: 'Bulgarian Split Squats' } },
-                        { name: 'Romanian Deadlift', sets: 4, reps: '8-10', targetMuscles: ['hamstring', 'lower-back'], locationAlternatives: { bodyweight: 'Single Leg RDL' } },
+                        { name: 'Dumbbell Romanian Deadlift', sets: 4, reps: '8-10', targetMuscles: ['hamstring', 'lower-back'], locationAlternatives: { bodyweight: 'Single Leg RDL' } },
                         { name: 'Leg Extension', sets: 3, reps: '12-15', targetMuscles: ['quadriceps'], locationAlternatives: { bodyweight: 'Sissy Squats' } },
                         { name: 'Seated Calf Raise', sets: 4, reps: '15-20', targetMuscles: ['calves'], locationAlternatives: { bodyweight: 'Single Leg Calf Raise' } },
-                        { name: 'Hanging Leg Raises', sets: 4, reps: '15', targetMuscles: ['abs', 'core'], locationAlternatives: { bodyweight: 'Hanging Leg Raises' } }
+                        { name: 'Lying Leg Raise', sets: 4, reps: '15', targetMuscles: ['abs', 'core'], locationAlternatives: { bodyweight: 'Hanging Leg Raises' } }
                     ]
                 }
             ]
@@ -222,9 +222,9 @@ export const PREBUILT_WORKOUTS = {
                     day: 'Day 1',
                     title: 'Olympic Lifts',
                     exercises: [
-                        { name: 'Power Clean', sets: 5, reps: '3', targetMuscles: ['quadriceps', 'trapezius', 'gluteal', 'lower-back'], locationAlternatives: { bodyweight: 'Broad Jumps' } },
-                        { name: 'Push Press', sets: 4, reps: '5', targetMuscles: ['deltoids', 'triceps', 'quadriceps'], locationAlternatives: { bodyweight: 'Explosive Push-ups' } },
-                        { name: 'Box Jumps', sets: 5, reps: '5', targetMuscles: ['quadriceps', 'calves', 'gluteal'], locationAlternatives: {} }
+                        { name: 'Barbell Thruster', sets: 5, reps: '3', targetMuscles: ['quadriceps', 'trapezius', 'gluteal', 'lower-back'], locationAlternatives: { bodyweight: 'Broad Jumps' } },
+                        { name: 'Overhead Press', sets: 4, reps: '5', targetMuscles: ['deltoids', 'triceps', 'quadriceps'], locationAlternatives: { bodyweight: 'Explosive Push-ups' } },
+                        { name: 'Bodyweight Squat Jump', sets: 5, reps: '5', targetMuscles: ['quadriceps', 'calves', 'gluteal'], locationAlternatives: {} }
                     ]
                 }
             ]

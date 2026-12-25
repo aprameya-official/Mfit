@@ -1,3 +1,4 @@
+import {aiAvailable} from '../services/geminiService'
 import React, { useState, useMemo, useEffect } from 'react';
 import CustomText from '../components/CustomText';
 import {
@@ -1099,7 +1100,7 @@ export default function ProgressScreen({ navigation, route }) {
                         )}
                     </LinearGradient>
 
-                    {/* ─── Physique History (AI Vision) ─── */}
+                    {aiAvailable()&&<>{/* ─── Physique History (AI Vision) ─── */}
                     <View style={styles.sectionHeaderRow}>
                         <CustomText style={styles.sectionTitle}>Physique History</CustomText>
                         <TouchableOpacity onPress={() => navigation.navigate('PhysiqueScanner')}>
@@ -1159,7 +1160,7 @@ export default function ProgressScreen({ navigation, route }) {
                         )}
                     </LinearGradient>
 
-                    {/* ─── Consistency Heatmap ─── */}
+                    </>}{/* ─── Consistency Heatmap ─── */}
                     <CustomText style={styles.sectionTitle}>Consistency</CustomText>
                     <LinearGradient colors={['rgba(57,255,20,0.08)', 'rgba(57,255,20,0.01)']} style={[styles.biPremiumCard, { minHeight: 0, padding: 16, marginBottom: 16 }]}>
                         <View style={styles.heatmapGrid}>
@@ -1188,7 +1189,7 @@ export default function ProgressScreen({ navigation, route }) {
                         </View>
                     </LinearGradient>
 
-                    {/* ─── AI Progress Insights ─── */}
+                    {aiAvailable()&&<>{/* ─── AI Progress Insights ─── */}
                     <View style={styles.insightCard}>
                         <View style={styles.insightHeader}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -1226,7 +1227,7 @@ export default function ProgressScreen({ navigation, route }) {
                         )}
                     </View>
 
-                    <View style={{ height: 120 }} />
+                    </>}<View style={{ height: 120 }} />
                 </ScrollView>
             </SafeAreaView>
         </View>

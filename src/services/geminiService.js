@@ -3,13 +3,21 @@
  * Generates personalized workout and meal plans using Google's Gemini 2.5 Flash API.
  */
 
-import Constants from 'expo-constants';
+import {auth} from '../config/firebase';
 import { getExerciseByName, getAllExerciseNames } from './exerciseDbService';
 
-const GEMINI_API_KEY = Constants.expoConfig?.extra?.geminiApiKey;
-const GEMINI_MODEL = 'gemini-2.5-flash';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-
+const endpoint=process.env.EXPO_PUBLIC_MFIT_PLANNER_URL
+export function aiAvailable(){
+ return !!(endpoint?.startsWith('https://') && auth?.currentUser?.emailVerified)
+}
+async function callPlanner(options){
+ if(!aiAvailable())throw new Error('Planner requires a verified account and a configured backend')
+ const token=await auth.currentUser.getIdToken()
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),65000)
+ try{return await fetch(endpoint,{...options,signal:controller.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}})}
+ finally{clearTimeout(timer)}
+}
 /**
  * Build the expert-level system prompt for Gemini
  */
@@ -223,13 +231,11 @@ export async function generatePlan(prefs) {
             if (attempt > 0) {
                 // Exponential backoff: 2s, 4s
                 const delay = Math.pow(2, attempt) * 1000;
-                console.log(`Retry attempt ${attempt} after ${delay}ms...`);
+
                 await new Promise(r => setTimeout(r, delay));
             }
 
-            console.log(`[GeminiService] Calling API (attempt ${attempt + 1}/${MAX_RETRIES + 1})...`);
-
-            const response = await fetch(GEMINI_ENDPOINT, {
+            const response = await callPlanner({
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -255,7 +261,6 @@ export async function generatePlan(prefs) {
 
             if (!response.ok) {
                 const errorText = await response.text();
-                console.error(`[GeminiService] API error ${response.status}:`, errorText);
 
                 // If rate limited (429), throw immediately so user can see retry button
                 if (response.status === 429) {
@@ -273,7 +278,7 @@ export async function generatePlan(prefs) {
 
             // Check for blocked / no candidates
             if (!data.candidates || data.candidates.length === 0) {
-                console.error('[GeminiService] No candidates in response:', JSON.stringify(data).substring(0, 500));
+
                 if (data.promptFeedback?.blockReason) {
                     throw new Error(`Request blocked: ${data.promptFeedback.blockReason}`);
                 }
@@ -283,7 +288,6 @@ export async function generatePlan(prefs) {
             // Check finish reason
             const candidate = data.candidates[0];
             const finishReason = candidate.finishReason;
-            console.log('[GeminiService] Finish reason:', finishReason);
 
             // Extract the text content — handle multi-part responses (Gemini 2.5 may return thought + text parts)
             const parts = candidate?.content?.parts || [];
@@ -292,15 +296,13 @@ export async function generatePlan(prefs) {
                 .map(p => p.text)
                 .join('');
             if (!textContent) {
-                console.error('[GeminiService] No text in candidate parts:', JSON.stringify(parts).substring(0, 500));
+
                 if (attempt < MAX_RETRIES) {
                     lastError = new Error('Empty response from Gemini');
                     continue;
                 }
                 throw new Error('No content in Gemini response');
             }
-
-            console.log('[GeminiService] Response length:', textContent.length, 'chars');
 
             // Parse the JSON from the response
             let cleanedText = textContent.trim();
@@ -320,12 +322,11 @@ export async function generatePlan(prefs) {
             try {
                 plan = JSON.parse(cleanedText);
             } catch (parseError) {
-                console.error('[GeminiService] JSON parse failed, text starts with:', cleanedText.substring(0, 200));
-                console.error('[GeminiService] JSON parse failed, text ends with:', cleanedText.substring(cleanedText.length - 200));
+
 
                 // If truncated (MAX_TOKENS hit or STOP not reached), retry with shorter prompt
                 if (finishReason === 'MAX_TOKENS' || finishReason === 'LENGTH') {
-                    console.warn('[GeminiService] Response was truncated! Retrying...');
+
                     if (attempt < MAX_RETRIES) {
                         lastError = new Error('Response was truncated');
                         continue;
@@ -337,7 +338,7 @@ export async function generatePlan(prefs) {
 
             // Validate the plan has the expected structure
             if (!plan.summary || !plan.workoutPlan || !plan.mealPlan) {
-                console.warn('[GeminiService] Plan is missing expected fields:', Object.keys(plan));
+
                 // Still return it — partial plans are better than no plans
             }
 
@@ -358,10 +359,9 @@ export async function generatePlan(prefs) {
                     }
                 }
             } catch (postErr) {
-                console.error('[GeminiService] Error attaching ExerciseDB data:', postErr);
+
             }
 
-            console.log('[GeminiService] Plan generated successfully!');
             return plan;
 
         } catch (error) {
@@ -370,7 +370,7 @@ export async function generatePlan(prefs) {
             if (error.message.includes('429') || attempt >= MAX_RETRIES) {
                 throw error;
             }
-            console.warn(`[GeminiService] Attempt ${attempt + 1} failed:`, error.message);
+
         }
     }
 
@@ -496,13 +496,11 @@ export async function generateDailyPlan(prefs, history) {
         try {
             if (attempt > 0) {
                 const delay = Math.pow(2, attempt) * 1000;
-                console.log(`[GeminiService][Daily] Retry ${attempt} after ${delay}ms...`);
+
                 await new Promise(r => setTimeout(r, delay));
             }
 
-            console.log(`[GeminiService][Daily] Calling API (attempt ${attempt + 1})...`);
-
-            const response = await fetch(GEMINI_ENDPOINT, {
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -520,7 +518,7 @@ export async function generateDailyPlan(prefs, history) {
 
             if (!response.ok) {
                 const errorText = await response.text();
-                console.error(`[GeminiService][Daily] API error ${response.status}:`, errorText);
+
                 if (response.status === 429) throw new Error('429 Rate limit exceeded');
                 if (response.status >= 500 && attempt < MAX_RETRIES) {
                     lastError = new Error(`API returned ${response.status}`);
@@ -561,16 +559,15 @@ export async function generateDailyPlan(prefs, history) {
                     }
                 }
             } catch (postErr) {
-                console.error('[GeminiService][Daily] Error attaching ExerciseDB data:', postErr);
+
             }
 
-            console.log('[GeminiService][Daily] Plan generated successfully!');
             return dailyPlan;
 
         } catch (error) {
             lastError = error;
             if (error.message.includes('429') || attempt >= MAX_RETRIES) throw error;
-            console.warn(`[GeminiService][Daily] Attempt ${attempt + 1} failed:`, error.message);
+
         }
     }
     throw lastError || new Error('Failed to generate daily plan');
@@ -619,8 +616,8 @@ RULES:
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
         try {
-            console.log(`[GeminiService][Food] Attempt ${attempt + 1} for "${foodName}"`);
-            const response = await fetch(GEMINI_ENDPOINT, {
+
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -650,8 +647,6 @@ RULES:
                 throw new Error('Invalid food data structure from AI');
             }
 
-            console.log(`[GeminiService][Food] Success: ${foodData.name} - ${foodData.calories} kcal`);
-
             // Ensure all micro fields exist with defaults
             return {
                 fiber: 0, sugar: 0, sodium: 0, calcium: 0, vitaminD: 0,
@@ -664,7 +659,7 @@ RULES:
 
         } catch (error) {
             lastError = error;
-            console.warn(`[GeminiService][Food] Attempt ${attempt + 1} failed:`, error.message);
+
             if (attempt >= MAX_RETRIES) throw error;
             // Wait a bit before retry
             await new Promise(r => setTimeout(r, 1000));
@@ -717,8 +712,8 @@ RULES:
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
         try {
-            console.log(`[GeminiService][Vision] Attempt ${attempt + 1} analyzing food image...`);
-            const response = await fetch(GEMINI_ENDPOINT, {
+
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -760,8 +755,6 @@ RULES:
                 throw new Error('Invalid vision data structure from AI');
             }
 
-            console.log(`[GeminiService][Vision] Success: ${foodData.name} - ${foodData.calories} kcal`);
-
             // Ensure all micro fields exist with defaults
             return {
                 fiber: 0, sugar: 0, sodium: 0, calcium: 0, vitaminD: 0,
@@ -776,7 +769,7 @@ RULES:
 
         } catch (error) {
             lastError = error;
-            console.warn(`[GeminiService][Vision] Attempt ${attempt + 1} failed:`, error.message);
+
             if (attempt >= MAX_RETRIES) throw error;
             await new Promise(r => setTimeout(r, 1000));
         }
@@ -796,7 +789,7 @@ export async function analyzeFoodRealtime(base64Image) {
     Be extremely concise. If no food is clear, return {"name": null, "calories": 0}.`;
 
     try {
-        const response = await fetch(GEMINI_ENDPOINT, {
+        const response = await callPlanner({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -880,8 +873,8 @@ Return ONLY the JSON array. Do not wrap in markdown or explain.`;
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
         try {
-            console.log(`[GeminiService][Swaps] Generating swaps for "${swappedFood.name}" (Attempt ${attempt + 1})...`);
-            const response = await fetch(GEMINI_ENDPOINT, {
+
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -950,12 +943,11 @@ Return ONLY the JSON array. Do not wrap in markdown or explain.`;
                 isAISuggested: true,
             }));
 
-            console.log(`[GeminiService][Swaps] Successfully generated ${formattedSwaps.length} smart swaps.`);
             return formattedSwaps;
 
         } catch (error) {
             lastError = error;
-            console.warn(`[GeminiService][Swaps] Attempt ${attempt + 1} failed:`, error.message);
+
             if (attempt >= MAX_RETRIES) throw error;
             await new Promise(r => setTimeout(r, 1000));
         }
@@ -1012,7 +1004,7 @@ Return ONLY the JSON array, no explanation, no markdown.`;
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
         try {
-            const response = await fetch(GEMINI_ENDPOINT, {
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1081,8 +1073,8 @@ RULES:
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
         try {
-            console.log(`[GeminiService][Physique] Attempt ${attempt + 1} analyzing physique image...`);
-            const response = await fetch(GEMINI_ENDPOINT, {
+
+            const response = await callPlanner({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1124,18 +1116,15 @@ RULES:
             const candidate = data?.candidates?.[0];
             if (!candidate) {
                 const blockReason = data?.promptFeedback?.blockReason;
-                console.error('[GeminiService][Physique] No candidates. Block reason:', blockReason);
+
                 throw new Error(blockReason ? `Blocked: ${blockReason}` : 'No candidates in response');
             }
 
             const finishReason = candidate.finishReason;
-            console.log('[GeminiService][Physique] Finish reason:', finishReason);
 
             const parts = candidate?.content?.parts || [];
             const textContent = parts.filter(p => p.text && !p.thought).map(p => p.text).join('');
             if (!textContent) throw new Error('Empty response from Gemini Vision');
-
-            console.log('[GeminiService][Physique] Response length:', textContent.length, 'chars');
 
             let cleanedText = textContent.trim();
             if (cleanedText.startsWith('```json')) cleanedText = cleanedText.slice(7);
@@ -1147,7 +1136,7 @@ RULES:
             try {
                 analysisData = JSON.parse(cleanedText);
             } catch (parseError) {
-                console.warn('[GeminiService][Physique] JSON parse failed. Full text:', cleanedText);
+
                 // Aggressively repair truncated JSON
                 try {
                     let r = cleanedText.trim();
@@ -1166,9 +1155,9 @@ RULES:
                     for (let i = 0; i < openBrackets - closeBrackets; i++) r += ']';
                     for (let i = 0; i < openBraces - closeBraces; i++) r += '}';
                     analysisData = JSON.parse(r);
-                    console.log('[GeminiService][Physique] Repaired truncated JSON successfully');
+
                 } catch (e) {
-                    console.error('[GeminiService][Physique] Repair also failed:', e.message);
+
                     throw parseError;
                 }
             }
@@ -1183,12 +1172,11 @@ RULES:
                 throw new Error('Invalid physique data structure from AI');
             }
 
-            console.log(`[GeminiService][Physique] Success: BF% ~ ${analysisData.estimatedBodyFatPct}%`);
             return analysisData;
 
         } catch (error) {
             lastError = error;
-            console.warn(`[GeminiService][Physique] Attempt ${attempt + 1} failed:`, error.message);
+
             if (attempt >= MAX_RETRIES) throw error;
             await new Promise(r => setTimeout(r, 1000));
         }

@@ -1,3 +1,5 @@
+import {sendPasswordResetEmail} from 'firebase/auth'
+import {auth} from '../config/firebase'
 import { useTheme } from '../context/ThemeContext';
 import React, { useState, useMemo } from 'react';
 import CustomText from '../components/CustomText';
@@ -129,7 +131,8 @@ export default function LoginScreen({ navigation }) {
                         {loading ? (
                             <ActivityIndicator size="large" color={GREEN} />
                         ) : (
-                            <GreenButton label="LOG IN" onPress={handleLogin} />
+                            <><TouchableOpacity onPress={async()=>{if(!email.trim())return Alert.alert('Enter your email first');try{await sendPasswordResetEmail(auth,email.trim());Alert.alert('Check your inbox','If an account exists, a reset link will arrive shortly.')}catch{Alert.alert('Could not send reset link','Check the email address and try again.')}}}><CustomText style={{color:theme.primary,paddingVertical:14}}>Forgot password?</CustomText></TouchableOpacity>
+                            <GreenButton label="LOG IN" onPress={handleLogin} /></>
                         )}
 
                         <View style={styles.separator}>

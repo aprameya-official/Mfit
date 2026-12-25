@@ -1,3 +1,12 @@
+import Exchange from '../training/Exchange';
+import Ready from '../training/Ready';
+import Recovery from '../training/Recovery';
+import { Exercises, Detail } from '../training/Exercises';
+import Targets from '../training/Targets';
+import { Plan, Settings } from '../training/Plan';
+import { Library, Program, Routine } from '../training/Library';
+import Trends from '../training/Trends';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -62,14 +71,13 @@ import NotificationsScreen from '../screens/NotificationsScreen';
 import ConnectedDevicesScreen from '../screens/ConnectedDevicesScreen';
 import HelpCenterScreen from '../screens/HelpCenterScreen';
 import ContactUsScreen from '../screens/ContactUsScreen';
-import ExerciseDetailScreen from '../screens/ExerciseDetailScreen';
+
 import FoodSearchScreen from '../screens/FoodSearchScreen';
 import WaterLoggingScreen from '../screens/WaterLoggingScreen';
 import WeightLoggingScreen from '../screens/WeightLoggingScreen';
 import PhysiqueScannerScreen from '../screens/PhysiqueScannerScreen';
 import PhysiqueAnalysisScreen from '../screens/PhysiqueAnalysisScreen';
 import FastWorkoutScreen from '../screens/FastWorkoutScreen';
-import CustomWorkoutScreen from '../screens/CustomWorkoutScreen';
 
 const AuthStackNav = createStackNavigator();
 const OnboardingStackNav = createStackNavigator();
@@ -77,196 +85,213 @@ const AppStackNav = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const tabConfig = {
-    Home: { icon: 'home', iconOutline: 'home-outline' },
-    Workout: { icon: 'barbell', iconOutline: 'barbell-outline' },
-    Progress: { icon: 'stats-chart', iconOutline: 'stats-chart-outline' },
-    Diet: { icon: 'restaurant', iconOutline: 'restaurant-outline' },
+  Home: { icon: 'barbell', iconOutline: 'barbell-outline' },
+  Exercises: { icon: 'body', iconOutline: 'body-outline' },
+  Account: { icon: 'person', iconOutline: 'person-outline' },
+  Progress: { icon: 'stats-chart', iconOutline: 'stats-chart-outline' },
+  Diet: { icon: 'restaurant', iconOutline: 'restaurant-outline' },
 };
 
 function DashboardTabs() {
-    const { theme } = useTheme();
-    return (
-        <Tab.Navigator
-            screenOptions={({ route }) => ({
-                headerShown: false,
-                tabBarIcon: ({ focused, color, size }) => {
-                    const cfg = tabConfig[route.name];
-                    return <Ionicons name={focused ? cfg.icon : cfg.iconOutline} size={22} color={color} />;
-                },
-                tabBarStyle: {
-                    backgroundColor: theme.tabBarBg,
-                    borderTopWidth: 1,
-                    borderTopColor: theme.border,
-                    height: 84,
-                    paddingBottom: 24,
-                    paddingTop: 12,
-                },
-                tabBarActiveTintColor: theme.primary,
-                tabBarInactiveTintColor: theme.tabBarInactive,
-                tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
-            })}
-        >
-            <Tab.Screen
-                name="Home"
-                component={DashboardScreen}
-            />
-            <Tab.Screen
-                name="Workout"
-                component={ExerciseLibraryScreen}
-                listeners={({ navigation, route }) => ({
-                    tabPress: (e) => {
-                        e.preventDefault();
-                        navigation.navigate(route.name, { reset: Date.now() });
-                    },
-                })}
-            />
-            <Tab.Screen
-                name="Progress"
-                component={ProgressScreen}
-                listeners={({ navigation, route }) => ({
-                    tabPress: (e) => {
-                        e.preventDefault();
-                        navigation.navigate(route.name, { reset: Date.now() });
-                    },
-                })}
-            />
-            <Tab.Screen
-                name="Diet"
-                component={NutritionPlanScreen}
-                listeners={({ navigation, route }) => ({
-                    tabPress: (e) => {
-                        e.preventDefault();
-                        navigation.navigate(route.name, { reset: Date.now() });
-                    },
-                })}
-            />
-        </Tab.Navigator>
-    );
+  const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: ({ focused, color, size }) => {
+          const cfg = tabConfig[route.name];
+          return <Ionicons name={focused ? cfg.icon : cfg.iconOutline} size={22} color={color} />;
+        },
+        tabBarStyle: {
+          backgroundColor: theme.tabBarBg,
+          borderTopWidth: 1,
+          borderTopColor: theme.border,
+          height: 62 + Math.max(insets.bottom, 8),
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 12,
+        },
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.tabBarInactive,
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+      })}
+    >
+      <Tab.Screen name="Home" component={Plan} options={{ title: 'My plan' }} />
+      <Tab.Screen name="Progress" component={Trends} />
+      <Tab.Screen name="Exercises" component={Exercises} />
+      <Tab.Screen name="Account" component={ProfileScreen} options={{ title: 'Profile' }} />
+    </Tab.Navigator>
+  );
 }
 
 function AuthStack() {
-    const { theme } = useTheme();
-    return (
-        <AuthStackNav.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: theme.navCardBg } }}>
-            <AuthStackNav.Screen name="Splash" component={SplashScreen} />
-            <AuthStackNav.Screen name="OnboardingWelcome" component={WelcomeScreen} />
-            <AuthStackNav.Screen name="SignUp" component={SignUpScreen} />
-            <AuthStackNav.Screen name="Login" component={LoginScreen} />
-        </AuthStackNav.Navigator>
-    );
+  const { theme } = useTheme();
+  return (
+    <AuthStackNav.Navigator
+      screenOptions={{
+        headerShown: false,
+        cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
+        headerStyle: { backgroundColor: theme.navCardBg },
+        headerTintColor: theme.textPrimary,
+      }}
+    >
+      <AuthStackNav.Screen name="Splash" component={SplashScreen} />
+      <AuthStackNav.Screen name="OnboardingWelcome" component={WelcomeScreen} />
+      <AuthStackNav.Screen name="SignUp" component={SignUpScreen} />
+      <AuthStackNav.Screen name="Login" component={LoginScreen} />
+    </AuthStackNav.Navigator>
+  );
 }
 
 function OnboardingStack() {
-    const { prefs } = useOnboarding();
-    const { theme } = useTheme();
+  const { prefs } = useOnboarding();
+  const { theme } = useTheme();
 
-    return (
-        <OnboardingStackNav.Navigator
-            initialRouteName={prefs.lastOnboardingScreen || 'OnboardingGender'}
-            screenOptions={{ headerShown: false, cardStyle: { backgroundColor: theme.navCardBg } }}
-        >
-            <OnboardingStackNav.Screen name="OnboardingGender" component={GenderScreen} />
-            <OnboardingStackNav.Screen name="OnboardingExperience" component={ExperienceScreen} />
-            <OnboardingStackNav.Screen name="OnboardingFrequency" component={WorkoutFrequencyScreen} />
-            <OnboardingStackNav.Screen name="OnboardingGoal" component={FitnessGoalScreen} />
-            <OnboardingStackNav.Screen name="OnboardingLocation" component={WorkoutLocationScreen} />
-            <OnboardingStackNav.Screen name="OnboardingFocusAreas" component={FocusAreasScreen} />
-            <OnboardingStackNav.Screen name="OnboardingMotivational" component={MotivationalScreen} />
-            <OnboardingStackNav.Screen name="OnboardingHealthConnect" component={HealthConnectScreen} />
-            <OnboardingStackNav.Screen name="OnboardingAge" component={AgeScreen} />
-            <OnboardingStackNav.Screen name="OnboardingHeight" component={HeightScreen} />
-            <OnboardingStackNav.Screen name="OnboardingWeight" component={WeightScreen} />
-            <OnboardingStackNav.Screen name="OnboardingGoalWeight" component={GoalWeightScreen} />
-            <OnboardingStackNav.Screen name="OnboardingDietary" component={DietaryPreferenceScreen} />
-            <OnboardingStackNav.Screen name="OnboardingAllergies" component={FoodAllergiesScreen} />
-            <OnboardingStackNav.Screen name="OnboardingPrediction" component={PredictionScreen} />
-            <OnboardingStackNav.Screen name="OnboardingWorkoutDays" component={WorkoutDaysScreen} />
-            <OnboardingStackNav.Screen name="OnboardingDuration" component={WorkoutDurationScreen} />
-            <OnboardingStackNav.Screen name="OnboardingPlanType" component={PlanTypeScreen} />
-            <OnboardingStackNav.Screen name="OnboardingSocialProof" component={SocialProofScreen} />
-            <OnboardingStackNav.Screen name="OnboardingMotivation1" component={MotivationalQuestion1} />
-            <OnboardingStackNav.Screen name="OnboardingMotivation2" component={MotivationalQuestion2} />
-            <OnboardingStackNav.Screen name="OnboardingReviews" component={ReviewsScreen} />
-            <OnboardingStackNav.Screen name="OnboardingAIGenerating" component={AIGeneratingScreen} />
-            <OnboardingStackNav.Screen name="OnboardingPlanReady" component={PlanReadyScreen} />
-            <OnboardingStackNav.Screen name="OnboardingReminder" component={ReminderScreen} />
-        </OnboardingStackNav.Navigator>
-    );
+  return (
+    <OnboardingStackNav.Navigator
+      initialRouteName={prefs.lastOnboardingScreen || 'OnboardingGender'}
+      screenOptions={{
+        headerShown: false,
+        cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
+        headerStyle: { backgroundColor: theme.navCardBg },
+        headerTintColor: theme.textPrimary,
+      }}
+    >
+      <OnboardingStackNav.Screen name="OnboardingGender" component={GenderScreen} />
+      <OnboardingStackNav.Screen name="OnboardingExperience" component={ExperienceScreen} />
+      <OnboardingStackNav.Screen name="OnboardingFrequency" component={WorkoutFrequencyScreen} />
+      <OnboardingStackNav.Screen name="OnboardingGoal" component={FitnessGoalScreen} />
+      <OnboardingStackNav.Screen name="OnboardingLocation" component={WorkoutLocationScreen} />
+      <OnboardingStackNav.Screen name="OnboardingFocusAreas" component={FocusAreasScreen} />
+      <OnboardingStackNav.Screen name="OnboardingMotivational" component={MotivationalScreen} />
+      <OnboardingStackNav.Screen name="OnboardingHealthConnect" component={HealthConnectScreen} />
+      <OnboardingStackNav.Screen name="OnboardingAge" component={AgeScreen} />
+      <OnboardingStackNav.Screen name="OnboardingHeight" component={HeightScreen} />
+      <OnboardingStackNav.Screen name="OnboardingWeight" component={WeightScreen} />
+      <OnboardingStackNav.Screen name="OnboardingGoalWeight" component={GoalWeightScreen} />
+      <OnboardingStackNav.Screen name="OnboardingDietary" component={DietaryPreferenceScreen} />
+      <OnboardingStackNav.Screen name="OnboardingAllergies" component={FoodAllergiesScreen} />
+      <OnboardingStackNav.Screen name="OnboardingPrediction" component={PredictionScreen} />
+      <OnboardingStackNav.Screen name="OnboardingWorkoutDays" component={WorkoutDaysScreen} />
+      <OnboardingStackNav.Screen name="OnboardingDuration" component={WorkoutDurationScreen} />
+      <OnboardingStackNav.Screen name="Ready" component={Ready} />
+      <OnboardingStackNav.Screen name="OnboardingPlanType" component={PlanTypeScreen} />
+      <OnboardingStackNav.Screen name="OnboardingSocialProof" component={SocialProofScreen} />
+      <OnboardingStackNav.Screen name="OnboardingMotivation1" component={MotivationalQuestion1} />
+      <OnboardingStackNav.Screen name="OnboardingMotivation2" component={MotivationalQuestion2} />
+      <OnboardingStackNav.Screen name="OnboardingReviews" component={ReviewsScreen} />
+      <OnboardingStackNav.Screen name="OnboardingAIGenerating" component={AIGeneratingScreen} />
+      <OnboardingStackNav.Screen name="OnboardingPlanReady" component={PlanReadyScreen} />
+      <OnboardingStackNav.Screen name="OnboardingReminder" component={ReminderScreen} />
+    </OnboardingStackNav.Navigator>
+  );
 }
 
 function AppStack() {
-    const { theme } = useTheme();
-    return (
-        <AppStackNav.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: theme.navCardBg } }}>
-            <AppStackNav.Screen name="Dashboard" component={DashboardTabs} />
-            <AppStackNav.Screen name="WorkoutDetails" component={WorkoutDetailsScreen} />
-            <AppStackNav.Screen name="ActiveSession" component={ActiveSessionScreen} />
-            <AppStackNav.Screen name="WorkoutSuccess" component={WorkoutSuccessScreen} />
-            <AppStackNav.Screen name="FoodScanner" component={FoodScannerScreen} />
-            <AppStackNav.Screen name="NutritionalAnalysis" component={NutritionalAnalysisScreen} />
-            <AppStackNav.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} />
-            <AppStackNav.Screen name="NutritionPlan" component={NutritionPlanScreen} />
-            <AppStackNav.Screen name="FoodSearch" component={FoodSearchScreen} />
-            <AppStackNav.Screen name="FastWorkout" component={FastWorkoutScreen} />
-            <AppStackNav.Screen name="CustomWorkout" component={CustomWorkoutScreen} />
-            <AppStackNav.Screen name="Profile" component={ProfileScreen} />
-            <AppStackNav.Screen name="ExerciseDetail" component={ExerciseDetailScreen} />
-            <AppStackNav.Screen name="WaterLogging" component={WaterLoggingScreen} />
-            <AppStackNav.Screen name="WeightLogging" component={WeightLoggingScreen} />
-            <AppStackNav.Screen name="PhysiqueScanner" component={PhysiqueScannerScreen} />
-            <AppStackNav.Screen name="PhysiqueAnalysis" component={PhysiqueAnalysisScreen} />
+  const { theme } = useTheme();
+  return (
+    <AppStackNav.Navigator
+      screenOptions={{
+        headerShown: false,
+        cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
+        headerStyle: { backgroundColor: theme.navCardBg },
+        headerTintColor: theme.textPrimary,
+      }}
+    >
+      <AppStackNav.Screen name="Dashboard" component={DashboardTabs} />
+      <AppStackNav.Screen name="Exchange" component={Exchange} />
+      <AppStackNav.Screen name="Recovery" component={Recovery} />
+      <AppStackNav.Screen name="Targets" component={Targets} />
+      <AppStackNav.Screen
+        name="Workout"
+        component={Library}
+        options={{ headerShown: true, title: 'Training' }}
+      />
+      <AppStackNav.Screen
+        name="Diet"
+        component={NutritionPlanScreen}
+        options={{ headerShown: true, title: 'Nutrition' }}
+      />
+      <AppStackNav.Screen name="Program" component={Program} />
+      <AppStackNav.Screen name="Routine" component={Routine} />
+      <AppStackNav.Screen name="PlanSettings" component={Settings} />
+      <AppStackNav.Screen
+        name="Overview"
+        component={DashboardScreen}
+        options={{ headerShown: true, title: 'Today' }}
+      />
+      <AppStackNav.Screen
+        name="Stats"
+        component={ProgressScreen}
+        options={{ headerShown: true, title: 'Analytics' }}
+      />
+      <AppStackNav.Screen name="WorkoutDetails" component={WorkoutDetailsScreen} />
+      <AppStackNav.Screen name="ActiveSession" component={ActiveSessionScreen} />
+      <AppStackNav.Screen name="WorkoutSuccess" component={WorkoutSuccessScreen} />
+      <AppStackNav.Screen name="FoodScanner" component={FoodScannerScreen} />
+      <AppStackNav.Screen name="NutritionalAnalysis" component={NutritionalAnalysisScreen} />
+      <AppStackNav.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} />
+      <AppStackNav.Screen name="NutritionPlan" component={NutritionPlanScreen} />
+      <AppStackNav.Screen name="FoodSearch" component={FoodSearchScreen} />
+      <AppStackNav.Screen name="FastWorkout" component={FastWorkoutScreen} />
+      <AppStackNav.Screen name="CustomWorkout" component={Routine} />
+      <AppStackNav.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ headerShown: true, title: 'Profile' }}
+      />
+      <AppStackNav.Screen name="ExerciseDetail" component={Detail} options={{ presentation: 'modal' }} />
+      <AppStackNav.Screen name="WaterLogging" component={WaterLoggingScreen} />
+      <AppStackNav.Screen name="WeightLogging" component={WeightLoggingScreen} />
+      <AppStackNav.Screen name="PhysiqueScanner" component={PhysiqueScannerScreen} />
+      <AppStackNav.Screen name="PhysiqueAnalysis" component={PhysiqueAnalysisScreen} />
 
-            {/* Profile Settings Screens */}
-            <AppStackNav.Screen name="EditProfile" component={EditProfileScreen} />
-            <AppStackNav.Screen name="Notifications" component={NotificationsScreen} />
-            <AppStackNav.Screen name="GoalSelection" component={GoalSelectionScreen} />
-            <AppStackNav.Screen name="DietaryPreferences" component={DietaryPreferencesScreen} />
-            <AppStackNav.Screen name="ConnectedDevices" component={ConnectedDevicesScreen} />
-            <AppStackNav.Screen name="HelpCenter" component={HelpCenterScreen} />
-            <AppStackNav.Screen name="ContactUs" component={ContactUsScreen} />
+      {/* Profile Settings Screens */}
+      <AppStackNav.Screen name="EditProfile" component={EditProfileScreen} />
+      <AppStackNav.Screen name="Notifications" component={NotificationsScreen} />
+      <AppStackNav.Screen name="GoalSelection" component={GoalSelectionScreen} />
+      <AppStackNav.Screen name="DietaryPreferences" component={DietaryPreferencesScreen} />
+      <AppStackNav.Screen name="ConnectedDevices" component={ConnectedDevicesScreen} />
+      <AppStackNav.Screen name="HelpCenter" component={HelpCenterScreen} />
+      <AppStackNav.Screen name="ContactUs" component={ContactUsScreen} />
 
-            {/* Allow navigation back to plan generation from Dashboard */}
-            <AppStackNav.Screen name="OnboardingPlanType" component={PlanTypeScreen} />
-            <AppStackNav.Screen name="OnboardingSocialProof" component={SocialProofScreen} />
-            <AppStackNav.Screen name="OnboardingMotivation1" component={MotivationalQuestion1} />
-            <AppStackNav.Screen name="OnboardingMotivation2" component={MotivationalQuestion2} />
-            <AppStackNav.Screen name="OnboardingReviews" component={ReviewsScreen} />
-            <AppStackNav.Screen name="OnboardingAIGenerating" component={AIGeneratingScreen} />
-            <AppStackNav.Screen name="OnboardingPlanReady" component={PlanReadyScreen} />
-            <AppStackNav.Screen name="OnboardingReminder" component={ReminderScreen} />
-        </AppStackNav.Navigator>
-    );
+      {/* Allow navigation back to plan generation from Dashboard */}
+      <AppStackNav.Screen name="OnboardingPlanType" component={PlanTypeScreen} />
+      <AppStackNav.Screen name="OnboardingSocialProof" component={SocialProofScreen} />
+      <AppStackNav.Screen name="OnboardingMotivation1" component={MotivationalQuestion1} />
+      <AppStackNav.Screen name="OnboardingMotivation2" component={MotivationalQuestion2} />
+      <AppStackNav.Screen name="OnboardingReviews" component={ReviewsScreen} />
+      <AppStackNav.Screen name="OnboardingAIGenerating" component={AIGeneratingScreen} />
+      <AppStackNav.Screen name="OnboardingPlanReady" component={PlanReadyScreen} />
+      <AppStackNav.Screen name="OnboardingReminder" component={ReminderScreen} />
+    </AppStackNav.Navigator>
+  );
 }
 
 function NavContent() {
-    const { currentUser, hasCompletedOnboarding } = useAuth();
-    const { isLoaded } = useOnboarding();
+  const { currentUser, hasCompletedOnboarding } = useAuth();
+  const { isLoaded } = useOnboarding();
 
-    if (!isLoaded) return null; // Or <SplashScreen />
+  if (!isLoaded) return null; // Or <SplashScreen />
 
-    return (
-        <NavigationContainer>
-            {!currentUser ? (
-                <AuthStack />
-            ) : !hasCompletedOnboarding ? (
-                <OnboardingStack />
-            ) : (
-                <AppStack />
-            )}
-        </NavigationContainer>
-    );
+  return (
+    <NavigationContainer>
+      {!currentUser ? <AuthStack /> : !hasCompletedOnboarding ? <OnboardingStack /> : <AppStack />}
+    </NavigationContainer>
+  );
 }
 
 export default function AppNavigator() {
-    return (
-        <OnboardingProvider>
-            <WorkoutLogProvider>
-                <FoodLogProvider>
-                    <PhysiqueProvider>
-                        <NavContent />
-                    </PhysiqueProvider>
-                </FoodLogProvider>
-            </WorkoutLogProvider>
-        </OnboardingProvider>
-    );
+  const { currentUser } = useAuth();
+  return (
+    <OnboardingProvider key={currentUser?.uid || 'out'}>
+      <WorkoutLogProvider>
+        <FoodLogProvider>
+          <PhysiqueProvider>
+            <NavContent />
+          </PhysiqueProvider>
+        </FoodLogProvider>
+      </WorkoutLogProvider>
+    </OnboardingProvider>
+  );
 }

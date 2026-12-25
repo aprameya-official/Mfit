@@ -1,3 +1,4 @@
+import {dayKey} from '../utils/training'
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Animated, Dimensions, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,7 +25,7 @@ export default function WeightLoggingScreen({ navigation }) {
     const { prefs } = useOnboarding();
     const { getWeightForDate, logWeight, getWeightHistory } = useFoodLog();
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = dayKey(new Date());
     const loggedToday = getWeightForDate(todayStr);
     
     const history = getWeightHistory();

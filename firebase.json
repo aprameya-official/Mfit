@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "source": "backend",
+    "codebase": "mfit",
+    "ignore": ["node_modules", ".git", "*.log", ".env*"]
+  }
+}

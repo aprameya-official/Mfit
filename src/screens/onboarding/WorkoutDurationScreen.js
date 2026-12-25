@@ -1,3 +1,4 @@
+import {useAuth} from '../../context/AuthContext'
 import React from 'react';
 import OnboardingLayout from '../../components/OnboardingLayout';
 import OptionCard from '../../components/OptionCard';
@@ -12,9 +13,10 @@ const durations = [
 
 export default function WorkoutDurationScreen({ navigation }) {
     const { updatePrefs } = useOnboarding();
+    const {completeOnboarding}=useAuth();
     const pick = (val) => {
         updatePrefs({ workoutDuration: val });
-        navigation.navigate('OnboardingPlanType', { duration: val });
+        navigation.navigate('Ready');
     };
 
     return (

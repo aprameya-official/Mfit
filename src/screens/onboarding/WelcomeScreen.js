@@ -1,3 +1,5 @@
+import {auth} from '../../config/firebase'
+import {useAuth} from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import React, { useEffect, useRef , useMemo } from 'react';
 import CustomText from '../../components/CustomText';
@@ -19,6 +21,7 @@ const GREEN = '#7BFF00';
 const BG = '#0B1517';
 
 export default function WelcomeScreen({ navigation }) {
+    const {guest}=useAuth();
     const { theme } = useTheme();
     const styles = useMemo(() => getStyles(theme), [theme]);
     const insets = useSafeAreaInsets();
@@ -70,23 +73,26 @@ export default function WelcomeScreen({ navigation }) {
 
                 <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
                     <CustomText style={styles.headline}>
-                        Workouts that{'\n'}adapt as you{'\n'}progress.
+                        Your plan.{'\n'}Your pace.
                     </CustomText>
                     <CustomText style={styles.sub}>
-                        Automatically optimize your training{'\n'}between every workout.
+                        Build a routine, log each set and{'\n'}see your strength grow.
                     </CustomText>
                 </Animated.View>
 
                 <View style={{ height: 32 }} />
 
-                <GreenButton label="GET STARTED" onPress={() => navigation.navigate('SignUp')} />
+                <GreenButton label="PERSONALIZE MY PLAN" onPress={()=>guest(true)} />
+                <CustomText onPress={()=>guest(false)} style={{textAlign:'center',color:'#83eb4d',fontWeight:'700',paddingVertical:14}}>START TRAINING</CustomText>
+                <CustomText style={{textAlign:'center',color:'#FFF',marginTop:10,fontSize:12}}>Guest workouts stay on this device.</CustomText>
+                {auth&&<><CustomText style={{textAlign:'center',color:'#83eb4d',paddingTop:16}} onPress={()=>navigation.navigate('SignUp')}>Create account</CustomText>
 
                 <CustomText
                     style={styles.loginLink}
                     onPress={() => navigation.navigate('Login')}
                 >
                     I ALREADY HAVE AN ACCOUNT
-                </CustomText>
+                </CustomText></>}
             </View>
         </View>
     );
@@ -117,19 +123,19 @@ const getStyles = (theme) => StyleSheet.create({
         borderRadius: 2,
     },
     headline: {
-        color: theme.textPrimary,
+        color:'#FFFFFF',
         fontSize: 38,
         fontWeight: '700',
         lineHeight: 46,
     },
     sub: {
-        color: theme.textSecondary,
+        color:'#DAE5E5',
         fontSize: 16,
         lineHeight: 24,
         marginTop: 12,
     },
     loginLink: {
-        color: theme.textPrimary,
+        color:'#FFFFFF',
         fontSize: 13,
         fontWeight: '800',
         letterSpacing: 1,

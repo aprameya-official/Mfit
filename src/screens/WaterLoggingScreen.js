@@ -1,3 +1,4 @@
+import {dayKey} from '../utils/training'
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ export default function WaterLoggingScreen({ navigation }) {
     const { prefs } = useOnboarding();
     const { getWaterForDate, logWater } = useFoodLog();
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = dayKey(new Date());
     const consumedLiters = Number(getWaterForDate(todayStr)) || 0;
     
     // Water target from plan or default 2.5L

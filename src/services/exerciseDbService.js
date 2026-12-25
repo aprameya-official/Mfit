@@ -1,237 +1,143 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
-
-export const EXERCISE_DB_KEY = 'exercisedb_cache_v2'; // Versioned cache key — bumped from v1 to force re-fetch with new schema
-const RAPIDAPI_KEY = Constants.expoConfig?.extra?.rapidApiKey;
-const RAPIDAPI_HOST = 'exercisedb.p.rapidapi.com';
-
-/**
- * Validates and caches the entire ExerciseDB to avoid RapidAPI rate limits (500/month).
- * This runs on App startup.
- */
-export async function initializeExerciseDB() {
-    try {
-        const cached = await AsyncStorage.getItem(EXERCISE_DB_KEY);
-        if (cached) {
-            console.log('[ExerciseDB] Cache exists. Initialized locally.');
-            return JSON.parse(cached);
-        }
-
-        console.log('[ExerciseDB] Cache missing. Fetching from API...');
-        
-        // Fetch up to 1500 exercises to get the entire database in one hit
-        const response = await fetch('https://exercisedb.p.rapidapi.com/exercises?limit=1500', {
-            method: 'GET',
-            headers: {
-                'x-rapidapi-host': RAPIDAPI_HOST,
-                'x-rapidapi-key': RAPIDAPI_KEY
-            }
-        });
-
-        if (!response.ok) {
-            const err = await response.text();
-            console.error('[ExerciseDB] API fetch failed:', err);
-            return null; // Don't crash, just gracefully fail (UI will use fallbacks)
-        }
-
-        const data = await response.json();
-        
-        if (Array.isArray(data) && data.length > 0) {
-            await AsyncStorage.setItem(EXERCISE_DB_KEY, JSON.stringify(data));
-            console.log(`[ExerciseDB] Cached ${data.length} exercises successfully.`);
-            return data;
-        } else {
-            console.error('[ExerciseDB] Invalid data received from API');
-            return null;
-        }
-    } catch (e) {
-        console.error('[ExerciseDB] Initialization error:', e);
-        return null;
-    }
+// Embedded videos are preferred. Additional text-only exercises stay searchable.
+const reference = require('../data/exercises.json');
+const demos = [...require('../data/demos'), ...require('../data/wger')];
+const aliases = {
+  quads: 'quadriceps',
+  abs: 'abdominals',
+  upperBack: 'back',
+  lowerBack: 'back',
+  middleBack: 'back',
+  trapezius: 'traps',
+  rearDelts: 'shoulders',
+  rotatorCuff: 'shoulders',
+  forearm: 'forearms',
+  hipFlexors: 'hip flexors',
+};
+const groups = {
+  'middle back': 'back',
+  'lower back': 'back',
+  lats: 'back',
+  traps: 'back',
+  abdominals: 'core',
+  quadriceps: 'legs',
+  hamstrings: 'legs',
+  calves: 'legs',
+  glutes: 'legs',
+};
+const normalize = (s) =>
+  String(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+const text = new Map(reference.map((e) => [normalize(e.name), e]));
+const fallbackNames = {
+  'Shoulder Press, on Machine': 'Machine Shoulder (Military) Press',
+  'Dumbbell Lunges Standing': 'Dumbbell Lunges',
+  'Barbell Lunges Walking': 'Barbell Walking Lunge',
+  'One Arm Triceps Extensions on Cable': 'Cable One Arm Tricep Extension',
+  'Squats on Multipress': 'Smith Machine Squat',
+  'Leg Curls (standing)': 'Standing Leg Curl',
+};
+const byName = new Map();
+for (const e of [...demos, ...reference]) {
+  const key = normalize(e.name);
+  if (byName.has(key)) {
+    if (e.video != null) byName.get(key).alternate = e;
+    continue;
+  }
+  const muscle = e.primaryMuscles[0] || 'other',
+    target = aliases[muscle] || muscle;
+  const entry = {
+    ...e,
+    target,
+    bodyPart: groups[target] || target,
+    equipment: e.equipment || 'other',
+    instructions: e.instructions.length
+      ? e.instructions
+      : text.get(normalize(fallbackNames[e.name] || e.name))?.instructions ||
+        (e.name === 'Shrugs on Multipress'
+          ? [
+              'Watch the shoulder movement in the demonstration.',
+              'Follow the setup instructions on your specific machine.',
+            ]
+          : []),
+  };
+  byName.set(key, entry);
 }
-
-/**
- * Basic text match score for the fuzzy search.
- */
-function calculateMatchScore(targetName, query) {
-    targetName = targetName.toLowerCase();
-    query = query.toLowerCase();
-    
-    // Exact match is highly rewarded
-    if (targetName === query) return 100;
-
-    const targetWords = targetName.split(/[\s-]+/);
-    const queryWords = query.split(/[\s-]+/);
-    let score = 0;
-    
-    // Partial substring match
-    if (targetName.includes(query) || query.includes(targetName)) {
-        score += 10;
-    }
-
-    // Word by word matching
-    let matchedWords = 0;
-    for (const qWord of queryWords) {
-        if (qWord.length < 3) continue; // Skip tiny connectives
-        
-        let foundWordMatch = false;
-        for (const tWord of targetWords) {
-            if (tWord === qWord) {
-                score += 5;
-                foundWordMatch = true;
-            } else if (tWord.includes(qWord) || qWord.includes(tWord)) {
-                score += 2;
-                foundWordMatch = true;
-            }
-        }
-        if (foundWordMatch) matchedWords++;
-    }
-    
-    // Boost if multiple important words hit
-    score += matchedWords * 2;
-    
-    return score;
+const catalog = [...byName.values()];
+const videos = catalog.filter((e) => e.video != null);
+function lookup(name) {
+  return byName.get(normalize(name));
 }
-
-/**
- * Searches the local ExerciseDB cache to find the closest matching exercise for a given name.
- * 
- * @param {string} exerciseName The name of the exercise to look up (generated by Gemini)
- * @returns {object|null} The matching exercise object from ExerciseDB or null if nothing close enough
- */
-export async function getExerciseByName(exerciseName) {
-    if (!exerciseName) return null;
-    
-    try {
-        const cached = await AsyncStorage.getItem(EXERCISE_DB_KEY);
-        if (!cached) return null; // Cache not ready
-        
-        const db = JSON.parse(cached);
-        if (!Array.isArray(db)) return null;
-
-        let bestMatch = null;
-        let highestScore = 0;
-
-        for (const item of db) {
-            const score = calculateMatchScore(item.name, exerciseName);
-            if (score > highestScore) {
-                highestScore = score;
-                bestMatch = item;
-            }
-            if (score >= 100) break; // Exact match found, stop searching early
-        }
-
-        // We require a minimum threshold to avoid matching completely irrelevant things
-        if (highestScore >= 15) {
-            console.log(`[ExerciseDB] Matched "${exerciseName}" -> "${bestMatch.name}" (Score: ${highestScore})`);
-            // Return only the fields we actually need to save space
-            return {
-                id: bestMatch.id || null,
-                dbName: bestMatch.name || null,
-                gifUrl: bestMatch.gifUrl || null,
-                equipment: bestMatch.equipment || null,
-                target: bestMatch.target || null,
-                bodyPart: bestMatch.bodyPart || null,
-                secondaryMuscles: bestMatch.secondaryMuscles || null,
-                instructions: bestMatch.instructions || null,
-                description: bestMatch.description || null,
-                difficulty: bestMatch.difficulty || null,
-            };
-        } else {
-            console.log(`[ExerciseDB] No strong match found for "${exerciseName}" (Highest Score: ${highestScore})`);
-        }
-        
-        return null;
-        
-    } catch (e) {
-        console.error('[ExerciseDB] Lookup error:', e);
-        return null;
-    }
+function search(query, items = catalog) {
+  const words = query.trim().toLowerCase().split(/\s+/);
+  return items.filter((e) =>
+    words.every((w) =>
+      [e.name, e.target, e.bodyPart, e.equipment, e.level, e.category, e.video != null ? 'video' : '']
+        .join(' ')
+        .toLowerCase()
+        .includes(w),
+    ),
+  );
 }
-
-/**
- * Returns a giant string of all cached exercise names to feed into the Gemini system prompt 
- * ensuring it only produces exercises that actually exist in the database.
- */
-export async function getAllExerciseNames() {
-    try {
-        const cached = await AsyncStorage.getItem(EXERCISE_DB_KEY);
-        if (!cached) return '';
-        const db = JSON.parse(cached);
-        if (!Array.isArray(db)) return '';
-        
-        // Example output: "- barbell bench press (equipment: barbell, target: pectorals)"
-        return db.map(ex => `- ${ex.name} (equipment: ${ex.equipment}, target: ${ex.target})`).join('\n');
-    } catch (e) {
-        console.error('[ExerciseDB] Failed to get list:', e);
-    }
+function prescribe(item, sets = 3, reps = 10, rest = 60) {
+  if (!item) throw Error('Missing exercise');
+  const timed = /^plank$|^side bridge$|^rowing machine$|^treadmill/i.test(item.name);
+  return {
+    name: item.name,
+    muscleGroup: item.target,
+    targetMuscles: [item.target],
+    sets,
+    reps: timed ? '30 sec' : reps,
+    rest,
+  };
 }
-
-/**
- * Helper to generate a fast workout from cache
- */
-export async function generateFastWorkout(durationMin, focusArea) {
-    try {
-        const cached = await AsyncStorage.getItem(EXERCISE_DB_KEY);
-        if (!cached) return null;
-        const db = JSON.parse(cached);
-        if (!Array.isArray(db)) return null;
-
-        let numExercises = 3;
-        if (durationMin >= 15) numExercises = 4;
-        if (durationMin >= 20) numExercises = 5;
-        if (durationMin >= 30) numExercises = 6;
-        if (durationMin >= 40) numExercises = 8;
-        if (durationMin >= 50) numExercises = 10;
-        if (durationMin >= 60) numExercises = 12;
-
-        let filtered = db;
-        if (focusArea && focusArea !== 'full') {
-            const requestedMuscles = focusArea.split(',');
-            filtered = db.filter(e => {
-                let matches = false;
-                if (requestedMuscles.includes('chest') && (e.bodyPart === 'chest' || e.target === 'pectorals')) matches = true;
-                if (requestedMuscles.includes('back') && e.bodyPart === 'back') matches = true;
-                if (requestedMuscles.includes('shoulders') && (e.bodyPart === 'shoulders' || e.target === 'delts')) matches = true;
-                if (requestedMuscles.includes('biceps') && e.target === 'biceps') matches = true;
-                if (requestedMuscles.includes('triceps') && e.target === 'triceps') matches = true;
-                if (requestedMuscles.includes('quadriceps') && e.target === 'quads') matches = true;
-                if (requestedMuscles.includes('glutes') && e.target === 'glutes') matches = true;
-                if (requestedMuscles.includes('hamstrings') && e.target === 'hamstrings') matches = true;
-                if (requestedMuscles.includes('abdominals') && e.target === 'abs') matches = true;
-                if (requestedMuscles.includes('obliques') && (e.target === 'abs' || e.name.toLowerCase().includes('oblique'))) matches = true;
-                if (requestedMuscles.includes('trapezius') && e.target === 'traps') matches = true;
-                if (requestedMuscles.includes('forearms') && e.target === 'forearms') matches = true;
-                if (requestedMuscles.includes('adductors') && e.target === 'adductors') matches = true;
-                if (requestedMuscles.includes('abductors') && e.target === 'abductors') matches = true;
-                if (requestedMuscles.includes('calves') && e.target === 'calves') matches = true;
-                return matches;
-            });
-            // Fallback if none found
-            if (filtered.length === 0) filtered = db;
-        }
-        
-        // Shuffle
-        filtered = filtered.sort(() => 0.5 - Math.random());
-        
-        const selected = filtered.slice(0, numExercises).map(ex => ({
-            name: ex.name,
-            sets: 3,
-            reps: 12,
-            rest: '60 Sec',
-            muscleGroup: focusArea === 'full' ? 'full body' : ex.bodyPart,
-            gifUrl: ex.gifUrl || null,
-            exerciseDbData: ex
-        }));
-
-        const titleMuscles = focusArea === 'full' ? 'Full Body' : focusArea.split(',').slice(0, 2).map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(' & ');
-
-        return {
-            title: `${durationMin} Min ${titleMuscles}`,
-            exercises: selected
-        };
-    } catch (e) {
-        console.error('Fast workout error:', e);
-        return null;
-    }
+async function generateFastWorkout(minutes, focus, location, difficulty) {
+  if (!focus || !Number.isFinite(minutes) || minutes < 5 || minutes > 120) return null;
+  const requested = focus.split(',').map((m) => aliases[m] || m);
+  const equipment = {
+    'No equipment': ['bodyweight'],
+    'Home Gym': ['bodyweight', 'dumbbell'],
+    'Small Gym': ['barbell', 'dumbbell', 'bodyweight', 'bench'],
+  }[location];
+  const levels = ['beginner', 'intermediate', 'advanced'].slice(
+    0,
+    { Beginner: 1, Intermediate: 2, Advanced: 3 }[difficulty] || 2,
+  );
+  const options = videos.filter(
+    (e) =>
+      !['recovery', 'mobility'].includes(e.category) &&
+      levels.includes(e.level) &&
+      (!equipment || e.equipment.split(', ').every((k) => equipment.includes(k))) &&
+      (focus === 'full' || requested.includes(e.target) || requested.includes(e.bodyPart)),
+  );
+  if (!options.length) return null;
+  const selected = [];
+  const count = Math.max(1, Math.round(minutes / 6));
+  while (selected.length < count && options.length) {
+    const unused = options.filter((e) => !selected.some((s) => s.target === e.target));
+    const pool = unused.length ? unused : options;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    selected.push(pick);
+    options.splice(options.indexOf(pick), 1);
+  }
+  return {
+    title: minutes + ' min · ' + (focus === 'full' ? 'Full body' : requested.join(' + ')),
+    exercises: selected.map((e) => prescribe(e, difficulty === 'Beginner' ? 2 : 3)),
+  };
 }
+module.exports = {
+  catalog,
+  videos,
+  lookup,
+  search,
+  prescribe,
+  generateFastWorkout,
+  initializeExerciseDB: async () => catalog,
+  getExerciseByName: async (name) => {
+    const item = lookup(name);
+    if (!item) return null;
+    const { video, poster, alternate, ...data } = item;
+    return data;
+  },
+  getAllExerciseNames: async () => videos.map((e) => e.name + ' (' + e.equipment + ')').join('\n'),
+};

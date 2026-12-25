@@ -142,7 +142,7 @@ export const FOOD_CATEGORIES = [
     { key: 'supplements', label: 'Supps', icon: 'flask' },
 ];
 
-export function searchFoods(query, category = 'all') {
+export function searchFoods(query, category = 'all',customFoods=[]) {
     let results = [...FOOD_DATABASE, ...customFoods];
     if (category && category !== 'all') {
         results = results.filter(f => f.category === category);
@@ -158,38 +158,13 @@ export function searchFoods(query, category = 'all') {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CUSTOM_FOODS_KEY = '@mfit_custom_foods';
-let customFoods = [];
-
-export async function loadCustomFoods() {
-    try {
-        const stored = await AsyncStorage.getItem(CUSTOM_FOODS_KEY);
-        if (stored) {
-            customFoods = JSON.parse(stored);
-        }
-    } catch (e) {
-        console.warn('[FoodDB] Failed to load custom foods:', e);
-    }
-    return customFoods;
+export async function loadCustomFoods(key) {
+ try{return JSON.parse(await AsyncStorage.getItem(key))||[]}catch{return []}
 }
-
-export async function addCustomFood(food) {
-    // Avoid duplicates by name
-    const exists = customFoods.some(f => f.name.toLowerCase() === food.name.toLowerCase())
-        || FOOD_DATABASE.some(f => f.name.toLowerCase() === food.name.toLowerCase());
-    if (!exists) {
-        customFoods.push(food);
-        try {
-            await AsyncStorage.setItem(CUSTOM_FOODS_KEY, JSON.stringify(customFoods));
-        } catch (e) {
-            console.warn('[FoodDB] Failed to save custom food:', e);
-        }
-    }
-    return food;
+export async function addCustomFood(key,food,existing){
+ if([...FOOD_DATABASE,...existing].some(f=>f.name.toLowerCase()===food.name.toLowerCase()))return existing
+ const next=[...existing,food]
+ await AsyncStorage.setItem(key,JSON.stringify(next))
+ return next
 }
-
-export function getCustomFoods() {
-    return customFoods;
-}
-
-export default FOOD_DATABASE;
+export default FOOD_DATABASE

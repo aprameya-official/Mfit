@@ -49,7 +49,7 @@ export default function FoodAllergiesScreen({ navigation, route }) {
 
     const handleNext = () => {
         updatePrefs({ allergies: selectedAllergies });
-        navigation.navigate('OnboardingPrediction', {
+        navigation.navigate('OnboardingWorkoutDays', {
             currentWeight,
             goalWeight,
             diet,

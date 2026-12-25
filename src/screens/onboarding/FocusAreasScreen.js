@@ -62,7 +62,7 @@ export default function FocusAreasScreen({ navigation }) {
             step={6}
             title={"Which areas would you like to\nfocus on?"}
             bottomContent={
-                <GreenButton label="NEXT" onPress={() => { updatePrefs({ focusAreas: selected }); navigation.navigate('OnboardingMotivational', { areas: selected }); }} />
+                <GreenButton label="NEXT" onPress={() => { updatePrefs({ focusAreas: selected }); navigation.navigate('OnboardingAge', { areas: selected }); }} />
             }
         >
             <View style={styles.mainRow}>

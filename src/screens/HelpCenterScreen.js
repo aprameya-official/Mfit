@@ -1,38 +1,58 @@
-import React, { useMemo } from 'react';
-import CustomText from '../components/CustomText';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../theme/colors';
-import { useTheme } from '../context/ThemeContext';
-
-export default function HelpCenterScreen({ navigation }) {
-    const { theme } = useTheme();
-    const styles = useMemo(() => getStyles(theme), [theme]);
-    return (
-        <View style={styles.container}>
-            <SafeAreaView style={{ flex: 1 }}>
-                <View style={styles.header}>
-                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-                        <Ionicons name="chevron-back" size={22} color={theme.textPrimary} />
-                    </TouchableOpacity>
-                    <CustomText style={styles.headerTitle}>Help Center</CustomText>
-                    <View style={{ width: 40 }} />
-                </View>
-                <View style={styles.content}>
-                    <Ionicons name="help-buoy-outline" size={64} color={theme.textTertiary} />
-                    <CustomText style={styles.message}>Frequently Asked Questions and support articles will be available here.</CustomText>
-                </View>
-            </SafeAreaView>
+import React from 'react';
+import { View, Linking } from 'react-native';
+import { Page, Label, Button } from '../training/ui';
+const topics = [
+  [
+    'Choose your plan',
+    'Use the sliders in My plan to change experience, equipment and weekly training days. The layers icon opens saved routines and programs.',
+  ],
+  [
+    'Find a demo',
+    'Exercises opens with video results. Turn off Videos only for the full written library. Tap a movement to watch, slow down or hear its instructions. Some clips are AI-generated and may contain errors.',
+  ],
+  [
+    'Track a workout',
+    'Tap a set type to cycle through normal, warm-up, drop and superset. Check a set to start rest. Tap it again to correct the entry. Use the back arrow to leave and resume later.',
+  ],
+  [
+    'Understand progress',
+    'Volume is the sum of reps × load in kilograms. Warm-ups and timed holds add no volume. Recovery colors show your own check-in for today.',
+  ],
+  [
+    'Data on this device',
+    'Guest history is shared by anyone using guest mode on this device. Profile → Erase guest data clears it. Workout and meal logs are stored locally, including for signed-in users. Removing the app can remove your history.',
+  ],
+  [
+    'Accounts and sharing',
+    'Signed-in preferences and routines may sync to Firebase. Sharing a recap opens the system share sheet. The optional photo is not part of your workout log.',
+  ],
+  [
+    'Exercise sources',
+    'Animated clips by GymPlan (CC0). Human demonstrations from wger are resized and muted under CC BY-SA 4.0. See each guide for credits. Additional written guides use Free Exercise DB.',
+  ],
+];
+export default function Help({ navigation: n }) {
+  return (
+    <Page title="MFIT help" back={() => n.goBack()}>
+      {topics.map(([title, body]) => (
+        <View style={{ gap: 6 }} key={title}>
+          <Label bold size={17}>
+            {title}
+          </Label>
+          <Label muted style={{ lineHeight: 22 }}>
+            {body}
+          </Label>
         </View>
-    );
+      ))}
+      {[
+        ['GymPlan', 'https://github.com/namnq/workout-free-videos'],
+        ['wger', 'https://wger.de'],
+        ['Free Exercise DB', 'https://github.com/yuhonas/free-exercise-db'],
+      ].map(([name, url]) => (
+        <Button key={name} icon="open-outline" onPress={() => Linking.openURL(url)}>
+          {name}
+        </Button>
+      ))}
+    </Page>
+  );
 }
-
-const getStyles = (theme) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.background },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 48 },
-    backBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.glass, borderWidth: 1, borderColor: theme.border, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { color: theme.textPrimary, fontSize: 16, fontWeight: '700' },
-    content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-    message: { color: theme.textSecondary, fontSize: 16, marginTop: 16, textAlign: 'center' }
-});

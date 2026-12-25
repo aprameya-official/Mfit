@@ -1,0 +1,79 @@
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getFirestore } = require('firebase-admin/firestore');
+const { onRequest } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+initializeApp();
+const key = defineSecret('GEMINI_API_KEY');
+exports.planner = onRequest(
+  { secrets: [key], maxInstances: 3, timeoutSeconds: 65 },
+  async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (req.method !== 'POST') return res.sendStatus(405);
+    const jwt = req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
+    if (!jwt) return res.sendStatus(401);
+    let user;
+    try {
+      user = await getAuth().verifyIdToken(jwt, true);
+    } catch {
+      return res.sendStatus(401);
+    }
+    if (!user.email_verified) return res.sendStatus(403);
+    if (!req.is('application/json') || req.rawBody.length > 5_000_000) return res.sendStatus(413);
+    const parts = req.body?.contents?.[0]?.parts;
+    if (
+      !Array.isArray(parts) ||
+      !parts.length ||
+      parts.length > 2 ||
+      !parts.every(
+        (p) =>
+          typeof p?.text === 'string' ||
+          (p?.inlineData?.mimeType === 'image/jpeg' && typeof p.inlineData.data === 'string'),
+      )
+    )
+      return res.sendStatus(400);
+    try {
+      const db = getFirestore(),
+        day = new Date().toISOString().slice(0, 10);
+      const ref = db.collection('plannerUsage').doc(user.uid);
+      const ok = await db.runTransaction(async (tx) => {
+        const usage = (await tx.get(ref)).data();
+        const count = usage?.day === day ? usage.count : 0;
+        if (count >= 40) return false;
+        tx.set(ref, { day, count: count + 1 });
+        return true;
+      });
+      if (!ok) return res.sendStatus(429);
+      const body = {
+        contents: [
+          {
+            parts: parts.map((p) =>
+              typeof p.text === 'string'
+                ? { text: p.text }
+                : { inlineData: { mimeType: 'image/jpeg', data: p.inlineData.data } },
+            ),
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.5,
+          maxOutputTokens: 16384,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      };
+      const response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        {
+          method: 'POST',
+          headers: { 'x-goog-api-key': key.value, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(55000),
+        },
+      );
+      if (!response.ok) return res.sendStatus(response.status === 429 ? 429 : 502);
+      res.json(await response.json());
+    } catch {
+      res.sendStatus(502);
+    }
+  },
+);

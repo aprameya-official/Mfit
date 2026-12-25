@@ -1,3 +1,5 @@
+import {aiAvailable} from '../services/geminiService'
+import {dayKey} from '../utils/training'
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import CustomText from '../components/CustomText';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
@@ -40,14 +42,14 @@ export default function DashboardScreen({ navigation }) {
         macroFat: '#FFCA28',
     }), [theme]);
     const styles = useMemo(() => getStyles(Colors), [Colors]);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = dayKey(new Date());
     const foodTotals = getDailyTotals(todayStr);
     const todayLoggedFoods = getFoodForDate(todayStr);
 
     const plan = prefs.generatedPlan;
     const hasPlan = !!plan;
 
-    const dt = plan?.dailyTargets || {};
+    const dt = prefs.nutritionTargets || plan?.dailyTargets || {};
     const mp = plan?.mealPlan || {};
     const sm = plan?.summary || {};
     const targets = {
@@ -105,7 +107,7 @@ export default function DashboardScreen({ navigation }) {
     const dateString = today.toLocaleDateString('en-US', dateOptions);
 
     const loadDailyPlan = useCallback(async () => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = dayKey(new Date());
         if (prefs.dailyPlanDate === today) return;
         if (!hasPlan) return;
         if (loadingDaily) return;
@@ -127,7 +129,7 @@ export default function DashboardScreen({ navigation }) {
     }, [prefs, hasPlan, logs, loadingDaily, updatePrefs]);
 
     useEffect(() => {
-        if (hasPlan) loadDailyPlan();
+        if (hasPlan && aiAvailable()) loadDailyPlan();
     }, [hasPlan]);
 
     return (
@@ -142,8 +144,8 @@ export default function DashboardScreen({ navigation }) {
                             <CustomText style={styles.headerDate}>{dateString}</CustomText>
                         </View>
                         <View style={styles.headerRight}>
-                            <TouchableOpacity style={styles.iconBtn}>
-                                <Ionicons name="notifications-outline" size={20} color={theme.textPrimary} />
+                            <TouchableOpacity style={styles.iconBtn} onPress={()=>navigation.navigate('Targets')}>
+                                <Ionicons name="options-outline" size={20} color={theme.textPrimary} />
                                 <View style={styles.notifDot} />
                             </TouchableOpacity>
                             <TouchableOpacity style={styles.avatarBtn} onPress={() => navigation.navigate('Profile')}>
@@ -156,7 +158,7 @@ export default function DashboardScreen({ navigation }) {
                     {!hasPlan && (
                         <TouchableOpacity
                             style={styles.ctaCard}
-                            onPress={() => navigation.navigate('OnboardingAIGenerating', { fromDashboard: true })}
+                            onPress={() => aiAvailable()?navigation.navigate('OnboardingAIGenerating', { fromDashboard: true }):navigation.navigate('PlanSettings')}
                             activeOpacity={0.85}
                         >
                             <View style={styles.ctaCardInner}>
@@ -164,8 +166,8 @@ export default function DashboardScreen({ navigation }) {
                                     <Ionicons name="sparkles" size={28} color={theme.primary} />
                                 </View>
                                 <View style={{ flex: 1, marginLeft: 16 }}>
-                                    <CustomText style={styles.ctaTitle}>Generate Your AI Plan</CustomText>
-                                    <CustomText style={styles.ctaSub}>Personalized workouts & nutrition</CustomText>
+                                    <CustomText style={styles.ctaTitle}>{aiAvailable()?'Generate Your AI Plan':'Personalize my plan'}</CustomText>
+                                    <CustomText style={styles.ctaSub}>Equipment, experience and goals</CustomText>
                                 </View>
                                 <Ionicons name="arrow-forward" size={18} color={theme.textPrimary} />
                             </View>
@@ -209,10 +211,10 @@ export default function DashboardScreen({ navigation }) {
 
                     {/* ─── QUICK ACTIONS ─── */}
                     <View style={styles.quickActionsRow}>
-                        <QuickAction Colors={Colors} icon="restaurant" label="Log Food" color="#FF7043" onPress={() => navigation.navigate('Diet', { reset: Date.now() })} />
+                        <QuickAction Colors={Colors} icon="restaurant" label="Log Food" color="#FF7043" onPress={() => navigation.navigate('Diet')} />
                         <QuickAction Colors={Colors} icon="water" label="Log Water" color="#29B6F6" onPress={() => navigation.navigate('WaterLogging')} />
                         <QuickAction Colors={Colors} icon="bar-chart" label="Log Weight" color="#AB47BC" onPress={() => navigation.navigate('WeightLogging')} />
-                        <QuickAction Colors={Colors} icon="scan" label="Scan Food" color={theme.primary} onPress={() => navigation.navigate('FoodScanner')} />
+                        {aiAvailable()&&<QuickAction Colors={Colors} icon="scan" label="Scan Food" color={theme.primary} onPress={() => navigation.navigate('FoodScanner')} />}
                     </View>
 
                     {/* ─── TODAY'S WORKOUT ─── */}
@@ -318,7 +320,7 @@ export default function DashboardScreen({ navigation }) {
                                 return <PremiumMealCard Colors={Colors} key={i} meal={meal} isLogged={isLogged} />;
                             })}
                             {todayMeals.length > 4 && (
-                                <TouchableOpacity onPress={() => navigation.navigate('Diet', { reset: Date.now() })}>
+                                <TouchableOpacity onPress={() => navigation.navigate('Diet')}>
                                     <CustomText style={styles.seeAllMeals}>+{todayMeals.length - 4} more meals — See all</CustomText>
                                 </TouchableOpacity>
                             )}

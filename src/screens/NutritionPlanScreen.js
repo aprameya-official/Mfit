@@ -1,3 +1,5 @@
+import {Button} from '../training/ui'
+import {dayKey} from '../utils/training'
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import CustomText from '../components/CustomText';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Alert } from 'react-native';
@@ -26,7 +28,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
     const styles = useMemo(() => getStyles(theme), [theme]);
     const plan = prefs?.generatedPlan;
     const dailyPlan = prefs?.dailyPlan;
-    const targets = plan?.dailyTargets || {};
+    const targets = prefs.nutritionTargets || plan?.dailyTargets || {};
 
     // Date navigation
     const [dateOffset, setDateOffset] = useState(0);
@@ -42,7 +44,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
         d.setDate(d.getDate() + dateOffset);
         return d;
     }, [dateOffset]);
-    const dateStr = selectedDate.toISOString().split('T')[0];
+    const dateStr = dayKey(selectedDate);
     const isToday = dateOffset === 0;
     const displayDate = isToday ? 'Today' : selectedDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
@@ -154,7 +156,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
                         const offset = i - 3;
                         const isSelected = dateOffset === offset;
                         const isFuture = offset > 0;
-                        const checkDateStr = d.toISOString().split('T')[0];
+                        const checkDateStr = dayKey(d);
                         const hasLoggedFood = getFoodForDate(checkDateStr).length > 0;
 
                         return (
@@ -183,7 +185,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
                 </ScrollView>
 
                 <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-                    {/* Calorie Ring Card */}
+                    <Button icon="options-outline" onPress={()=>navigation.navigate('Targets')}>{targetCalories?'Edit daily targets':'Set daily targets'}</Button>
                     <LinearGradient colors={['rgba(57,255,20,0.08)', 'rgba(57,255,20,0.01)']} style={styles.ringCard}>
                         <View style={styles.ringContent}>
                             <CircularProgress
@@ -200,12 +202,12 @@ export default function NutritionPlanScreen({ navigation, route }) {
 
                         <View style={styles.ringStatsRow}>
                             <View style={styles.ringStat}>
-                                <CustomText style={[styles.ringStatVal, { color: theme.primary }]}>{targetCalories}</CustomText>
+                                <CustomText style={[styles.ringStatVal, { color: theme.primary }]}>{targetCalories||'—'}</CustomText>
                                 <CustomText style={styles.ringStatLabel}>Target</CustomText>
                             </View>
                             <View style={styles.ringDivider} />
                             <View style={styles.ringStat}>
-                                <CustomText style={[styles.ringStatVal, { color: '#29B6F6' }]}>{remaining}</CustomText>
+                                <CustomText style={[styles.ringStatVal, { color: '#29B6F6' }]}>{targetCalories?remaining:'—'}</CustomText>
                                 <CustomText style={styles.ringStatLabel}>Remaining</CustomText>
                             </View>
                         </View>
@@ -335,7 +337,7 @@ function MacroBar({ label, consumed, goal, color, unit }) {
             <View style={styles.macroLabelRow}>
                 <LinearGradient colors={[color + '60', color + '20']} style={styles.macroDot} />
                 <CustomText style={styles.macroLabel}>{label}</CustomText>
-                <CustomText style={styles.macroValue}>{consumed} / {goal}{unit}</CustomText>
+                <CustomText style={styles.macroValue}>{consumed} / {goal||'—'}{unit}</CustomText>
             </View>
             <View style={styles.macroBarBg}>
                 <LinearGradient colors={[color, color + '80']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.macroBarFill, { width: `${pct}%` }]} />

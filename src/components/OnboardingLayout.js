@@ -8,7 +8,7 @@ import { useEffect, useMemo } from 'react';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useTheme } from '../context/ThemeContext';
 
-const TOTAL_STEPS = 15;
+const TOTAL_STEPS = 14;
 const BG = '#0B1517';
 const GREEN = '#7BFF00';
 const GRAY_SEG = 'rgba(255,255,255,0.12)';

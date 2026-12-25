@@ -132,13 +132,13 @@ export default function FastWorkoutScreen({ navigation }) {
         // Use muscle areas
         const focus = isFullBody ? 'full' : selectedMuscles.join(',');
         
-        const workout = await generateFastWorkout(durationMin, focus);
+        const workout = await generateFastWorkout(durationMin, focus,location,difficulty);
         setIsGenerating(false);
         
         if (workout) {
             navigation.navigate('ActiveSession', { workout });
         } else {
-            alert('Failed to generate workout. Make sure exercise library is loaded.');
+            alert('Choose 5–120 minutes and at least one muscle. Try a different equipment or difficulty filter if no exercises match.');
         }
     };
 
@@ -154,10 +154,10 @@ export default function FastWorkoutScreen({ navigation }) {
                     </TouchableOpacity>
                     
                     <View style={styles.headerRight}>
-                        <TouchableOpacity style={styles.iconButtonSmall}>
+                        <TouchableOpacity style={styles.iconButtonSmall} onPress={()=>navigation.navigate('PlanSettings')}>
                             <Ionicons name="options-outline" size={20} color={theme.textPrimary} />
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.iconButtonSmall, { backgroundColor: theme.primary, borderColor: theme.primary }]}>
+                        <TouchableOpacity onPress={()=>navigation.navigate('Diet')} style={[styles.iconButtonSmall, { backgroundColor: theme.primary, borderColor: theme.primary }]}>
                             <Ionicons name="nutrition-outline" size={20} color={theme.background} />
                         </TouchableOpacity>
                     </View>
@@ -194,7 +194,7 @@ export default function FastWorkoutScreen({ navigation }) {
                     )}
 
                     {/* DIFFICULTY */}
-                    <CustomText style={[styles.sectionTitle, { marginTop: 32 }]}>DIFFICULTY</CustomText>
+                    <CustomText style={[styles.sectionTitle, { marginTop: 18 }]}>DIFFICULTY</CustomText>
                     <View style={styles.columnContainer}>
                         {DIFFICULTIES.map(d => (
                             <TouchableOpacity 
@@ -208,7 +208,7 @@ export default function FastWorkoutScreen({ navigation }) {
                     </View>
 
                     {/* LOCATION */}
-                    <CustomText style={[styles.sectionTitle, { marginTop: 32 }]}>WORKOUT LOCATION</CustomText>
+                    <CustomText style={[styles.sectionTitle, { marginTop: 18 }]}>WORKOUT LOCATION</CustomText>
                     <View style={[styles.gridContainer, { marginBottom: 32 }]}>
                         {LOCATIONS.map(loc => (
                             <TouchableOpacity 
@@ -279,47 +279,47 @@ export default function FastWorkoutScreen({ navigation }) {
 }
 
 const getStyles = (theme) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#051317' },
+    container: { flex: 1, backgroundColor: theme.background },
     
     // Header
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
-    dropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#112328', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: '#1A333B' },
+    dropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: '#1A333B' },
     dropdownText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Lexend_500Medium' },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    iconButtonSmall: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#112328', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#1A333B' },
+    iconButtonSmall: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#1A333B' },
 
-    scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+    scrollContent: { paddingHorizontal: 20, paddingBottom: 132 },
     
     // Sections
-    sectionTitle: { color: '#ffffff', fontSize: 13, fontFamily: 'Lexend_800ExtraBold', letterSpacing: 0.5, marginBottom: 16, textTransform: 'uppercase' },
+    sectionTitle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5, marginBottom: 16, textTransform: 'uppercase' },
     gridContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-    columnContainer: { gap: 12 },
-    gridItem: { flexBasis: '31%', backgroundColor: '#112328', paddingVertical: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
-    fullWidthItem: { backgroundColor: '#112328', paddingVertical: 18, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
-    gridItemActive: { backgroundColor: '#0B2931', borderColor: '#215A68' },
+    columnContainer: { gap: 8,flexDirection:'row',flexWrap:'wrap' },
+    gridItem: { flexBasis: '31%', backgroundColor: theme.surface, paddingVertical: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
+    fullWidthItem: { minWidth:75,flexGrow:1,backgroundColor: theme.surface, paddingVertical: 13, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
+    gridItemActive: { backgroundColor: theme.primary+'1c', borderColor: theme.primary },
     gridItemText: { color: '#768E96', fontSize: 14, fontFamily: 'Lexend_500Medium' },
-    gridItemTextActive: { color: '#EAF4F6', fontFamily: 'Lexend_600SemiBold' },
+    gridItemTextActive: { color: theme.textPrimary, fontFamily: 'Lexend_600SemiBold' },
 
     // Custom Input
-    customInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#112328', marginTop: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: '#1A333B' },
+    customInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, marginTop: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: '#1A333B' },
     customInputLabel: { color: '#768E96', fontSize: 14, fontFamily: 'Lexend_500Medium', marginRight: 12 },
-    customTextInput: { flex: 1, color: '#EAF4F6', fontSize: 16, fontFamily: 'Lexend_600SemiBold', padding: 0 },
+    customTextInput: { flex: 1, color: theme.textPrimary, fontSize: 16, fontFamily: 'Lexend_600SemiBold', padding: 0 },
 
     // Muscles
     muscleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-    sectionTitleMuscle: { color: '#ffffff', fontSize: 13, fontFamily: 'Lexend_800ExtraBold', letterSpacing: 0.5, textTransform: 'uppercase' },
+    sectionTitleMuscle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5, textTransform: 'uppercase' },
     switchContainer: { flexDirection: 'row', alignItems: 'center' },
     switchLabel: { color: theme.textPrimary, fontSize: 14, fontFamily: 'Lexend_400Regular', marginRight: 12 },
     muscleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-    muscleCard: { width: (width - 64) / 3, backgroundColor: '#112328', borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingTop: 10, paddingBottom: 14, borderWidth: 1, borderColor: '#112328' },
-    muscleCardActive: { backgroundColor: '#0B2931', borderColor: '#215A68' },
+    muscleCard: { width: (width - 64) / 3, backgroundColor: theme.surface, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingTop: 10, paddingBottom: 14, borderWidth: 1, borderColor: '#112328' },
+    muscleCardActive: { backgroundColor: theme.primary+'1c', borderColor: theme.primary },
     muscleText: { color: '#768E96', fontSize: 12, fontFamily: 'Lexend_500Medium' },
-    muscleTextActive: { color: '#EAF4F6', fontFamily: 'Lexend_600SemiBold' },
+    muscleTextActive: { color: theme.textPrimary, fontFamily: 'Lexend_600SemiBold' },
 
     // Footer
-    footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 20, paddingBottom: 32, paddingTop: 24, backgroundColor: 'rgba(5, 19, 23, 0.95)', borderTopWidth: 1, borderColor: 'rgba(26, 51, 59, 0.5)' },
+    footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 20, paddingBottom: 32, paddingTop: 24, backgroundColor: theme.background, borderTopWidth: 1, borderColor: 'rgba(26, 51, 59, 0.5)' },
     createButton: { backgroundColor: theme.primary, paddingVertical: 20, borderRadius: 32, alignItems: 'center', shadowColor: theme.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 8 },
-    createButtonText: { color: '#000000', fontSize: 15, fontFamily: 'Lexend_800ExtraBold', letterSpacing: 0.5 },
+    createButtonText: { color: theme.onPrimary, fontSize: 15, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 },
     hideMusclesButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
     hideMusclesText: { color: theme.textSecondary, fontSize: 11, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 }
 });

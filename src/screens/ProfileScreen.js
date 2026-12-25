@@ -1,3 +1,5 @@
+import {confirmAction} from '../training/confirm'
+import {clearProfile} from '../context/clearProfile';
 import React, { useMemo, useState } from 'react';
 import CustomText from '../components/CustomText';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, TextInput, ActivityIndicator, Switch } from 'react-native';
@@ -14,7 +16,7 @@ export default function ProfileScreen({ navigation }) {
     const { theme, isDarkMode, toggleTheme } = useTheme();
     const styles = useMemo(() => getStyles(theme), [theme]);
     const { currentUser, logout, deleteUserAccount } = useAuth();
-    const { prefs } = useOnboarding();
+    const { prefs,updatePrefs } = useOnboarding();
     const { logs, calculateStreak } = useWorkoutLog();
     const { getLatestWeight } = useFoodLog();
 
@@ -22,7 +24,7 @@ export default function ProfileScreen({ navigation }) {
     const totalWorkouts = logs.length;
 
     const userName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
-    const email = currentUser?.email || 'No email provided';
+    const email = currentUser?.email || 'Saved on this device';
     const currentWeight = getLatestWeight(prefs.weight || '70');
     const hasPlan = !!prefs.generatedPlan;
     const [isDeleting, setIsDeleting] = useState(false);
@@ -77,7 +79,7 @@ export default function ProfileScreen({ navigation }) {
                         <CustomText style={[styles.email, { color: theme.textSecondary }]}>{email}</CustomText>
                         <View style={[styles.planBadge, { backgroundColor: theme.primary + '18', borderColor: theme.primary + '30' }]}>
                             <Ionicons name={hasPlan ? "star" : "diamond-outline"} size={14} color={theme.primary} />
-                            <CustomText style={[styles.planText, { color: theme.primary }]}>  {hasPlan ? 'AI Plan Active' : 'Pro Member'}</CustomText>
+                            <CustomText style={[styles.planText, { color: theme.primary }]}>  {'Free access'}</CustomText>
                         </View>
                     </View>
 
@@ -85,10 +87,15 @@ export default function ProfileScreen({ navigation }) {
                     <View style={styles.statsRow}>
                         <StatCard label="Workouts" value={totalWorkouts.toString()} icon="barbell-outline" color="#5C6BC0" theme={theme} />
                         <StatCard label="Streak" value={`${streak.dailyStreak}d`} icon="flame-outline" color="#FF7043" theme={theme} />
-                        <StatCard label="Weight" value={`${Number(currentWeight).toFixed(1)}kg`} icon="scale-outline" color="#29B6F6" theme={theme} />
+                        <StatCard label="Weight" value={!getLatestWeight(null)&&currentUser.guest?'—':Number(currentWeight).toFixed(1)+'kg'} icon="scale-outline" color="#29B6F6" theme={theme} />
                     </View>
 
-                    {/* Settings */}
+                    <MenuItem icon="layers-outline" label="Programs & routines" color={theme.primary} onPress={()=>navigation.navigate('Workout')} theme={theme}/>
+<MenuItem icon="restaurant-outline" label="Nutrition" color={theme.primary} onPress={()=>navigation.navigate('Diet')} theme={theme}/>
+<MenuItem icon="notifications-outline" label="Workout reminders" color={theme.primary} onPress={()=>navigation.navigate('Notifications')} theme={theme}/>
+<MenuItem icon="timer-outline" label={'Start countdown · '+(prefs.countdown?'On':'Off')} color={theme.primary} onPress={()=>updatePrefs({countdown:!prefs.countdown})} theme={theme}/>
+<MenuItem icon="barbell-outline" label={'Lifting units · '+(prefs.lb?'lb':'kg')} color={theme.primary} onPress={()=>updatePrefs({lb:!prefs.lb})} theme={theme}/>
+{/* Settings */}
                     <CustomText style={[styles.section, { color: theme.textPrimary }]}>Settings</CustomText>
                     <View style={[styles.menuItem, { backgroundColor: theme.cardBg, borderColor: theme.border }]}>
                         <LinearGradient colors={[isDarkMode ? '#FFA72625' : '#FFA72615', isDarkMode ? '#FFA72608' : '#FFA72605']} style={styles.menuIcon}>
@@ -103,16 +110,12 @@ export default function ProfileScreen({ navigation }) {
                             thumbColor={isDarkMode ? '#666' : theme.primary}
                         />
                     </View>
-                    <MenuItem icon="person-outline" label="Edit Profile" color="#5C6BC0" onPress={() => navigation.navigate('EditProfile')} theme={theme} />
-                    <MenuItem icon="notifications-outline" label="Notifications" color="#FFA726" onPress={() => navigation.navigate('Notifications')} theme={theme} />
+                    {!currentUser.guest&&<MenuItem icon="person-outline" label="Edit Profile" color="#5C6BC0" onPress={() => navigation.navigate('EditProfile')} theme={theme} />}
                     <MenuItem icon="fitness-outline" label="Goals & Targets" color={theme.primary} onPress={() => navigation.navigate('GoalSelection')} theme={theme} />
                     <MenuItem icon="restaurant-outline" label="Dietary Preferences" color="#26A69A" onPress={() => navigation.navigate('DietaryPreferences')} theme={theme} />
-                    <MenuItem icon="watch-outline" label="Connected Devices" color="#29B6F6" onPress={() => navigation.navigate('ConnectedDevices')} theme={theme} />
 
                     <CustomText style={[styles.section, { color: theme.textPrimary }]}>Support</CustomText>
                     <MenuItem icon="help-circle-outline" label="Help Center" color="#78909C" onPress={() => navigation.navigate('HelpCenter')} theme={theme} />
-                    <MenuItem icon="chatbubble-outline" label="Contact Us" color="#AB47BC" onPress={() => navigation.navigate('ContactUs')} theme={theme} />
-                    <MenuItem icon="star-outline" label="Rate the App" color="#FFA726" onPress={() => Alert.alert("Rate App", "Please visit the App Store or Google Play to rate us.")} theme={theme} />
 
                     <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
                         <Ionicons name="log-out-outline" size={20} color="#EF5350" />
@@ -122,10 +125,10 @@ export default function ProfileScreen({ navigation }) {
                     <CustomText style={[styles.section, { color: '#EF5350', marginTop: 40 }]}>Danger Zone</CustomText>
                     <TouchableOpacity
                         style={[styles.logoutBtn, { backgroundColor: 'transparent', borderColor: 'rgba(239,82,80,0.1)' }]}
-                        onPress={handleDeleteAccount}
+                        onPress={currentUser.guest?()=>confirmAction('Erase guest history?', 'This removes your local guest workouts and preferences.',[{text:'Cancel'},{text:'Erase',style:'destructive',onPress:async()=>{await clearProfile(currentUser.uid);logout()}}]):handleDeleteAccount}
                         disabled={isDeleting}
                     >
-                        <CustomText style={[styles.logoutText, { fontSize: 13, opacity: 0.8 }]}>Permanently Delete Account</CustomText>
+                        <CustomText style={[styles.logoutText, { fontSize: 13, opacity: 0.8 }]}>{currentUser.guest?'Erase guest data':'Permanently Delete Account'}</CustomText>
                     </TouchableOpacity>
 
                     <View style={{ height: 100 }} />

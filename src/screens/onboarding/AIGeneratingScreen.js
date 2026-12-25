@@ -108,7 +108,7 @@ export default function AIGeneratingScreen({ navigation, route }) {
             const plan = await generatePlan(prefs);
             planRef.current = plan;
             updatePrefs({
-                generatedPlan: plan,
+                localPlan:false, generatedPlan: plan,
                 generatedPlanDate: new Date().toISOString(),
             });
             setApiDone(true);

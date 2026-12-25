@@ -31,10 +31,11 @@ export default function ExperienceScreen({ navigation }) {
             />
             <OptionCard
                 title="Advanced"
-                subtitle="More than 2 years"
+                subtitle="2–4 years"
                 icon="barbell-outline"
                 onPress={() => pick('advanced')}
             />
+            <OptionCard title="Expert" subtitle="Over 4 years" icon="trophy-outline" onPress={()=>pick('expert')}/>
         </OnboardingLayout>
     );
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import CustomText from '../components/CustomText';
-import { View, StyleSheet, Animated, Dimensions, Easing } from 'react-native';
+import { View, StyleSheet, Image, Animated, Dimensions, Easing } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
@@ -26,23 +26,23 @@ export default function SplashScreen({ navigation }) {
         Animated.sequence([
             // 1. Logo emergence (Pulls back from huge, fades in)
             Animated.parallel([
-                Animated.timing(logoScale, { toValue: 1, duration: 800, easing: Easing.out(Easing.exp), useNativeDriver: true }),
-                Animated.timing(logoOpacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+                Animated.timing(logoScale, { toValue: 1, duration: 400, easing: Easing.out(Easing.exp), useNativeDriver: true }),
+                Animated.timing(logoOpacity, { toValue: 1, duration: 310, useNativeDriver: true }),
             ]),
             // 2. Text slides up and fades in
             Animated.parallel([
-                Animated.timing(textTranslateY, { toValue: 0, duration: 600, easing: Easing.out(Easing.back(1.5)), useNativeDriver: true }),
-                Animated.timing(textOpacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+                Animated.timing(textTranslateY, { toValue: 0, duration: 310, easing: Easing.out(Easing.back(1.5)), useNativeDriver: true }),
+                Animated.timing(textOpacity, { toValue: 1, duration: 310, useNativeDriver: true }),
             ]),
             // 3. Subtitle fade in
             Animated.timing(subtitleOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
         ]).start();
 
         // Separate parallel animation for the progress bar giving a "loading AI" feel
-        Animated.timing(progressAnim, { toValue: 1, duration: 2500, easing: Easing.linear, useNativeDriver: false }).start();
+        Animated.timing(progressAnim, { toValue: 1, duration: 1250, easing: Easing.linear, useNativeDriver: false }).start();
 
-        // Navigate away at exactly 3.2s
-        const timer = setTimeout(() => navigation.replace('OnboardingWelcome'), 3200);
+
+        const timer = setTimeout(() => navigation.replace('OnboardingWelcome'), 1350);
         return () => clearTimeout(timer);
     }, [navigation]);
 
@@ -60,28 +60,28 @@ export default function SplashScreen({ navigation }) {
                     <LinearGradient colors={[theme.primary + '30', theme.primary + '05']} style={styles.logoOuterGlow}>
                         <LinearGradient colors={[theme.surface, theme.background]} style={styles.logoInnerBox}>
                             {/* Iconic "M" and fitness representation */}
-                            <Ionicons name="flash" size={56} color={theme.primary} style={{ position: 'absolute', opacity: 0.2, right: 10, top: 10 }} />
-                            <CustomText style={styles.mIconText}>M</CustomText>
+
+                            <Image style={{height:124,width:124}} source={require('../../assets/splash-icon.png')}/>
                         </LinearGradient>
                     </LinearGradient>
                 </Animated.View>
 
                 {/* Animated Typography */}
                 <Animated.View style={[styles.textWrap, { opacity: textOpacity, transform: [{ translateY: textTranslateY }] }]}>
-                    <CustomText style={styles.brandTitle}>Mfit<CustomText style={{ color: theme.primary }}>.</CustomText></CustomText>
+                    <CustomText style={styles.brandTitle}>MFIT<CustomText style={{ color: theme.primary }}>.</CustomText></CustomText>
                 </Animated.View>
                 
                 <Animated.View style={{ opacity: subtitleOpacity }}>
                     <View style={styles.subtitleBadge}>
                         <Ionicons name="sparkles" size={12} color={theme.primary} />
-                        <CustomText style={styles.brandSubtitle}>AI-POWERED FITNESS</CustomText>
+                        <CustomText style={styles.brandSubtitle}>STRENGTH TRAINING</CustomText>
                     </View>
                 </Animated.View>
             </View>
 
             {/* Bottom Progress loader */}
             <View style={styles.bottomArea}>
-                <CustomText style={styles.loadingText}>Calibrating Engines...</CustomText>
+                <CustomText style={styles.loadingText}>MFIT</CustomText>
                 <View style={styles.progressTrack}>
                     <Animated.View style={[styles.progressFill, { width: progressWidth }]}>
                         <LinearGradient colors={theme.gradient.primary || ['#00E676', '#1DE9B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
