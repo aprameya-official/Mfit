@@ -21,7 +21,7 @@ export default function WorkoutDurationScreen({ navigation }) {
   };
 
   return (
-    <OnboardingLayout navigation={navigation} step={14} title="What's your ideal workout duration?">
+    <OnboardingLayout navigation={navigation} step={15} title="What's your ideal workout duration?">
       <ScrollView showsVerticalScrollIndicator={false}>
         {durations.map((d) => (
           <OptionCard

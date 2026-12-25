@@ -1,3 +1,4 @@
+import Week from './Week';
 import { Ionicons } from '@expo/vector-icons';
 import { useOnboarding } from '../context/OnboardingContext';
 import { confirmAction } from '../training/confirm';
@@ -56,7 +57,16 @@ export default function Trends({ navigation: n }) {
   });
   const max = Math.max(1, ...weeks.map((w) => w.value));
   return (
-    <Page title="Progress" trailing={<Button onPress={() => n.navigate('Stats')}>All stats</Button>}>
+    <Page
+      title="Progress"
+      trailing={
+        <>
+          <Button label="All stats" icon="stats-chart-outline" onPress={() => n.navigate('Stats')} />
+          <Button label="Calendar" icon="calendar-outline" onPress={() => n.navigate('Journal')} />
+        </>
+      }
+    >
+      <Week n={n} />
       <View style={line}>
         {[
           [logs.length, 'Workouts', 'barbell-outline', t.primary],
@@ -77,6 +87,29 @@ export default function Trends({ navigation: n }) {
           </View>
         ))}
       </View>
+      <View style={{ gap: 4, backgroundColor: t.surface, borderRadius: 20, padding: 12 }}>
+        {['Muscle recovery', 'Muscle distribution', 'Muscle targets'].map((title, i) => (
+          <Pressable
+            key={title}
+            accessibilityRole="button"
+            style={{ ...line, paddingHorizontal: 6, minHeight: 52 }}
+            onPress={() => n.navigate('Recovery', { section: i })}
+          >
+            <Ionicons
+              name={['body-outline', 'pie-chart-outline', 'locate-outline'][i]}
+              size={20}
+              color={t.primary}
+            />
+            <Label bold style={{ flex: 1 }}>
+              {title}
+            </Label>
+            <Ionicons name="chevron-forward" size={16} color={t.textTertiary} />
+          </Pressable>
+        ))}
+      </View>
+      <Label size={19} bold>
+        Weekly progress
+      </Label>
       <View style={{ backgroundColor: t.surface, borderRadius: 22, padding: 16, gap: 12 }}>
         <View style={{ ...line, justifyContent: 'space-between' }}>
           <Label muted size={12}>
@@ -151,9 +184,7 @@ export default function Trends({ navigation: n }) {
       <Button icon="calendar-outline" onPress={() => n.navigate('Journal')}>
         Calendar & measurements
       </Button>
-      <Button icon="body" onPress={() => n.navigate('Recovery')}>
-        Muscle recovery & distribution
-      </Button>
+
       {!!logs.length && (
         <>
           <Label size={19} bold>

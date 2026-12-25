@@ -30,7 +30,7 @@ export default function WeightScreen({ navigation, route }) {
             step={9}
             title="What's your weight?"
             bottomContent={
-                <GreenButton label="NEXT" onPress={() => { updatePrefs({ weight }); navigation.navigate('OnboardingGoalWeight', { weight, bmi }); }} />
+                <GreenButton label="NEXT" onPress={() => { updatePrefs({ weight }); navigation.navigate('ConfirmDetails'); }} />
             }
         >
             <View style={{ marginTop: 12 }}>

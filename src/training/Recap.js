@@ -5,16 +5,20 @@ import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button, line, Label } from './ui';
-export default function Recap({ entry: e }) {
+export async function choosePhoto() {
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+  return result.canceled ? null : result.assets[0].uri;
+}
+export default function Recap({ entry: e, initialPhoto = null }) {
   const ref = useRef(null);
-  const [photo, pick] = useState(null),
-    [ready, set] = useState(true);
+  const [photo, pick] = useState(initialPhoto),
+    [ready, set] = useState(!initialPhoto);
   async function choose() {
     try {
-      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-      if (!r.canceled) {
+      const uri = await choosePhoto();
+      if (uri) {
         set(false);
-        pick(r.assets[0].uri);
+        pick(uri);
       }
     } catch {
       Alert.alert('Could not open photos');
@@ -76,7 +80,17 @@ export default function Recap({ entry: e }) {
         </LinearGradient>
       </View>
       <View style={line}>
-        <Button icon="image-outline" onPress={photo ? () => pick(null) : choose}>
+        <Button
+          icon="image-outline"
+          onPress={
+            photo
+              ? () => {
+                  pick(null);
+                  set(true);
+                }
+              : choose
+          }
+        >
           {photo ? 'Remove photo' : 'Add photo'}
         </Button>
         <Button disabled={!ready} icon="share-outline" onPress={share}>

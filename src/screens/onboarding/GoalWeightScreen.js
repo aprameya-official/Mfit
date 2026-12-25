@@ -12,11 +12,11 @@ export default function GoalWeightScreen({ navigation, route }) {
     const { theme } = useTheme();
     const styles = useMemo(() => getStyles(theme), [theme]);
     const [unit, setUnit] = useState('KG');
-    const [goalWeight, setGoalWeight] = useState(70);
-    const currentWeight = route?.params?.weight || 70;
-    const { updatePrefs } = useOnboarding();
+    const { updatePrefs, prefs } = useOnboarding();
+    const currentWeight = route?.params?.weight || prefs.weight;
+    const [goalWeight, setGoalWeight] = useState(currentWeight);
 
-    const diff = goalWeight - currentWeight;
+    const diff = Number((goalWeight - currentWeight).toFixed(1));
     let insight = '';
     let emoji = '🏋️';
     if (diff === 0) {
@@ -32,7 +32,7 @@ export default function GoalWeightScreen({ navigation, route }) {
     return (
         <OnboardingLayout
             navigation={navigation}
-            step={10}
+            step={11}
             title="What's your goal weight?"
             showSkip
             onSkip={() => { updatePrefs({ goalWeight: currentWeight }); navigation.navigate('OnboardingDietary', { goalWeight: currentWeight, currentWeight }); }}
@@ -47,7 +47,7 @@ export default function GoalWeightScreen({ navigation, route }) {
             <HorizontalRuler
                 min={30}
                 max={200}
-                initial={70}
+                initial={currentWeight}
                 unit={unit.toLowerCase()}
                 onValueChange={setGoalWeight}
             />

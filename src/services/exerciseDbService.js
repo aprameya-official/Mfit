@@ -81,7 +81,10 @@ function search(query, items = catalog) {
 }
 function prescribe(item, sets = 3, reps = 10, rest = 60) {
   if (!item) throw Error('Missing exercise');
-  const timed = /^plank$|^side bridge$|^rowing machine$|^treadmill/i.test(item.name);
+  const timed =
+    item.category === 'cardio' ||
+    item.target === 'cardio' ||
+    /^plank$|^side bridge$|^rowing machine$|^treadmill/i.test(item.name);
   return {
     name: item.name,
     muscleGroup: item.target,

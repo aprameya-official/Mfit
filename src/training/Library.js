@@ -1,81 +1,33 @@
+import Mode from './Mode';
 import { confirmAction } from '../training/confirm';
-import React, { useMemo, useState, useEffect } from 'react';
-import { View, TextInput, Alert, FlatList, Pressable, Image, ScrollView, Modal } from 'react-native';
+import React, { useState } from 'react';
+import { View, TextInput, Pressable, Image, ScrollView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useOnboarding } from '../context/OnboardingContext';
-import { useWorkoutLog } from '../context/WorkoutLogContext';
-import { catalog, videos, search, lookup, prescribe } from '../services/exerciseDbService';
-import { record, history } from '../utils/training';
+
+import { catalog } from '../services/exerciseDbService';
+import { region, MuscleIcon } from './MuscleIcon';
 import { PREBUILT_WORKOUTS } from '../data/prebuiltWorkouts';
-import { Label, Button, Page, Row, Reveal, line, useMotion } from './ui';
-export function Picker({ choose, close }) {
-  const { theme: t } = useTheme();
-  const { prefs } = useOnboarding();
-  const [starred, toggle] = useState(false);
-  const [q, set] = useState(''),
-    [only, filter] = useState(true);
-  const items = useMemo(
-    () =>
-      search(q, only ? videos : catalog).filter(
-        (e) => !starred || prefs.favoriteExercises?.includes(e.id),
-      ),
-    [q, only, starred, prefs.favoriteExercises],
-  );
-  return (
-    <View style={{ flex: 1, paddingHorizontal: 18, gap: 12 }}>
-      <View style={line}>
-        <TextInput
-          accessibilityLabel="Search exercises"
-          style={{
-            flex: 1,
-            color: t.textPrimary,
-            backgroundColor: t.surface,
-            borderRadius: 16,
-            padding: 15,
-          }}
-          placeholderTextColor={t.textSecondary}
-          placeholder="Muscle, equipment or exercise"
-          value={q}
-          onChangeText={set}
-        />
-        {close && <Button icon="close" label="Close" onPress={close} />}
-      </View>
-      <View style={line}>
-        <Button active={only} onPress={() => filter(!only)}>
-          With videos
-        </Button>
-        <Button
-          label="Favorites"
-          icon={starred ? 'star' : 'star-outline'}
-          active={starred}
-          onPress={() => toggle(!starred)}
-        />
-        <Label muted size={12}>
-          {items.length} exercises
-        </Label>
-      </View>
-      <FlatList
-        data={items}
-        initialNumToRender={8}
-        keyboardShouldPersistTaps="handled"
-        keyExtractor={(e) => e.id}
-        ListEmptyComponent={<Label>No matches. Try a muscle like chest.</Label>}
-        renderItem={({ item: e }) => (
-          <Row ex={e} subtitle={e.target + '  ·  ' + e.equipment} onPress={() => choose(prescribe(e))} />
-        )}
-      />
-    </View>
-  );
-}
+import { Label, Button, Page, Reveal, line, Thumb } from './ui';
+import Picker from './Choose';
+import Prescription, { validPlan } from './Prescription';
+export { Picker };
 export function Library({ navigation: n }) {
+  const [mode, setMode] = useState(false);
   const [browse, set] = useState(false);
   const { prefs, updatePrefs } = useOnboarding(),
     { theme: t } = useTheme();
   const routines = prefs.routines || [];
+  const folders = [...new Set(routines.map((r) => r.folder || ''))];
+  const [hidden, collapse] = useState([]);
+
   return (
     <Page
-      title="Workouts" back={()=>n.goBack()}
+      title="Custom workouts"
+      titleLabel="Choose workout mode"
+      onTitle={() => setMode(true)}
+      back={() => n.goBack()}
       scroll={!browse}
       trailing={
         <Button
@@ -85,6 +37,7 @@ export function Library({ navigation: n }) {
         />
       }
     >
+      {mode && <Mode n={n} current="Workout" close={() => setMode(false)} />}
       {browse ? (
         <Picker choose={(exercise) => n.navigate('ExerciseDetail', { exercise })} />
       ) : (
@@ -114,37 +67,96 @@ export function Library({ navigation: n }) {
           {!routines.length && (
             <Label muted>Save your own exercises or personalize a training day below.</Label>
           )}
-          {routines.map((r) => (
-            <View
-              key={r.id}
-              style={{ ...line, backgroundColor: t.surface, padding: 12, borderRadius: 18 }}
-            >
-              <Pressable onPress={() => n.navigate('Routine', { routine: r })} style={{ flex: 1 }}>
-                <Label bold>{r.title}</Label>
-                <Label muted size={12}>
-                  {r.exercises.length} exercises · Edit
-                </Label>
-              </Pressable>
-              <Button
-                label="Delete routine"
-                icon="trash-outline"
+          {folders.map((folder) => (
+            <View key={folder} style={{ gap: 10 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: !hidden.includes(folder) }}
                 onPress={() =>
-                  confirmAction('Delete routine?', r.title, [
-                    { text: 'Cancel' },
-                    {
-                      text: 'Delete',
-                      style: 'destructive',
-                      onPress: () => updatePrefs({ routines: routines.filter((x) => x.id !== r.id) }),
-                    },
-                  ])
+                  collapse(
+                    hidden.includes(folder) ? hidden.filter((k) => k !== folder) : [...hidden, folder],
+                  )
                 }
-              />
-              <Button
-                label="Start routine"
-                icon="play"
-                active
-                onPress={() => n.navigate('ActiveSession', { workout: r })}
-              />
+                style={{ ...line, minHeight: 44 }}
+              >
+                <Label muted bold size={12} style={{ flex: 1, letterSpacing: 1 }}>
+                  {(folder || 'My workouts').toUpperCase()}
+                </Label>
+                <Label muted>{hidden.includes(folder) ? 'Show +' : 'Hide −'}</Label>
+              </Pressable>
+              {!hidden.includes(folder) &&
+                routines
+                  .filter((r) => (r.folder || '') === folder)
+                  .map((r) => (
+                    <View
+                      key={r.id}
+                      style={{ backgroundColor: t.surface, padding: 16, gap: 13, borderRadius: 21 }}
+                    >
+                      <View style={line}>
+                        <Pressable
+                          accessibilityRole="button"
+                          onPress={() => n.navigate('Routine', { routine: r })}
+                          style={{ flex: 1 }}
+                        >
+                          <Label size={19} bold>
+                            {r.title}
+                          </Label>
+                          <Label muted size={12}>
+                            {r.exercises.length} exercises · Edit
+                          </Label>
+                        </Pressable>
+                        <Button
+                          label="Delete routine"
+                          icon="trash-outline"
+                          onPress={() =>
+                            confirmAction('Delete routine?', r.title, [
+                              { text: 'Cancel' },
+                              {
+                                text: 'Delete',
+                                style: 'destructive',
+                                onPress: () =>
+                                  updatePrefs({ routines: routines.filter((x) => x.id !== r.id) }),
+                              },
+                            ])
+                          }
+                        />
+                      </View>
+                      <View style={line}>
+                        {r.exercises.slice(0, 4).map((ex, i) => {
+                          const m = region(ex.muscleGroup);
+                          return m ? (
+                            <View
+                              key={i}
+                              style={{
+                                width: 52,
+                                height: 52,
+                                backgroundColor: t.background,
+                                borderRadius: 14,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <View style={{ transform: [{ scale: 0.58 }] }}>
+                                <MuscleIcon m={m} theme={t} />
+                              </View>
+                            </View>
+                          ) : (
+                            <Thumb key={i} ex={ex} size={52} />
+                          );
+                        })}
+                        {r.exercises.length > 4 && <Label muted>+{r.exercises.length - 4}</Label>}
+                      </View>
+                      <Button
+                        label="Start routine"
+                        icon="play"
+                        active
+                        onPress={() => n.navigate('ActiveSession', { workout: r })}
+                      >
+                        Start workout
+                      </Button>
+                    </View>
+                  ))}
             </View>
           ))}
           {Object.entries(PREBUILT_WORKOUTS).map(([level, list], i) => (
@@ -235,16 +247,17 @@ export function Routine({ route, navigation: n }) {
   const { prefs, updatePrefs } = useOnboarding(),
     { theme: t } = useTheme();
   const [title, name] = useState(src?.title || ''),
+    [folder, organize] = useState(src?.folder || ''),
     [list, set] = useState(src?.exercises || []),
     [adding, pick] = useState(false);
   function save(start) {
     const id = (!route.params?.copy && src?.id) || String(Date.now());
-    const routine = { id, title: title.trim(), exercises: list };
+    const routine = { id, title: title.trim(), folder: folder.trim(), exercises: list };
     updatePrefs({ routines: [routine, ...(prefs.routines || []).filter((r) => r.id !== id)] });
     if (start) n.replace('ActiveSession', { workout: routine });
     else n.goBack();
   }
-  const invalid = list.some((ex) => ex.startKg && !/^\d{1,3}(\.\d{1,2})?$/.test(ex.startKg));
+  const invalid = list.some((ex) => !validPlan(ex));
   const disabled = !title.trim() || !list.length || invalid;
   return (
     <Page
@@ -276,82 +289,52 @@ export function Routine({ route, navigation: n }) {
         onChangeText={name}
         maxLength={45}
       />
+      <TextInput
+        accessibilityLabel="Routine folder"
+        value={folder}
+        onChangeText={organize}
+        placeholder="Folder name (optional)"
+        maxLength={35}
+        style={{
+          color: t.textPrimary,
+          backgroundColor: t.surface,
+          padding: 16,
+          borderRadius: 16,
+          fontSize: 16,
+        }}
+        placeholderTextColor={t.textSecondary}
+      />
+      {!!prefs.routines?.some((r) => r.folder) && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {[...new Set(prefs.routines.map((r) => r.folder).filter(Boolean))].map((f) => (
+            <Button
+              key={f}
+              icon="folder-open-outline"
+              active={f === folder}
+              onPress={() => organize(folder === f ? '' : f)}
+            >
+              {f}
+            </Button>
+          ))}
+        </ScrollView>
+      )}
       {list.map((ex, i) => (
         <View key={i} style={{ backgroundColor: t.surface, borderRadius: 16, padding: 12, gap: 8 }}>
-          <Row
+          <Prescription
             ex={ex}
-            subtitle="Tap for instructions"
-            onPress={() => n.navigate('ExerciseDetail', { exercise: ex })}
-            action={
-              <Button icon="close" label="Remove" onPress={() => set(list.filter((_, j) => i !== j))} />
-            }
+            number={i + 1}
+            change={(updated) => set(list.map((v, j) => (i === j ? updated : v)))}
+            guide={() => n.navigate('ExerciseDetail', { exercise: ex })}
+            replace={() => pick({ index: i })}
+            remove={() => set(list.filter((_, j) => j !== i))}
           />
-          {['sets', 'reps', 'rest'].map((k) => (
-            <View key={k} style={line}>
-              <Label style={{ flex: 1 }}>{k === 'rest' ? 'Rest (sec)' : k}</Label>
-              {[-1, 0, 1].map((d) =>
-                d === 0 ? (
-                  <Label key={d} bold>
-                    {ex[k] ?? 60}
-                  </Label>
-                ) : (
-                  <Button
-                    key={d}
-                    label={(d > 0 ? 'Increase ' : 'Decrease ') + k}
-                    icon={d > 0 ? 'add' : 'remove'}
-                    onPress={() =>
-                      set(
-                        list.map((a, j) =>
-                          j === i
-                            ? {
-                                ...a,
-                                [k]:
-                                  Math.min(
-                                    k === 'sets' ? 30 : 600,
-                                    Math.max(
-                                      k === 'rest' ? 0 : 1,
-                                      parseInt(a[k] ?? 60) + d * (k === 'rest' ? 15 : 1),
-                                    ),
-                                  ) + (/sec/i.test(a[k]) && k === 'reps' ? ' sec' : ''),
-                              }
-                            : a,
-                        ),
-                      )
-                    }
-                  />
-                ),
-              )}
-            </View>
-          ))}
-          <View style={line}>
-            <Label style={{ flex: 1 }}>Starting load (kg)</Label>
-            <TextInput
-              value={ex.startKg || ''}
-              keyboardType="decimal-pad"
-              accessibilityLabel={'Starting weight ' + (i + 1)}
-              maxLength={6}
-              placeholder="Last load"
-              placeholderTextColor={t.textSecondary}
-              onChangeText={(v) =>
-                set(list.map((a, j) => (i === j ? { ...a, startKg: v.replace(',', '.') } : a)))
-              }
-              style={{
-                color: t.textPrimary,
-                backgroundColor: t.glassLight,
-                padding: 12,
-                borderRadius: 12,
-                width: 105,
-                textAlign: 'center',
-              }}
-            />
-          </View>
           {i > 0 && (
             <Button
+              icon="arrow-up"
               onPress={() => {
-                let next = list.slice();
-                next.splice(i, 1);
-                next.splice(i - 1, 0, ex);
-                set(next);
+                const copy = [...list];
+                copy.splice(i - 1, 2, ex, list[i - 1]);
+                set(copy);
               }}
             >
               Move up
@@ -359,7 +342,6 @@ export function Routine({ route, navigation: n }) {
           )}
         </View>
       ))}
-      {invalid && <Label>Use a load of 0–999.99 kg or leave it blank.</Label>}
       <Button icon="add" disabled={list.length >= 30} onPress={() => pick(true)}>
         Add exercise
       </Button>
@@ -370,11 +352,12 @@ export function Routine({ route, navigation: n }) {
       >
         Share routine
       </Button>
-      <Modal visible={adding} animationType="slide" onRequestClose={() => pick(false)}>
+      <Modal visible={!!adding} animationType="slide" onRequestClose={() => pick(false)}>
         <SafeAreaView style={{ flex: 1, paddingTop: 16, backgroundColor: t.background }}>
           <Picker
+            multiple={adding === true ? 30 - list.length : 0}
             choose={(e) => {
-              set([...list, e]);
+              set(adding === true ? [...list, ...e] : list.map((v, i) => (i === adding.index ? e : v)));
               pick(false);
             }}
             close={() => pick(false)}

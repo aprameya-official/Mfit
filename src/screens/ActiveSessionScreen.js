@@ -1,3 +1,5 @@
+import Finish from '../training/Finish';
+import Sheet from '../training/Sheet';
 import { localize } from '../training/language';
 import * as Speech from 'expo-speech';
 import SetSheet from '../training/SetSheet';
@@ -43,6 +45,9 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
     [adding, pick] = useState(false),
     [recordNote, notify] = useState(''),
     [saveError, error] = useState(false);
+  const [review, showReview] = useState(null),
+    [saving, setSaving] = useState(false),
+    [minimized, minimize] = useState(false);
   const finished = useRef(false),
     scroll = useRef(null);
   const prepare = (ex) => ({
@@ -179,6 +184,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
       );
       return;
     }
+    minimize(false);
     const restSecs = parseInt(ex.rest ?? 60, 10);
     const paired = r.kind === 'Superset' && index + 1 < exercises.length;
     const skip = paired || r.kind === 'Drop' || count + 1 === progress.length;
@@ -188,6 +194,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
       { completed: true },
       {
         index: next,
+        restExercise: ex.name,
         restEnd: skip ? 0 : Date.now() + (Number.isFinite(restSecs) ? restSecs : 60) * 1000,
       },
     );
@@ -206,9 +213,9 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
       notify(ex.name + ' · ' + r.weight + (session.lb ? ' lb best' : ' kg best'));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   }
-  async function finish() {
+  async function finish(entry, photo) {
     if (finished.current) return;
-    const entry = summary({ ...session, elapsed: elapsed(session, Date.now()) });
+    setSaving(true);
     if (!entry.exercises) return;
     finished.current = true;
     let saved;
@@ -217,19 +224,36 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
     } catch {
       error(true);
       finished.current = false;
+      setSaving(false);
       return;
     }
     setLive(null);
     Storage.removeItem(key).catch(() => error(true));
-    n.replace('WorkoutSuccess', { entry: saved });
+    n.replace('WorkoutSuccess', { entry: saved, photo });
   }
   function confirm() {
-    if (count === progress.length) return finish();
-    confirmAction('Finish workout?', 'Only completed sets will be logged.', [
-      { text: 'Keep training' },
-      { text: 'Finish', onPress: finish },
-    ]);
+    const at = Date.now();
+    const ms = elapsed(session, at);
+    const entry = summary({ ...session, elapsed: ms });
+    if (!entry.exercises) return;
+    showReview({ entry, wasRunning: running });
+    update({ running: false, elapsed: ms, started: at });
   }
+  function cancelFinish() {
+    update({ running: review.wasRunning, started: Date.now() });
+    showReview(null);
+  }
+  const volume = progress.reduce(
+    (v, r) =>
+      v +
+      (r.completed && valid(r) && !r.timed && r.kind !== 'Warm-up'
+        ? Number(r.weight) * Number(r.reps)
+        : 0),
+    0,
+  );
+  const tipName = session.restExercise || ex.name;
+  const cues = lookup(tipName)?.instructions;
+  const cue = Array.isArray(cues) ? cues[0] : cues;
   const go = (i) => {
     update({ index: i });
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -258,31 +282,9 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
         </Reveal>
       )}
       {rest > 0 && (
-        <Reveal style={{ gap: 9, backgroundColor: t.surface, padding: 10, borderRadius: 17 }}>
-          <Label muted size={12} numberOfLines={2}>
-            {lookup(ex.name)?.instructions?.[0]}
-          </Label>
-          <View style={line}>
-            <Label bold color={t.primary} style={{ flex: 1 }}>
-              Rest {fmt(rest * 1000)}
-            </Label>
-            <Button
-              style={{ paddingHorizontal: 8 }}
-              onPress={() => update({ restEnd: restEnd - 15000 })}
-            >
-              −15 s
-            </Button>
-            <Button
-              style={{ paddingHorizontal: 8 }}
-              onPress={() => update({ restEnd: restEnd + 15000 })}
-            >
-              +15 s
-            </Button>
-            <Button style={{ paddingHorizontal: 8 }} onPress={() => update({ restEnd: 0 })}>
-              Skip
-            </Button>
-          </View>
-        </Reveal>
+        <Button icon="timer-outline" active onPress={() => minimize(false)}>
+          {'Rest · ' + fmt(rest * 1000)}
+        </Button>
       )}
       <View style={line}>
         {next >= 0 && (
@@ -333,13 +335,26 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
               update({ running: !running, elapsed: elapsed(session, at), started: at });
             }}
           />
-          <Label bold size={20} color={t.primary}>
-            {fmt(elapsed(session, now))}
-          </Label>
-          <Label style={{ flex: 1, textAlign: 'right' }}>
-            {count} / {progress.length} sets
-          </Label>
-          <Button label="Add exercise" icon="add" onPress={() => pick(true)} />
+          {[
+            [fmt(elapsed(session, now)), 'Duration'],
+            [count + '/' + progress.length, 'Sets'],
+            [Number(volume.toFixed(1)), session.lb ? 'Volume (lb)' : 'Volume (kg)'],
+          ].map(([value, label]) => (
+            <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+              <Label bold size={17} color={label === 'Duration' ? t.primary : t.textPrimary}>
+                {value}
+              </Label>
+              <Label muted size={10}>
+                {label}
+              </Label>
+            </View>
+          ))}
+          <Button
+            disabled={exercises.length >= 30}
+            label="Add exercise"
+            icon="add"
+            onPress={() => pick(true)}
+          />
         </View>
         <View
           style={{
@@ -551,9 +566,59 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
             }}
           />
         )}
+        {!!review && (
+          <Finish
+            entry={review.entry}
+            logs={logs}
+            finish={finish}
+            failed={saveError}
+            saving={saving}
+            close={cancelFinish}
+            total={exercises.length}
+          />
+        )}
+        {!review && rest > 0 && !minimized && (
+          <Sheet
+            title="Rest"
+            close={() => minimize(true)}
+            footer={
+              <Button primary onPress={() => update({ restEnd: 0 })}>
+                Skip
+              </Button>
+            }
+          >
+            <Label bold size={19} style={{ textAlign: 'center' }}>
+              {tipName}
+            </Label>
+            <View style={{ ...line, justifyContent: 'space-between', paddingVertical: 14 }}>
+              <Button onPress={() => update({ restEnd: restEnd - 15000 })}>−15 s</Button>
+              <Label size={36} bold>
+                {fmt(rest * 1000)}
+              </Label>
+              <Button onPress={() => update({ restEnd: restEnd + 15000 })}>+15 s</Button>
+            </View>
+            {!!cue && (
+              <View style={{ borderRadius: 18, padding: 16, backgroundColor: t.surface, gap: 8 }}>
+                <Label bold color={t.primary} size={11}>
+                  TECHNIQUE TIP
+                </Label>
+                <Label style={{ lineHeight: 21 }}>{cue}</Label>
+                <Button
+                  icon="headset-outline"
+                  onPress={() => {
+                    Speech.stop().then(() => Speech.speak(cue));
+                  }}
+                >
+                  Listen
+                </Button>
+              </View>
+            )}
+          </Sheet>
+        )}
         <Modal visible={!!adding} animationType="slide" onRequestClose={() => pick(false)}>
           <SafeAreaView style={{ flex: 1, backgroundColor: t.background, paddingTop: 16 }}>
             <Picker
+              multiple={adding === true ? Math.max(1, 30 - exercises.length) : 0}
               close={() => pick(false)}
               choose={(item) => {
                 pick(false);
@@ -562,7 +627,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
                   swap[index] = prepare(item);
                   return update({ exercises: swap });
                 }
-                update({ exercises: [...exercises, prepare(item)], index: exercises.length });
+                update({ exercises: [...exercises, ...item.map(prepare)], index: exercises.length });
               }}
             />
           </SafeAreaView>

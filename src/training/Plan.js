@@ -1,7 +1,11 @@
+import Mode from './Mode';
+import GuestImport from './GuestImport';
+import Sheet from './Sheet';
+import WorkoutList from './WorkoutList';
 import { useCompanion } from '../services/companion';
 import { nextPlan } from '../utils/companion';
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, ImageBackground, Alert } from 'react-native';
+import { View, ScrollView, Pressable, ImageBackground } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Storage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,8 +15,8 @@ import { useLocalKey } from '../context/local';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useWorkoutLog } from '../context/WorkoutLogContext';
 import { useFoodLog } from '../context/FoodLogContext';
-import { dayKey, history } from '../utils/training';
-import { Page, Label, Button, Row, Reveal, line } from './ui';
+import { dayKey, offset } from '../utils/training';
+import { Page, Label, Button, Reveal, line } from './ui';
 export function Plan({ navigation: n }) {
   const { theme: t } = useTheme(),
     { prefs, updatePrefs } = useOnboarding(),
@@ -42,165 +46,229 @@ export function Plan({ navigation: n }) {
   React.useEffect(() => choose(null), [prefs.resetAt, prefs.generatedPlanDate]);
   const index = selected != null && selected < days.length ? selected : next;
   const day = days[index];
-  const completed = logs.some((l) => l.date === today && l.workoutName === day.title);
-  const pending = draft?.exercises?.length && !logs.some((l) => l.id === draft.id);
+  const completed = logs.find((l) => l.date === today && l.workoutName === day.title);
+  const pending = !!draft?.exercises?.length && !logs.some((l) => l.id === draft.id);
+  const [mode, setMode] = useState(false),
+    [menu, setMenu] = useState(false),
+    [tip, setTip] = useState(0);
   const totals = getDailyTotals(today);
+  const weekly = logs.filter((l) => l.date >= offset(today, -6) && l.date <= today);
+  function save(result) {
+    updatePrefs({
+      generatedPlan: {
+        ...prefs.generatedPlan,
+        workoutPlan: days.map((d, i) => (i === index ? result : d)),
+      },
+      localPlan: false,
+    });
+  }
+  function start(workout) {
+    n.navigate('ActiveSession', { workout });
+  }
+  const tips = [
+    [
+      'Track your weekly workouts',
+      weekly.length + ' of ' + days.length + ' sessions in 7 days',
+      'Progress',
+    ],
+    ['See your muscle recovery', 'Check in after training', 'Recovery'],
+    ['Take your plan anywhere', 'Share a copy with a training partner', 'Exchange'],
+  ];
   return (
     <Page
       title="My plan"
+      titleLabel="Choose workout mode"
+      onTitle={() => setMode(true)}
       trailing={
-        <>
+        <View style={{ ...line, backgroundColor: t.surface, borderRadius: 28, gap: 0 }}>
           <Button
+            style={{ backgroundColor: 'transparent', borderWidth: 0 }}
             label="Training settings"
             icon="options-outline"
             onPress={() => n.navigate('PlanSettings')}
           />
           <Button
+            style={{ backgroundColor: 'transparent', borderWidth: 0 }}
             label="Plan menu"
-            icon="ellipsis-horizontal"
-            onPress={() => n.navigate('Exchange', { days })}
+            icon="ellipsis-vertical"
+            onPress={() => setMenu(true)}
           />
-          <Button
-            label="Choose workout mode"
-            icon="layers-outline"
-            onPress={() => n.navigate('Workout')}
-          />
-        </>
+        </View>
       }
       footer={
         <Button
           primary
           icon={pending ? 'play-circle' : 'play'}
-          onPress={() => {
-            choose(null);
-            n.navigate('ActiveSession', pending ? { resume: true } : { workout: day });
-          }}
+          onPress={() => (pending ? n.navigate('ActiveSession', { resume: true }) : start(day))}
         >
           {pending ? 'Resume ' + draft.title : 'Start workout'}
         </Button>
       }
     >
-      <View style={line}>
-        <Ionicons name="flame" color={t.primary} size={17} />
-        <Label size={13} bold>
-          {calculateStreak().weekStreak} week streak
-        </Label>
-        <View style={{ flex: 1 }} />
-        <Label muted size={12}>
-          {days.length} training days
-        </Label>
-      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{
-          gap: 4,
           flexGrow: 1,
-          padding: 4,
-          borderRadius: 17,
-          backgroundColor: t.surface,
+          borderRadius: 25,
+          backgroundColor: t.isDarkMode ? '#0b2933' : t.surface,
         }}
       >
-        {days.map((d, i) => (
-          <Pressable
-            key={i}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: i === index }}
-            onPress={() => choose(i)}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              paddingVertical: 11,
-              minWidth: 61,
-              borderRadius: 13,
-              backgroundColor: index === i ? t.primary : t.surface,
-            }}
-          >
-            <Label size={12} bold color={index === i ? t.onPrimary : t.textSecondary}>
-              DAY {i + 1}
-            </Label>
-          </Pressable>
-        ))}
+        {days.map((d, i) => {
+          const done = logs.some((l) => l.date >= offset(today, -6) && l.workoutName === d.title);
+          return (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityLabel={'Day ' + (i + 1)}
+              key={i}
+              accessibilityState={{ selected: index === i }}
+              style={{
+                flex: 1,
+                minWidth: 57,
+                minHeight: 46,
+                borderRadius: 26,
+                backgroundColor: i === index ? (t.isDarkMode ? '#1d4656' : t.primary) : 'transparent',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => choose(i)}
+            >
+              {done && i !== index ? (
+                <Ionicons name="checkmark" size={20} color={t.primary} />
+              ) : (
+                <Label bold size={11} color={i === index && !t.isDarkMode ? t.onPrimary : t.textPrimary}>
+                  DAY {i + 1}
+                </Label>
+              )}
+            </Pressable>
+          );
+        })}
       </ScrollView>
-      <Reveal key={index}>
-        <View
-          style={{
-            borderRadius: 24,
-            overflow: 'hidden',
-            backgroundColor: t.surface,
-            borderWidth: 1,
-            borderColor: t.border,
-          }}
+      {completed ? (
+        <Pressable
+          onPress={() => n.navigate('WorkoutSuccess', { entry: completed })}
+          style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: t.surface }}
         >
           <ImageBackground
-            imageStyle={{ width: '100%', height: '100%' }}
             source={require('../../assets/training.png')}
+            imageStyle={{ width: '100%', height: '100%' }}
           >
             <LinearGradient
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0.1 }}
-              colors={['#070d0ef5', '#070d0f90', '#080e0f10']}
-              style={{ minHeight: 146, padding: 18, justifyContent: 'center', gap: 6 }}
+              colors={['#02121850', '#04151adf']}
+              style={{ padding: 18, minHeight: 132, justifyContent: 'flex-end', gap: 5 }}
             >
-              <View style={{ width: '72%', gap: 5 }}>
-                <Label size={11} bold color="#BCF969" style={{ letterSpacing: 1.35 }}>
-                  {completed
-                    ? 'COMPLETED TODAY'
-                    : index === next
-                      ? 'UP NEXT'
-                      : 'TRAINING DAY ' + (index + 1)}
-                </Label>
-                <Label size={25} bold color="#fff">
-                  {day.title}
-                </Label>
-                <Label size={13} color="#e3eae9">
-                  {day.exercises.length} exercises ·{' '}
-                  {day.exercises.reduce((s, e) => s + (parseInt(e.sets) || 3), 0)} sets
-                </Label>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Customize day"
-                style={{
-                  position: 'absolute',
-                  top: 12,
-                  right: 12,
-                  width: 44,
-                  height: 44,
-                  borderRadius: 16,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#080e0fb0',
-                }}
-                onPress={() => n.navigate('Routine', { routine: day, copy: true })}
-              >
-                <Ionicons name="create-outline" size={21} color="#fff" />
-              </Pressable>
+              <Label color="#64ff47" size={12} bold>
+                COMPLETED TODAY ✓
+              </Label>
+              <Label bold color="white" size={22}>
+                {day.title}
+              </Label>
             </LinearGradient>
           </ImageBackground>
-          <View style={{ paddingHorizontal: 15, paddingVertical: 5 }}>
-            {day.exercises.map((ex, i) => {
-              const previous = history(logs, ex.name)[0]?.sets[0];
-              return (
-                <Row
-                  key={i}
-                  ex={ex}
-                  subtitle={[
-                    (ex.sets || 3) + ' sets',
-                    /^\d+(-\d+)?$/.test(ex.reps) ? ex.reps + ' reps' : ex.reps || '10 reps',
-                    previous?.weight
-                      ? previous.weight + ' kg last time'
-                      : ex.muscleGroup || ex.targetMuscles?.[0],
-                  ]
-                    .filter(Boolean)
-                    .join('   ·   ')}
-                  onPress={() => n.navigate('ExerciseDetail', { exercise: ex })}
-                />
-              );
-            })}
+          <View style={{ ...line, padding: 15, justifyContent: 'space-between' }}>
+            {[
+              [completed.durationMin, 'Minutes'],
+              [completed.totalSets, 'Sets'],
+              [completed.weightLifted, 'Volume (kg)'],
+            ].map(([v, k]) => (
+              <View key={k} style={{ gap: 3 }}>
+                <Label bold size={17}>
+                  {v}
+                </Label>
+                <Label muted size={11}>
+                  {k}
+                </Label>
+              </View>
+            ))}
+          </View>
+        </Pressable>
+      ) : (
+        <View
+          style={{
+            backgroundColor: t.isDarkMode ? '#0b2933' : t.surface,
+            borderRadius: 20,
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => n.navigate(tips[tip][2], tip === 2 ? { days } : undefined)}
+            style={line}
+          >
+            <View style={{ flex: 1, gap: 3 }}>
+              <Label bold color={t.primary}>
+                {tips[tip][0]}
+              </Label>
+              <Label size={13}>{tips[tip][1]}</Label>
+            </View>
+            <Ionicons name="arrow-forward-circle" size={28} color={t.textSecondary} />
+          </Pressable>
+          <View style={{ ...line, alignSelf: 'center', gap: 5 }}>
+            {tips.map((v, i) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={'Show tip ' + (i + 1)}
+                key={i}
+                hitSlop={6}
+                onPress={() => setTip(i)}
+                style={{
+                  height: 4,
+                  borderRadius: 4,
+                  width: i === tip ? 20 : 12,
+                  backgroundColor: i === tip ? t.textPrimary : t.borderLight,
+                }}
+              />
+            ))}
           </View>
         </View>
+      )}
+      <Reveal key={index} style={{ gap: 7 }}>
+        <View style={line}>
+          <Label size={20} bold style={{ flex: 1 }}>
+            {day.title}
+          </Label>
+          <Button
+            label="Customize day"
+            icon="create-outline"
+            onPress={() => n.navigate('Routine', { routine: day, copy: true })}
+          />
+        </View>
+        <WorkoutList day={day} save={save} start={start} n={n} />
       </Reveal>
+      <GuestImport />
+      {mode && <Mode n={n} current="Dashboard" close={() => setMode(false)} />}
+      {menu && (
+        <Sheet title="My plan" close={() => setMenu(false)}>
+          {[
+            ['PlanSettings', 'Training settings', 'options-outline'],
+            ['Exchange', 'Save or share plan', 'share-outline'],
+            ['Notifications', 'Workout reminders', 'notifications-outline'],
+            ['Overview', 'Daily overview', 'calendar-outline'],
+          ].map(([path, title, icon]) => (
+            <Button
+              key={path}
+              icon={icon}
+              onPress={() => {
+                setMenu(false);
+                n.navigate(path, path === 'Exchange' ? { days } : undefined);
+              }}
+            >
+              {title}
+            </Button>
+          ))}
+          <Button
+            icon="refresh"
+            onPress={() => {
+              setMenu(false);
+              updatePrefs({ resetAt: new Date().toISOString() });
+              choose(0);
+            }}
+          >
+            Restart rotation at day 1
+          </Button>
+        </Sheet>
+      )}
       <View style={line}>
         <Button style={{ flex: 1 }} icon="flash" onPress={() => n.navigate('FastWorkout')}>
           Fast workout

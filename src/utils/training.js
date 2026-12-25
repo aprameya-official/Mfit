@@ -126,8 +126,8 @@ function asRows(ex, logs) {
   const reps = (Number(match?.[1]) || 10) * (/min/i.test(ex.reps) ? 60 : 1);
   return Array.from({ length: Math.min(30, Math.max(1, parseInt(ex.sets, 10) || 3)) }, (_, i) => ({
     kind: 'Normal',
-    weight: String(ex.startKg || previous[i]?.weight || ''),
-    reps: String(reps),
+    weight: timed ? '' : String(ex.targets?.[i]?.weight ?? (ex.startKg || previous[i]?.weight || '')),
+    reps: String(ex.targets?.[i]?.reps ?? reps),
     timed,
     completed: false,
   }));

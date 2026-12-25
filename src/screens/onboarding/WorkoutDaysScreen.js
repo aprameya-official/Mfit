@@ -15,7 +15,7 @@ export default function WorkoutDaysScreen({ navigation }) {
     return (
         <OnboardingLayout
             navigation={navigation}
-            step={13}
+            step={14}
             title="How often would you like to work out?"
             bottomContent={
                 <GreenButton label="NEXT" onPress={() => { updatePrefs({ workoutDays: days }); navigation.navigate('OnboardingDuration', { days }); }} />

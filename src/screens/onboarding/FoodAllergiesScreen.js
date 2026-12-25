@@ -60,7 +60,7 @@ export default function FoodAllergiesScreen({ navigation, route }) {
     return (
         <OnboardingLayout
             navigation={navigation}
-            step={12}
+            step={13}
             title="Any food allergies or exclusions?"
             subtitle="Select all that apply. We will exclude these from your custom meal plans."
             showSkip

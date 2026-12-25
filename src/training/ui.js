@@ -19,13 +19,13 @@ import { lookup } from '../services/exerciseDbService';
 export const line = { flexDirection: 'row', alignItems: 'center', gap: 10 };
 export const native = Platform.OS !== 'web';
 export function useMotion() {
-  const [motion, set] = useState(false);
+  const [motion, set] = useState(null);
   useEffect(() => {
     let live = true;
     const update = (v) => live && set(!v);
     AccessibilityInfo.isReduceMotionEnabled()
       .then(update)
-      .catch(() => {});
+      .catch(() => update(true));
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
     return () => {
       live = false;
@@ -104,7 +104,7 @@ export function Button({ children, onPress, icon, primary, style, label, active,
           minHeight: primary ? 54 : 44,
           minWidth: 44,
           paddingHorizontal: children ? 15 : 0,
-          borderRadius: primary ? 17 : children ? 14 : 16,
+          borderRadius: primary ? 30 : children ? 15 : 22,
           borderWidth: primary ? 0 : 1,
           borderColor: active ? t.primary + '45' : t.border,
           backgroundColor: primary ? t.primary : active ? t.primary + '19' : t.glassLight,
@@ -128,7 +128,17 @@ export function Button({ children, onPress, icon, primary, style, label, active,
     </Pressable>
   );
 }
-export function Page({ children, title, back, trailing, footer, scroll = true }) {
+export function Page({
+  children,
+  title,
+  back,
+  trailing,
+  footer,
+  scroll = true,
+  onTitle,
+  titleLabel,
+  brand = !back,
+}) {
   const tr = useWords();
   const { theme: t } = useTheme();
   return (
@@ -139,16 +149,26 @@ export function Page({ children, title, back, trailing, footer, scroll = true })
       <View style={{ flex: 1, width: '100%', minHeight: 0, maxWidth: 700, alignSelf: 'center' }}>
         <View style={{ ...line, paddingHorizontal: 18, paddingVertical: 12, gap: 7 }}>
           {back && <Button label="Back" icon="chevron-back" onPress={back} />}
-          <Label
-            size={back ? 20 : 29}
-            adjustsFontSizeToFit
-            minimumFontScale={0.78}
-            bold
-            style={{ flex: 1 }}
-            numberOfLines={1}
+          <Pressable
+            disabled={!onTitle}
+            accessibilityRole={onTitle ? 'button' : 'header'}
+            accessibilityLabel={titleLabel || tr(title)}
+            style={{ ...line, flex: 1, gap: 6, minHeight: 44 }}
+            onPress={onTitle}
           >
-            {tr(title)}
-          </Label>
+            {brand && <Ionicons name="barbell" size={25} color={t.textPrimary} />}
+            <Label
+              size={back ? 19 : 23}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+              bold
+              style={{ flexShrink: 1 }}
+              numberOfLines={1}
+            >
+              {tr(title)}
+            </Label>
+            {!!onTitle && <Ionicons name="chevron-down" color={t.textPrimary} size={17} />}
+          </Pressable>
           {trailing}
         </View>
         {scroll ? (

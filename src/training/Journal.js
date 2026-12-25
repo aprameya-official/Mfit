@@ -9,12 +9,12 @@ import { Page, Label, Button, line, Reveal } from './ui';
 import { confirmAction } from './confirm';
 
 const fields = ['Waist', 'Chest', 'Hips', 'Upper arm', 'Thigh', 'Calf'];
-export default function Journal({ navigation: n }) {
+export default function Journal({ navigation: n, route }) {
   const { theme: t } = useTheme(),
     { logs, getWeekRange, logWorkout } = useWorkoutLog(),
     key = useLocalKey('measurements');
   const today = dayKey();
-  const [date, choose] = useState(today),
+  const [date, choose] = useState(route.params?.date || today),
     [book, load] = useState(null),
     [draft, edit] = useState({}),
     [inch, unit] = useState(false),

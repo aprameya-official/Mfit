@@ -168,3 +168,47 @@ test('planner validates exercise names, applies location and level, and discards
   assert.throws(() => normalizePlan({ workoutPlan: [{ exercises: [] }] }, {}));
   assert.throws(() => normalizePlan({ workoutPlan: [{ exercises: [{ name: 'unknown' }] }] }, {}));
 });
+
+test('custom prescriptions preserve individual set targets through logging', () => {
+  const { valid, summary } = require('../src/utils/training');
+  const ex = {
+    name: 'Dumbbell Goblet Squat',
+    sets: 2,
+    reps: 10,
+    targets: [
+      { weight: '24.5', reps: '9' },
+      { weight: '25', reps: '8' },
+    ],
+  };
+  const rows = asRows(ex, []);
+  assert.equal(rows[1].weight, '25');
+  assert.equal(rows[1].reps, '8');
+  assert.ok(rows.every(valid));
+  assert.equal(valid({ ...rows[1], reps: '0' }), false);
+  const result = summary({
+    elapsed: 300000,
+    exercises: [{ ...ex, rows: rows.map((r) => ({ ...r, completed: true })) }],
+  });
+  assert.equal(result.weightLifted, 420.5);
+  assert.equal(result.totalSets, 2);
+  assert.equal(result.reps, 17);
+  const shared = exportPlan([{ title: 'Routine', exercises: [ex] }]);
+  assert.equal(shared.includes('24.5'), false);
+});
+test('timed cardio uses seconds and does not inherit a previous load', () => {
+  const { prescribe, catalog } = require('../src/services/exerciseDbService');
+  const ex = prescribe(
+    catalog.find((e) => e.category === 'cardio' || e.target === 'cardio'),
+    2,
+  );
+  const rows = asRows({ ...ex, targets: [{ reps: '90' }, { reps: '60' }] }, [
+    { exercisesList: [{ name: ex.name, sets: [{ weight: 20 }] }] },
+  ]);
+  assert.deepEqual(
+    rows.map((r) => [r.timed, r.reps, r.weight]),
+    [
+      [true, '90', ''],
+      [true, '60', ''],
+    ],
+  );
+});

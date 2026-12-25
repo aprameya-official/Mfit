@@ -43,7 +43,7 @@ export default function DietaryPreferenceScreen({ navigation, route }) {
     return (
         <OnboardingLayout
             navigation={navigation}
-            step={11} // Updated step count to fit 15 total screens
+            step={12}
             title="Any specific dietary preferences?"
             subtitle="This helps us tailor your meal plans and calorie goals."
             showSkip

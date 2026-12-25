@@ -31,7 +31,7 @@ export default function Success({ route, navigation: n }) {
           {streak} day streak
         </Label>
       </Reveal>
-      <Recap entry={e} />
+      <Recap entry={e} initialPhoto={route.params.photo} />
       <Button icon="share-outline" onPress={() => n.navigate('ConnectedDevices', { id: e.id })}>
         Export workout
       </Button>

@@ -25,7 +25,6 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useWorkoutLog } from '../context/WorkoutLogContext';
-import { useFoodLog } from '../context/FoodLogContext';
 
 export default function ProfileScreen({ navigation }) {
   const tr = useWords();
@@ -33,15 +32,26 @@ export default function ProfileScreen({ navigation }) {
   const styles = useMemo(() => getStyles(theme), [theme]);
   const { currentUser, logout, deleteUserAccount } = useAuth();
   const { prefs, updatePrefs } = useOnboarding();
-  const { logs, calculateStreak, importGuest } = useWorkoutLog();
-  const { getLatestWeight } = useFoodLog();
+  const { logs, importGuest } = useWorkoutLog();
 
-  const streak = calculateStreak();
+  const activeMinutes = Math.round(
+    logs.reduce((n, l) => n + Number(l.durationSeconds ?? (l.durationMin || 0) * 60), 0) / 60,
+  );
+  const records = new Set(
+    logs.flatMap((l) =>
+      (l.exercisesList || [])
+        .filter(
+          (e) =>
+            Array.isArray(e.sets) && e.sets.some((s) => s.kind !== 'Warm-up' && Number(s.weight) > 0),
+        )
+        .map((e) => e.name),
+    ),
+  ).size;
   const totalWorkouts = logs.length;
 
   const userName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
   const email = currentUser?.email || 'Saved on this device';
-  const currentWeight = getLatestWeight(prefs.weight || '70');
+
   const [verified, verify] = useState(currentUser?.emailVerified);
   const [pending, setPending] = useState(false);
   const [notice, notify] = useState('');
@@ -197,13 +207,8 @@ export default function ProfileScreen({ navigation }) {
           <View style={[styles.group, { flexDirection: 'row', marginTop: 20, paddingVertical: 16 }]}>
             {[
               [totalWorkouts, 'Workouts'],
-              [streak.dailyStreak, 'Day streak'],
-              [
-                !getLatestWeight(null) && currentUser.guest
-                  ? '—'
-                  : Number(currentWeight).toFixed(1) + ' kg',
-                'Weight',
-              ],
+              [records, 'Records'],
+              [Math.floor(activeMinutes / 60) + 'h ' + (activeMinutes % 60) + 'm', 'Active time'],
             ].map(([v, l], i) => (
               <View
                 key={l}

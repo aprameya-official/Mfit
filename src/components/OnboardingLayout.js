@@ -9,14 +9,14 @@ import { useEffect, useMemo } from 'react';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useTheme } from '../context/ThemeContext';
 
-const TOTAL_STEPS = 14;
+const TOTAL_STEPS = 16;
 const BG = '#0B1517';
 const GREEN = '#7BFF00';
 const GRAY_SEG = 'rgba(255,255,255,0.12)';
 
 export default function OnboardingLayout({
   navigation,
-  step, // 1-13 or null for non-numbered screens
+  step, // 1-16 or null for non-numbered screens
   title,
   subtitle,
   children,

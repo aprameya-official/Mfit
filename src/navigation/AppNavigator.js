@@ -3,6 +3,7 @@ import Rotation from '../training/Rotation';
 import Coach from '../training/Coach';
 import Journal from '../training/Journal';
 import Exchange from '../training/Exchange';
+import ConfirmDetails from '../training/ConfirmDetails';
 import Ready from '../training/Ready';
 import Recovery from '../training/Recovery';
 import { Exercises, Detail } from '../training/Exercises';
@@ -13,7 +14,7 @@ import Trends from '../training/Trends';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
@@ -89,8 +90,8 @@ const AppStackNav = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const tabConfig = {
-  Home: { icon: 'barbell', iconOutline: 'barbell-outline' },
-  Exercises: { icon: 'body', iconOutline: 'body-outline' },
+  Home: { icon: 'git-branch', iconOutline: 'git-branch-outline' },
+  Exercises: { icon: 'barbell', iconOutline: 'barbell-outline' },
   Account: { icon: 'person', iconOutline: 'person-outline' },
   Progress: { icon: 'stats-chart', iconOutline: 'stats-chart-outline' },
   Diet: { icon: 'restaurant', iconOutline: 'restaurant-outline' },
@@ -118,7 +119,12 @@ function DashboardTabs() {
         },
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabBarInactive,
-        tabBarLabelStyle: { fontSize: 11, fontFamily: 'Manrope_700Bold', letterSpacing: 0 },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontFamily: 'Manrope_700Bold',
+          letterSpacing: 0.2,
+          textTransform: 'uppercase',
+        },
       })}
     >
       <Tab.Screen name="Home" component={Plan} options={{ title: tr('My plan') }} />
@@ -179,6 +185,7 @@ function OnboardingStack() {
       <OnboardingStackNav.Screen name="OnboardingAge" component={AgeScreen} />
       <OnboardingStackNav.Screen name="OnboardingHeight" component={HeightScreen} />
       <OnboardingStackNav.Screen name="OnboardingWeight" component={WeightScreen} />
+      <OnboardingStackNav.Screen name="ConfirmDetails" component={ConfirmDetails} />
       <OnboardingStackNav.Screen name="OnboardingGoalWeight" component={GoalWeightScreen} />
       <OnboardingStackNav.Screen name="OnboardingDietary" component={DietaryPreferenceScreen} />
       <OnboardingStackNav.Screen name="OnboardingAllergies" component={FoodAllergiesScreen} />
@@ -253,7 +260,15 @@ function AppStack() {
         component={ProfileScreen}
         options={{ headerShown: true, title: 'Profile' }}
       />
-      <AppStackNav.Screen name="ExerciseDetail" component={Detail} options={{ presentation: 'modal' }} />
+      <AppStackNav.Screen
+        name="ExerciseDetail"
+        component={Detail}
+        options={{
+          presentation: 'transparentModal',
+          cardStyle: { backgroundColor: 'transparent' },
+          cardStyleInterpolator: CardStyleInterpolators.forVerticalIOS,
+        }}
+      />
       <AppStackNav.Screen name="WaterLogging" component={WaterLoggingScreen} />
       <AppStackNav.Screen name="WeightLogging" component={WeightLoggingScreen} />
       <AppStackNav.Screen name="PhysiqueScanner" component={PhysiqueScannerScreen} />
