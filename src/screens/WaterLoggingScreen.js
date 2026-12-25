@@ -218,7 +218,7 @@ const getStyles = (theme) => StyleSheet.create({
         fontSize: 18,
         fontWeight: '700',
         color: theme.textPrimary,
-        fontFamily: 'Lexend_700Bold',
+        fontFamily: 'Manrope_700Bold',
         letterSpacing: 0.5,
     },
     content: {
@@ -265,7 +265,7 @@ const getStyles = (theme) => StyleSheet.create({
         alignItems: 'center',
         marginBottom: 45,
     },
-    ringGlow: {
+    ringGlow: {borderRadius:200,
         shadowColor: WATER_COLORS[0],
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.15,
@@ -280,7 +280,7 @@ const getStyles = (theme) => StyleSheet.create({
         fontWeight: '900',
         color: theme.textPrimary,
         letterSpacing: -2,
-        fontFamily: 'Lexend_900Black',
+        fontFamily: 'Manrope_800ExtraBold',
     },
     unitText: {
         fontSize: 28,

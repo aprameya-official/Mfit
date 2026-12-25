@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -31,7 +31,10 @@
         "backgroundColor": "#051518"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.aprameya.mfit"
+      "package": "com.aprameya.mfit",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,12 +45,20 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose an optional photo for a workout recap.",
+          "photosPermission": "Choose a photo for a workout recap or preview it for optional analysis.",
           "microphonePermission": false
         }
       ],
       "@bacons/apple-targets",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Take a photo of a meal or your progress for optional analysis.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "mfittraining"
   }

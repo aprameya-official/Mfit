@@ -114,7 +114,7 @@ const getStyles = (theme) => StyleSheet.create({
         borderColor: 'transparent',
     },
     cardSelected: {
-        borderColor: GREEN,
+        borderColor: theme.primary,
         transform: [{ scale: 0.98 }] // Slight press effect when selected
     },
     cardImage: {
@@ -150,7 +150,7 @@ const getStyles = (theme) => StyleSheet.create({
         position: 'absolute',
         top: 10,
         right: 10,
-        backgroundColor: GREEN,
+        backgroundColor: theme.primary,
         width: 24,
         height: 24,
         borderRadius: 12,

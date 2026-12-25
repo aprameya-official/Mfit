@@ -125,7 +125,7 @@ const getStyles = (theme) => StyleSheet.create({
         borderWidth: 1, borderColor: theme.border,
         marginRight: 12,
     },
-    title: { color: theme.textPrimary, fontSize: 18, fontWeight: '700', fontFamily: 'Lexend_600SemiBold' },
+    title: { color: theme.textPrimary, fontSize: 18, fontWeight: '700', fontFamily: 'Manrope_600SemiBold' },
     closeBtn: {
         width: 36, height: 36, borderRadius: 18,
         backgroundColor: theme.glass,
@@ -137,11 +137,11 @@ const getStyles = (theme) => StyleSheet.create({
     },
     valueNum: {
         color: theme.textPrimary, fontSize: 56, fontWeight: '800',
-        fontFamily: 'Lexend_700Bold',
+        fontFamily: 'Manrope_700Bold',
     },
     valueUnit: {
         color: theme.textSecondary, fontSize: 20, fontWeight: '600',
-        marginLeft: 8, fontFamily: 'Lexend_500Medium',
+        marginLeft: 8, fontFamily: 'Manrope_500Medium',
     },
     lastRow: {
         flexDirection: 'row', alignItems: 'center',
@@ -149,7 +149,7 @@ const getStyles = (theme) => StyleSheet.create({
     },
     lastText: {
         color: theme.textTertiary, fontSize: 12, marginLeft: 6,
-        fontFamily: 'Lexend_400Regular',
+        fontFamily: 'Manrope_400Regular',
     },
     rulerWrap: { marginBottom: 32 },
     btnRow: {

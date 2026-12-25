@@ -8,7 +8,7 @@ const topics = [
   ],
   [
     'Find a demo',
-    'Exercises opens with video results. Turn off Videos only for the full written library. Tap a movement to watch, slow down or hear its instructions. Some clips are AI-generated and may contain errors.',
+    'Exercises includes every guide. Turn on Videos only to filter for offline demos. Tap a movement to watch, slow down or hear its instructions. Some clips are AI-generated and may contain errors.',
   ],
   [
     'Track a workout',

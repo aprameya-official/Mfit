@@ -80,10 +80,7 @@ export default function PhysiqueAnalysisScreen({ route, navigation }) {
             ...analysisResult
         });
 
-        Alert.alert('Success', 'Physique scan saved to your history.', [
-            { text: 'View Progress', onPress: () => navigation.navigate('Dashboard', { screen: 'Progress' }) },
-            { text: 'Done', style: 'cancel', onPress: () => navigation.navigate('Dashboard') }
-        ]);
+        navigation.navigate('Stats');
     };
 
     const handleRetake = () => {
@@ -241,7 +238,7 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         width: 40, height: 40, borderRadius: 20, backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
         alignItems: 'center', justifyContent: 'center'
     },
-    headerTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', letterSpacing: -0.3 },
+    headerTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', letterSpacing: -0.3 },
 
     scrollContent: { paddingBottom: 40 },
 
@@ -270,8 +267,8 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         shadowOpacity: isDark ? 0.2 : 0.05, shadowRadius: 10, elevation: 2
     },
     metricHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-    metricLabel: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Lexend_500Medium', marginLeft: 6 },
-    metricVal: { fontSize: 28, fontFamily: 'Lexend_700Bold', letterSpacing: -0.5 },
+    metricLabel: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Manrope_500Medium', marginLeft: 6 },
+    metricVal: { fontSize: 28, fontFamily: 'Manrope_700Bold', letterSpacing: -0.5 },
 
     disclaimerBox: {
         flexDirection: 'row', marginHorizontal: 20, marginTop: 12,
@@ -279,12 +276,12 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         alignItems: 'center'
     },
     disclaimerText: {
-        flex: 1, color: theme.textSecondary, fontSize: 12, fontFamily: 'Lexend_400Regular',
+        flex: 1, color: theme.textSecondary, fontSize: 12, fontFamily: 'Manrope_400Regular',
         lineHeight: 18, marginLeft: 10
     },
 
     section: { paddingHorizontal: 20, marginTop: 32 },
-    sectionTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', marginBottom: 16 },
+    sectionTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', marginBottom: 16 },
     
     insightsCard: {
         borderRadius: 24, borderWidth: 1, overflow: 'hidden'
@@ -296,14 +293,14 @@ const getStyles = (theme, isDark) => StyleSheet.create({
     },
     insightDotWrap: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
     insightDot: { width: 8, height: 8, borderRadius: 4 },
-    insightText: { flex: 1, color: theme.textPrimary, fontSize: 14, fontFamily: 'Lexend_400Regular', lineHeight: 22 },
+    insightText: { flex: 1, color: theme.textPrimary, fontSize: 14, fontFamily: 'Manrope_400Regular', lineHeight: 22 },
 
     focusBox: {
         flexDirection: 'row', padding: 20, borderRadius: 24, borderWidth: 1, alignItems: 'center', overflow: 'hidden'
     },
     focusIconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
-    focusTitle: { color: theme.primary, fontSize: 13, fontFamily: 'Lexend_600SemiBold', marginBottom: 4, letterSpacing: 0.5, textTransform: 'uppercase' },
-    focusText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Lexend_500Medium', lineHeight: 22 },
+    focusTitle: { color: theme.primary, fontSize: 13, fontFamily: 'Manrope_600SemiBold', marginBottom: 4, letterSpacing: 0.5, textTransform: 'uppercase' },
+    focusText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Manrope_500Medium', lineHeight: 22 },
 
     actions: { flexDirection: 'row', paddingHorizontal: 20, marginTop: 40, gap: 16 },
     actionBtn: {
@@ -311,7 +308,7 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         paddingVertical: 16, borderRadius: 24,
     },
     outlineBtn: { borderWidth: 1 },
-    btnText: { fontSize: 15, fontFamily: 'Lexend_600SemiBold' },
+    btnText: { fontSize: 15, fontFamily: 'Manrope_600SemiBold' },
 
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.background },
     backgroundBlur: { ...StyleSheet.absoluteFillObject, resizeMode: 'cover' },
@@ -327,14 +324,14 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         borderColor: isDark ? 'rgba(57,255,20,0.2)' : 'rgba(0,0,0,0.06)',
         overflow: 'hidden'
     },
-    loadingTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Lexend_600SemiBold', marginBottom: 8 },
+    loadingTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Manrope_600SemiBold', marginBottom: 8 },
     loadingSub: { color: theme.textSecondary, fontSize: 14, textAlign: 'center', lineHeight: 22 },
     
     errorBox: {
         backgroundColor: theme.surface, padding: 32, borderRadius: 24,
         alignItems: 'center', maxWidth: '85%', elevation: 10, borderWidth: 1, borderColor: theme.border
     },
-    errorTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Lexend_700Bold', marginBottom: 8 },
+    errorTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Manrope_700Bold', marginBottom: 8 },
     errorMsg: { color: theme.textSecondary, fontSize: 15, textAlign: 'center', lineHeight: 22 },
     btn: { paddingHorizontal: 24, paddingVertical: 14, borderRadius: 20, width: '100%', alignItems: 'center' },
 });

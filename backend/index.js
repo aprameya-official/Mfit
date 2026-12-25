@@ -2,13 +2,30 @@ const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
-const { defineSecret } = require('firebase-functions/params');
+const { defineSecret, defineString } = require('firebase-functions/params');
 initializeApp();
 const key = defineSecret('GEMINI_API_KEY');
+const model = defineString('GEMINI_MODEL', { default: 'gemini-3.5-flash-lite' });
+const origins = defineString('MFIT_WEB_ORIGINS', { default: '' });
 exports.planner = onRequest(
   { secrets: [key], maxInstances: 3, timeoutSeconds: 65 },
   async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    const origin = req.get('Origin');
+    if (
+      origin &&
+      origins
+        .value()
+        .split(',')
+        .map((s) => s.trim())
+        .includes(origin)
+    ) {
+      res.vary('Origin');
+      res.set('Access-Control-Allow-Origin', origin);
+      res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      res.set('Access-Control-Allow-Methods', 'POST');
+      if (req.method === 'OPTIONS') return res.sendStatus(204);
+    }
     if (req.method !== 'POST') return res.sendStatus(405);
     const jwt = req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
     if (!jwt) return res.sendStatus(401);
@@ -58,14 +75,13 @@ exports.planner = onRequest(
           responseMimeType: 'application/json',
           temperature: 0.5,
           maxOutputTokens: 16384,
-          thinkingConfig: { thinkingBudget: 0 },
         },
       };
       const response = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.value())}:generateContent`,
         {
           method: 'POST',
-          headers: { 'x-goog-api-key': key.value, 'Content-Type': 'application/json' },
+          headers: { 'x-goog-api-key': key.value(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(55000),
         },
@@ -80,7 +96,7 @@ exports.planner = onRequest(
 
 const strava = require('./strava');
 const stravaSecret = defineSecret('STRAVA_CLIENT_SECRET');
-const stravaId = require('firebase-functions/params').defineString('STRAVA_CLIENT_ID');
+const stravaId = defineString('STRAVA_CLIENT_ID', { default: '' });
 exports.strava = onRequest(
   { secrets: [stravaSecret], maxInstances: 2, timeoutSeconds: 35 },
   async (req, res) => {
@@ -93,6 +109,7 @@ exports.strava = onRequest(
     if (req.method !== 'POST' || !req.is('application/json') || req.rawBody.length > 1024)
       return res.sendStatus(400);
     try {
+      if (!stravaId.value() || !stravaSecret.value()) return res.sendStatus(503);
       return res.sendStatus(await strava.create(req.body, stravaId.value(), stravaSecret.value()));
     } catch {
       return res.sendStatus(502);

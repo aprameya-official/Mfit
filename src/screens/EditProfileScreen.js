@@ -7,7 +7,7 @@ import { Colors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useOnboarding } from '../context/OnboardingContext';
-import { updateProfile, updateEmail } from 'firebase/auth';
+import { updateProfile, verifyBeforeUpdateEmail } from 'firebase/auth';
 import { auth } from '../config/firebase';
 
 const genders = [
@@ -29,6 +29,7 @@ export default function EditProfileScreen({ navigation }) {
     const [weight, setWeight] = useState(prefs.weight?.toString() || '');
     const [height, setHeight] = useState(prefs.height?.toString() || '');
     const [country, setCountry] = useState(prefs.country || '');
+    const [message,notify]=useState('');
     const [loading, setLoading] = useState(false);
 
     // Sync state if prefs or currentUser populates after mount
@@ -44,7 +45,7 @@ export default function EditProfileScreen({ navigation }) {
 
     const handleSave = async () => {
         if (!name.trim()) {
-            Alert.alert("Error", "Name cannot be empty.");
+            notify('Enter your name.');
             return;
         }
 
@@ -57,7 +58,7 @@ export default function EditProfileScreen({ navigation }) {
                     await updateProfile(auth.currentUser, { displayName: name });
                 }
                 if (email !== currentUser.email && email.trim() !== '') {
-                    await updateEmail(auth.currentUser, email.trim());
+                    await verifyBeforeUpdateEmail(auth.currentUser, email.trim());
                 }
             }
 
@@ -70,13 +71,10 @@ export default function EditProfileScreen({ navigation }) {
                 country: country.trim()
             });
 
-            Alert.alert("Success", "Profile updated successfully.", [
-                { text: "OK", onPress: () => navigation.goBack() }
-            ]);
-
+            if(email.trim() && email.trim() !== currentUser.email)notify('Open the link sent to your new email address to finish the change.');
+            else navigation.goBack();
         } catch (error) {
-            console.error("Error updating profile:", error);
-            Alert.alert("Error", "Failed to update profile. Please try again.");
+            notify(error.code==='auth/requires-recent-login'?'Sign in again before changing your email.':'Could not save your changes. Check your details and connection.');
         } finally {
             setLoading(false);
         }
@@ -200,6 +198,7 @@ export default function EditProfileScreen({ navigation }) {
                         </View>
                     </View>
 
+                     {!!message&&<CustomText accessibilityRole="alert" style={{color:theme.textPrimary,padding:12}}>{message}</CustomText>}
                     <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={loading}>
                         {loading ? (
                             <ActivityIndicator color={theme.onPrimary} />

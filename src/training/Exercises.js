@@ -38,7 +38,7 @@ export function Exercises({ navigation: n }) {
     [q, type] = useState(''),
     [level, setLevel] = useState('All levels'),
     [favorites, filter] = useState(false),
-    [only, video] = useState(true);
+    [only, video] = useState(false);
   const key = mode === 'Muscle' ? 'target' : 'equipment';
   const items = useMemo(
     () =>
@@ -46,17 +46,15 @@ export function Exercises({ navigation: n }) {
         .filter(
           (e) =>
             (place === 'All gyms' ||
-              e.equipment
-                .split(', ')
-                .every((k) =>
-                  (
-                    ({
-                      Bodyweight: ['bodyweight', 'body only', 'none (bodyweight exercise)'],
-                      'Home gym': ['bodyweight', 'body only', 'dumbbell', 'bands', 'bench'],
-                      'Small gym': ['bodyweight', 'body only', 'barbell', 'dumbbell', 'bench', 'cable'],
-                    })[place] || []
-                  ).includes(k),
-                )) &&
+              e.equipment.split(', ').every((k) =>
+                (
+                  ({
+                    Bodyweight: ['bodyweight', 'body only', 'none (bodyweight exercise)'],
+                    'Home gym': ['bodyweight', 'body only', 'dumbbell', 'bands', 'bench'],
+                    'Small gym': ['bodyweight', 'body only', 'barbell', 'dumbbell', 'bench', 'cable'],
+                  })[place] || []
+                ).includes(k),
+              )) &&
             (!favorites || stars.includes(e.id)) &&
             (level === 'All levels' || e.level === level) &&
             (mode !== 'Cardio' || e.target === 'cardio' || e.category === 'cardio'),
@@ -91,17 +89,46 @@ export function Exercises({ navigation: n }) {
       }
     >
       <View style={{ gap: 10, paddingHorizontal: 16, paddingBottom: 8 }}>
-        <TextInput
-          style={{ backgroundColor: t.surface, padding: 14, borderRadius: 20, color: t.textPrimary }}
-          accessibilityLabel="Find exercise"
-          value={q}
-          onChangeText={(v) => {
-            type(v);
-            select('');
+        <View
+          style={{
+            ...line,
+            backgroundColor: t.surface,
+            borderWidth: 1,
+            borderColor: t.border,
+            borderRadius: 16,
+            paddingHorizontal: 14,
           }}
-          placeholder="Search exercises"
-          placeholderTextColor={t.textSecondary}
-        />
+        >
+          <Ionicons name="search-outline" color={t.textSecondary} size={21} />
+          <TextInput
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 50,
+              fontFamily: 'Manrope_500Medium',
+              fontSize: 16,
+              color: t.textPrimary,
+            }}
+            accessibilityLabel="Find exercise"
+            value={q}
+            onChangeText={(v) => {
+              type(v);
+              select('');
+            }}
+            placeholder="Search exercises"
+            placeholderTextColor={t.textSecondary}
+          />
+          {!!q && (
+            <Pressable
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={() => type('')}
+            >
+              <Ionicons name="close-circle" color={t.textSecondary} size={22} />
+            </Pressable>
+          )}
+        </View>
         <View style={{ ...line, gap: 4 }}>
           {['Muscle', 'Equipment', 'Cardio'].map((k) => (
             <Button
@@ -119,8 +146,12 @@ export function Exercises({ navigation: n }) {
           ))}
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
-          <Button icon="videocam" active={only} onPress={() => video(!only)}>
-            {only ? 'Videos only' : 'All guides'}
+          <Button
+            icon={only ? 'videocam' : 'videocam-outline'}
+            active={only}
+            onPress={() => video(!only)}
+          >
+            Videos only
           </Button>
           <Button
             onPress={() => {
@@ -147,9 +178,39 @@ export function Exercises({ navigation: n }) {
             {sort}
           </Button>
         </ScrollView>
-        <Label muted size={12}>
-          {(group ? groups[group] || [] : items).length} exercises · {videos.length} offline demos
-        </Label>
+        <View style={{ ...line, justifyContent: 'space-between', minHeight: 30 }}>
+          <Label muted size={12}>
+            {(group ? groups[group] || [] : items).length} exercises ·{' '}
+            {(group ? groups[group] || [] : items).filter((e) => e.video != null).length} demos
+          </Label>
+          {(only ||
+            q ||
+            favorites ||
+            place !== 'All gyms' ||
+            level !== 'All levels' ||
+            sort !== 'Default' ||
+            mode !== 'Muscle' ||
+            !!group) && (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={7}
+              onPress={() => {
+                video(false);
+                type('');
+                filter(false);
+                where('All gyms');
+                setLevel('All levels');
+                order('Default');
+                setMode('Muscle');
+                select('');
+              }}
+            >
+              <Label size={13} color={t.primary} bold>
+                Reset
+              </Label>
+            </Pressable>
+          )}
+        </View>
       </View>
       {grid ? (
         <FlatList
@@ -159,7 +220,7 @@ export function Exercises({ navigation: n }) {
           numColumns={2}
           keyExtractor={(item) => item.id}
           initialNumToRender={8}
-          ListEmptyComponent={<Label muted>Try another filter or choose All guides.</Label>}
+          ListEmptyComponent={<Label muted>Try another search or clear your filters.</Label>}
           renderItem={({ item: e }) => (
             <View style={{ width: '50%', padding: 5 }}>
               <Pressable
@@ -199,10 +260,17 @@ export function Exercises({ navigation: n }) {
           ListEmptyComponent={<Label muted>No matching exercises</Label>}
           renderItem={({ item: g }) => (
             <Pressable
-              style={{ ...line, paddingVertical: 11, borderBottomWidth: 1, borderColor: t.border }}
+              style={{
+                ...line,
+                padding: 10,
+                gap: 14,
+                marginBottom: 8,
+                backgroundColor: t.surface,
+                borderRadius: 20,
+              }}
               onPress={() => select(g)}
             >
-              <Thumb ex={groups[g][0]} size={60} />
+              <Thumb ex={groups[g].find((ex) => ex.poster) || groups[g][0]} size={60} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Label bold size={16} style={{ textTransform: 'capitalize' }}>
                   {g}

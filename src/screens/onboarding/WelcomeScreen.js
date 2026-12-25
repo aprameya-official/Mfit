@@ -1,146 +1,148 @@
-import {auth} from '../../config/firebase'
-import {useAuth} from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
-import React, { useEffect, useRef , useMemo } from 'react';
-import CustomText from '../../components/CustomText';
+import React from 'react';
 import {
-    View,
-    Text,
-    StyleSheet,
-    Dimensions,
-    Animated,
-    ImageBackground,
+  View,
+  Image,
+  ScrollView,
+  StyleSheet,
+  StatusBar,
+  Pressable,
+  useWindowDimensions,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import GreenButton from '../../components/GreenButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { auth } from '../../config/firebase';
+import { useAuth } from '../../context/AuthContext';
+import { Label, Reveal, line } from '../../training/ui';
 
-const { width: W, height: H } = Dimensions.get('window');
-const GREEN = '#7BFF00';
-const BG = '#0B1517';
-
-export default function WelcomeScreen({ navigation }) {
-    const {guest}=useAuth();
-    const { theme } = useTheme();
-    const styles = useMemo(() => getStyles(theme), [theme]);
-    const insets = useSafeAreaInsets();
-    const fadeAnim = useRef(new Animated.Value(0)).current;
-    const slideAnim = useRef(new Animated.Value(40)).current;
-
-    useEffect(() => {
-        Animated.parallel([
-            Animated.timing(fadeAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
-            Animated.timing(slideAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
-        ]).start();
-    }, []);
-
-    // Progress dots (3 segments, 2 filled to match reference)
-    const dots = [1, 1, 0];
-
-    return (
-        <View style={styles.container}>
-            {/* Hero background with Unsplash Image */}
-            <ImageBackground
-                source={{ uri: 'https://plus.unsplash.com/premium_photo-1664478096730-64026d07b5cb?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' }}
-                style={StyleSheet.absoluteFillObject}
-                resizeMode="cover"
+export default function WelcomeScreen({ navigation: n }) {
+  const { guest } = useAuth();
+  const { height, width } = useWindowDimensions(),
+    insets = useSafeAreaInsets();
+  const compact = height < 710;
+  const landscape = width >= 840;
+  const photo = (
+    <Image
+      source={require('../../../assets/welcome.png')}
+      resizeMode="cover"
+      style={{ width: '100%', height: '100%' }}
+    />
+  );
+  const brand = (
+    <View style={{ ...line, gap: 9 }}>
+      <View
+        style={{
+          width: 34,
+          height: 34,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 11,
+          backgroundColor: '#bcf969',
+        }}
+      >
+        <Ionicons
+          name="barbell"
+          size={23}
+          color="#142010"
+          style={{ transform: [{ rotate: '-36deg' }] }}
+        />
+      </View>
+      <Label color="white" bold size={23} style={{ letterSpacing: -1 }}>
+        MFIT
+      </Label>
+    </View>
+  );
+  const buttons = [
+    ['PERSONALIZE MY PLAN', () => guest(true), 'arrow-forward'],
+    ['START TRAINING', () => guest(false), 'play'],
+  ];
+  return (
+    <View style={{ flex: 1, backgroundColor: '#0b1010', flexDirection: 'row' }}>
+      <StatusBar barStyle="light-content" />
+      <View style={landscape ? { flex: 1.1 } : StyleSheet.absoluteFill}>
+        {photo}
+        <LinearGradient
+          style={StyleSheet.absoluteFill}
+          colors={['#050a0b4a', '#080e1000', '#090e10e8', '#090e10']}
+          locations={[0, 0.27, 0.66, 0.94]}
+        />
+      </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'space-between',
+          paddingHorizontal: 24,
+          paddingTop: insets.top + 22,
+          paddingBottom: insets.bottom + 14,
+          alignItems: 'center',
+        }}
+      >
+        <View style={{ maxWidth: 440, width: '100%' }}>{brand}</View>
+        <Reveal style={{ width: '100%', maxWidth: 440, paddingTop: compact ? 35 : 64 }}>
+          <Label
+            size={compact ? 40 : 49}
+            bold
+            color="white"
+            style={{ letterSpacing: -2.5, lineHeight: compact ? 44 : 53 }}
+          >
+            Your plan.{'\n'}Your{' '}
+            <Label bold size={compact ? 40 : 49} color="#bcf969" style={{ letterSpacing: -2.5 }}>
+              pace.
+            </Label>
+          </Label>
+          <Label
+            size={15}
+            color="#d5dcd9"
+            style={{ marginTop: 12, lineHeight: 22, marginBottom: compact ? 16 : 26 }}
+          >
+            Build a routine, log each set and watch your strength grow.
+          </Label>
+          {buttons.map(([label, action, icon], i) => (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              onPress={action}
+              style={({ pressed }) => ({
+                ...line,
+                opacity: pressed ? 0.8 : 1,
+                marginBottom: 10,
+                backgroundColor: i ? '#ffffff14' : '#bcf969',
+                borderWidth: 1,
+                borderColor: i ? '#ffffff24' : '#bcf969',
+                borderRadius: 17,
+                height: compact ? 48 : 56,
+                paddingHorizontal: 19,
+                justifyContent: 'space-between',
+              })}
             >
-                {/* Dark gradient overlay to ensure text readability */}
-                <LinearGradient
-                    colors={['rgba(11, 21, 23, 0.1)', 'rgba(11, 21, 23, 0.6)', BG]}
-                    locations={[0, 0.5, 0.9]}
-                    style={StyleSheet.absoluteFillObject}
-                />
-            </ImageBackground>
-
-            <View style={[styles.inner, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
-                {/* Progress dots */}
-                <View style={styles.dotRow}>
-                    {dots.map((filled, i) => (
-                        <View
-                            key={i}
-                            style={[
-                                styles.dotSeg,
-                                { backgroundColor: filled ? GREEN : 'rgba(255,255,255,0.15)' },
-                                i < dots.length - 1 && { marginRight: 8 },
-                            ]}
-                        />
-                    ))}
-                </View>
-
-                <View style={{ flex: 1 }} />
-
-                <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
-                    <CustomText style={styles.headline}>
-                        Your plan.{'\n'}Your pace.
-                    </CustomText>
-                    <CustomText style={styles.sub}>
-                        Build a routine, log each set and{'\n'}see your strength grow.
-                    </CustomText>
-                </Animated.View>
-
-                <View style={{ height: 32 }} />
-
-                <GreenButton label="PERSONALIZE MY PLAN" onPress={()=>guest(true)} />
-                <CustomText onPress={()=>guest(false)} style={{textAlign:'center',color:'#83eb4d',fontWeight:'700',paddingVertical:14}}>START TRAINING</CustomText>
-                <CustomText style={{textAlign:'center',color:'#FFF',marginTop:10,fontSize:12}}>Guest workouts stay on this device.</CustomText>
-                {auth&&<><CustomText style={{textAlign:'center',color:'#83eb4d',paddingTop:16}} onPress={()=>navigation.navigate('SignUp')}>Create account</CustomText>
-
-                <CustomText
-                    style={styles.loginLink}
-                    onPress={() => navigation.navigate('Login')}
+              <Label color={i ? 'white' : '#10170c'} bold size={13} style={{ letterSpacing: 0.7 }}>
+                {label}
+              </Label>
+              <Ionicons name={icon} size={18} color={i ? 'white' : '#10170c'} />
+            </Pressable>
+          ))}
+          <Label color="#a4afab" size={12} style={{ textAlign: 'center', marginVertical: 6 }}>
+            Guest workouts stay on this device.
+          </Label>
+          {auth && (
+            <View style={{ ...line, justifyContent: 'center', gap: 18, marginTop: 4 }}>
+              {['Create account', 'Sign in'].map((x, i) => (
+                <Pressable
+                  accessibilityRole="button"
+                  key={x}
+                  style={{ padding: 12 }}
+                  onPress={() => n.navigate(i ? 'Login' : 'SignUp')}
                 >
-                    I ALREADY HAVE AN ACCOUNT
-                </CustomText></>}
+                  <Label bold color={i ? '#bcf969' : '#fff'}>
+                    {x}
+                  </Label>
+                </Pressable>
+              ))}
             </View>
-        </View>
-    );
+          )}
+        </Reveal>
+      </ScrollView>
+    </View>
+  );
 }
-
-const getStyles = (theme) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.background },
-    heroDecor: {
-        position: 'absolute',
-        top: H * 0.15,
-        right: -40,
-        opacity: 1,
-    },
-    heroDecor2: {
-        position: 'absolute',
-        top: H * 0.3,
-        left: -20,
-        opacity: 1,
-    },
-    inner: { flex: 1, paddingHorizontal: 24 },
-    dotRow: {
-        flexDirection: 'row',
-        paddingTop: 8,
-    },
-    dotSeg: {
-        flex: 1,
-        height: 3,
-        borderRadius: 2,
-    },
-    headline: {
-        color:'#FFFFFF',
-        fontSize: 38,
-        fontWeight: '700',
-        lineHeight: 46,
-    },
-    sub: {
-        color:'#DAE5E5',
-        fontSize: 16,
-        lineHeight: 24,
-        marginTop: 12,
-    },
-    loginLink: {
-        color:'#FFFFFF',
-        fontSize: 13,
-        fontWeight: '800',
-        letterSpacing: 1,
-        textAlign: 'center',
-        marginTop: 20,
-        paddingVertical: 12,
-    },
-});

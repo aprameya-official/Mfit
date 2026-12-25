@@ -1327,7 +1327,7 @@ const getStyles = (theme) => StyleSheet.create({
     statLabel: { fontSize: 12, color: theme.textSecondary },
 
     // Section
-    sectionTitle: { fontSize: 13, fontWeight: '800', color: theme.textPrimary, letterSpacing: 1, textTransform: 'uppercase', marginTop: 16, marginBottom: 12, fontFamily: 'Lexend_700Bold' },
+    sectionTitle: { fontSize: 13, fontWeight: '800', color: theme.textPrimary, letterSpacing: 1, textTransform: 'uppercase', marginTop: 16, marginBottom: 12, fontFamily: 'Manrope_700Bold' },
 
     // Chart
     chartCard: {
@@ -1554,6 +1554,6 @@ const getStyles = (theme) => StyleSheet.create({
     physiqueThumbnail: { width: '100%', height: '100%', resizeMode: 'cover' },
     physiqueScoreBadge: { position: 'absolute', bottom: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
     physiqueScoreText: { color: theme.textPrimary, fontSize: 9, fontWeight: '700' },
-    physiqueDate: { fontSize: 9, color: theme.textTertiary, textAlign: 'center', fontFamily: 'Lexend_400Regular' },
+    physiqueDate: { fontSize: 9, color: theme.textTertiary, textAlign: 'center', fontFamily: 'Manrope_400Regular' },
     physiqueBf: { fontSize: 11, color: theme.textPrimary, fontWeight: '700', textAlign: 'center', marginTop: 2 },
 });

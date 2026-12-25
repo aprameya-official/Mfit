@@ -72,8 +72,12 @@ export function Label({ children, size = 14, bold = false, muted = false, color,
         {
           fontSize: size,
           color: color || (muted ? t.textSecondary : t.textPrimary),
-          fontFamily: bold ? 'Lexend_600SemiBold' : 'Lexend_400Regular',
-          letterSpacing: size > 20 ? -0.9 : 0,
+          fontFamily: bold
+            ? size >= 19
+              ? 'Manrope_800ExtraBold'
+              : 'Manrope_700Bold'
+            : 'Manrope_500Medium',
+          letterSpacing: size > 20 ? -0.9 : size > 14 ? -0.2 : 0,
         },
         style,
       ]}
@@ -100,8 +104,10 @@ export function Button({ children, onPress, icon, primary, style, label, active,
           minHeight: primary ? 54 : 44,
           minWidth: 44,
           paddingHorizontal: children ? 15 : 0,
-          borderRadius: primary ? 18 : 22,
-          backgroundColor: primary ? t.primary : active ? t.primary + '22' : t.glassLight,
+          borderRadius: primary ? 17 : children ? 14 : 16,
+          borderWidth: primary ? 0 : 1,
+          borderColor: active ? t.primary + '45' : t.border,
+          backgroundColor: primary ? t.primary : active ? t.primary + '19' : t.glassLight,
           opacity: disabled ? 0.45 : pressed ? 0.72 : 1,
           transform: [{ scale: pressed ? 0.97 : 1 }],
         },
@@ -110,7 +116,12 @@ export function Button({ children, onPress, icon, primary, style, label, active,
     >
       {icon && <Ionicons name={icon} size={20} color={color} />}
       {children && (
-        <Label bold size={primary ? 16 : 13} color={color}>
+        <Label
+          bold
+          size={primary ? 16 : 13}
+          style={{ flexShrink: 1, textAlign: 'center' }}
+          color={color}
+        >
           {tr(children)}
         </Label>
       )}
@@ -126,9 +137,16 @@ export function Page({ children, title, back, trailing, footer, scroll = true })
       edges={['top', 'left', 'right', ...(back ? ['bottom'] : [])]}
     >
       <View style={{ flex: 1, width: '100%', minHeight: 0, maxWidth: 700, alignSelf: 'center' }}>
-        <View style={{ ...line, paddingHorizontal: 18, paddingVertical: 12 }}>
+        <View style={{ ...line, paddingHorizontal: 18, paddingVertical: 12, gap: 7 }}>
           {back && <Button label="Back" icon="chevron-back" onPress={back} />}
-          <Label size={back ? 20 : 26} bold style={{ flex: 1 }} numberOfLines={1}>
+          <Label
+            size={back ? 20 : 29}
+            adjustsFontSizeToFit
+            minimumFontScale={0.78}
+            bold
+            style={{ flex: 1 }}
+            numberOfLines={1}
+          >
             {tr(title)}
           </Label>
           {trailing}
@@ -138,7 +156,7 @@ export function Page({ children, title, back, trailing, footer, scroll = true })
             style={{ flex: 1, minHeight: 0 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ gap: 16, padding: 18, paddingTop: 6, paddingBottom: 32 }}
+            contentContainerStyle={{ gap: 16, padding: 18, paddingTop: 9, paddingBottom: 32 }}
           >
             {children}
           </ScrollView>
@@ -161,7 +179,7 @@ export function Page({ children, title, back, trailing, footer, scroll = true })
     </SafeAreaView>
   );
 }
-export function Thumb({ ex, size = 58 }) {
+export function Thumb({ ex, size = 54 }) {
   const [error, set] = useState(false);
   const poster = lookup(ex.name)?.poster,
     uri = ex.gifUrl;
@@ -198,7 +216,9 @@ export function Row({ ex, subtitle, onPress, action }) {
       <Pressable accessibilityRole="button" onPress={onPress} style={{ ...line, flex: 1 }}>
         <Thumb ex={ex} />
         <View style={{ flex: 1, gap: 5 }}>
-          <Label bold>{ex.name}</Label>
+          <Label bold size={15}>
+            {ex.name}
+          </Label>
           <Label muted size={12}>
             {subtitle}
           </Label>

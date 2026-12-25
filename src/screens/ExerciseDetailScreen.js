@@ -101,8 +101,8 @@ export default function ExerciseDetailScreen({ route, navigation }) {
     const renderAnalyticsTab = () => (
         <View style={[styles.tabContent, { alignItems: 'center', justifyContent: 'center', paddingTop: 60 }]}>
             <Ionicons name="bar-chart-outline" size={64} color="rgba(57, 255, 20, 0.2)" style={{ marginBottom: 16 }} />
-            <CustomText style={{ color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', marginBottom: 8 }}>Coming Soon</CustomText>
-            <CustomText style={{ color: theme.textSecondary, fontSize: 14, fontFamily: 'Lexend_400Regular', textAlign: 'center', paddingHorizontal: 40 }}>
+            <CustomText style={{ color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', marginBottom: 8 }}>Coming Soon</CustomText>
+            <CustomText style={{ color: theme.textSecondary, fontSize: 14, fontFamily: 'Manrope_400Regular', textAlign: 'center', paddingHorizontal: 40 }}>
                 Log your sets and reps to see your personal records and volume progression here.
             </CustomText>
         </View>
@@ -127,10 +127,10 @@ export default function ExerciseDetailScreen({ route, navigation }) {
                         <View style={{ width: 100, height: 100, borderRadius: 50, backgroundColor: theme.primary + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
                             <Ionicons name="barbell" size={48} color={theme.primary} />
                         </View>
-                        <CustomText style={{ color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', textAlign: 'center', paddingHorizontal: 40 }}>
+                        <CustomText style={{ color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', textAlign: 'center', paddingHorizontal: 40 }}>
                             {exercise.name || 'Exercise'}
                         </CustomText>
-                        <CustomText style={{ color: theme.textTertiary, fontSize: 12, fontFamily: 'Lexend_400Regular', marginTop: 8 }}>
+                        <CustomText style={{ color: theme.textTertiary, fontSize: 12, fontFamily: 'Manrope_400Regular', marginTop: 8 }}>
                             {details.equipmentName?.toUpperCase() || 'BODYWEIGHT'}
                         </CustomText>
                     </LinearGradient>
@@ -233,8 +233,8 @@ const getStyles = (theme) => StyleSheet.create({
     titleArea: { paddingHorizontal: 20, paddingTop: 32, paddingBottom: 24 },
     badgeRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
     badge: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
-    badgeText: { color: theme.textPrimary, fontSize: 11, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 },
-    title: { color: theme.textPrimary, fontSize: 32, fontFamily: 'Lexend_600SemiBold', lineHeight: 40 },
+    badgeText: { color: theme.textPrimary, fontSize: 11, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5 },
+    title: { color: theme.textPrimary, fontSize: 32, fontFamily: 'Manrope_600SemiBold', lineHeight: 40 },
 
     // Tabs Pill
     tabsWrapper: { paddingHorizontal: 20, marginBottom: 32 },
@@ -253,7 +253,7 @@ const getStyles = (theme) => StyleSheet.create({
         borderRadius: 26
     },
     tabButtonActive: { backgroundColor: theme.glassLight },
-    tabText: { color: theme.textSecondary, fontSize: 9.5, fontFamily: 'Lexend_700Bold' },
+    tabText: { color: theme.textSecondary, fontSize: 9.5, fontFamily: 'Manrope_700Bold' },
     tabTextActive: { color: theme.textPrimary },
 
     // Content Area
@@ -261,23 +261,23 @@ const getStyles = (theme) => StyleSheet.create({
     tabContent: { flex: 1 },
 
     // Target Styles
-    sectionHeader: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold', marginBottom: 20, marginTop: 8 },
+    sectionHeader: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Manrope_700Bold', marginBottom: 20, marginTop: 8 },
     muscleRow: { flexDirection: 'row', alignItems: 'center' },
     anatomyIconBox: { width: 64, height: 64, borderRadius: 16, backgroundColor: '#21782A', alignItems: 'center', justifyContent: 'center', marginRight: 20 },
     anatomyIconBoxSecondary: { width: 56, height: 56, borderRadius: 14, backgroundColor: '#21782A', alignItems: 'center', justifyContent: 'center', marginRight: 20, opacity: 0.9 },
-    muscleText: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Lexend_500Medium' },
+    muscleText: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Manrope_500Medium' },
     divider: { height: 1, backgroundColor: theme.glass, marginVertical: 24 },
     dividerLight: { height: 1, backgroundColor: theme.glass, marginVertical: 20 },
 
     // Instructions Styles
     instructionRow: { flexDirection: 'row', alignItems: 'flex-start' },
-    stepNumber: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', width: 32, marginTop: -2 },
-    stepText: { color: theme.textSecondary, fontSize: 15, fontFamily: 'Lexend_400Regular', lineHeight: 22, flex: 1 },
-    tipsHeader: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold' },
+    stepNumber: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', width: 32, marginTop: -2 },
+    stepText: { color: theme.textSecondary, fontSize: 15, fontFamily: 'Manrope_400Regular', lineHeight: 22, flex: 1 },
+    tipsHeader: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Manrope_700Bold' },
 
     // Equipment Styles
     equipmentRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
     equipmentImageWrapper: { width: 72, height: 72, borderRadius: 16, overflow: 'hidden', marginRight: 20, backgroundColor: theme.surface },
     equipmentImage: { width: '100%', height: '100%' },
-    equipmentText: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Lexend_500Medium' },
+    equipmentText: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Manrope_500Medium' },
 });

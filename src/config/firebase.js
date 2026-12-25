@@ -1,7 +1,8 @@
 import { initializeApp, getApp, getApps } from 'firebase/app';
-import { getAuth, getReactNativePersistence, initializeAuth } from 'firebase/auth';
+import { Platform } from 'react-native';
+import { connectAuthEmulator, getAuth, getReactNativePersistence, initializeAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
-import { getFirestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
 
 // Your web app's Firebase configuration
@@ -16,30 +17,22 @@ const firebaseConfig = {
   measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase App
-const app =
-  !firebaseConfig.apiKey || !firebaseConfig.projectId
-    ? null
-    : getApps().length === 0
-      ? initializeApp(firebaseConfig)
-      : getApp();
-
-// Initialize Firebase Auth with React Native persistence
-// The try-catch and getApps check are essential for handling hot-reloads in Expo/React Native
-let auth = null;
-if (app)
-  try {
-    auth = initializeAuth(app, {
-      persistence: getReactNativePersistence(ReactNativeAsyncStorage),
-    });
-  } catch (e) {
-    auth = getAuth(app);
-  }
-
-// Initialize Cloud Storage
-const storage = app ? getStorage(app) : null;
-
-// Initialize Cloud Firestore
+const local = __DEV__ && process.env.EXPO_PUBLIC_MFIT_EMULATORS === 'true';
+const config = local
+  ? { projectId: 'demo-mfit', apiKey: 'demo-key', authDomain: 'demo-mfit.firebaseapp.com' }
+  : firebaseConfig;
+const existing = getApps().length > 0;
+const app = !config.apiKey || !config.projectId ? null : existing ? getApp() : initializeApp(config);
+const auth = !app
+  ? null
+  : existing || Platform.OS === 'web'
+    ? getAuth(app)
+    : initializeAuth(app, { persistence: getReactNativePersistence(ReactNativeAsyncStorage) });
 const db = app ? getFirestore(app) : null;
-
+const storage = app && !local ? getStorage(app) : null;
+if (local && !existing) {
+  const host = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+  connectAuthEmulator(auth, 'http://' + host + ':9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, host, 8089);
+}
 export { app, auth, storage, db };

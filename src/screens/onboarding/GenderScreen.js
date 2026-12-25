@@ -16,7 +16,7 @@ export default function GenderScreen({ navigation }) {
             step={1}
             title="Which gender do you identify with?"
         >
-            <OptionCard title="Male" icon="male-outline" onPress={() => pick('male')} style={{ marginTop: 60 }} />
+            <OptionCard title="Male" icon="male-outline" onPress={() => pick('male')} style={{ marginTop: 14 }} />
             <OptionCard title="Female" icon="female-outline" onPress={() => pick('female')} />
             <OptionCard title="Other" icon="male-female-outline" onPress={() => pick('other')} />
         </OnboardingLayout>

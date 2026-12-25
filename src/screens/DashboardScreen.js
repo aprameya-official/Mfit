@@ -1,3 +1,4 @@
+import {nextPlan} from '../utils/companion';
 import {aiAvailable} from '../services/geminiService'
 import {dayKey} from '../utils/training'
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -86,18 +87,10 @@ export default function DashboardScreen({ navigation }) {
         return Math.max(0, diffDays % 7);
     }, [prefs?.generatedPlanDate]);
 
-    const workoutPlan = plan?.workoutPlan || [];
-
-    const todayWorkout = dailyPlan?.isRestDay ? null : (dailyPlan?.todayWorkout || workoutPlan[activeDayIdx] || null);
+    const {days:workoutPlan,next:actualTodayWorkoutIndex}=nextPlan(prefs,logs);
+    const todayWorkout=workoutPlan[actualTodayWorkoutIndex];
     const todayMeals = dailyPlan?.todayMeals || plan?.mealPlan?.days?.[activeDayIdx]?.meals || plan?.mealPlan?.meals || [];
-    const isRestDay = dailyPlan?.isRestDay || (hasPlan && !todayWorkout);
-    const isTodayCompleted = logs.some(l => l.date === todayStr);
-
-    const actualTodayWorkoutIndex = React.useMemo(() => {
-        if (!todayWorkout) return activeDayIdx;
-        const idx = workoutPlan.findIndex(w => w.title === todayWorkout.title);
-        return idx !== -1 ? idx : activeDayIdx;
-    }, [todayWorkout, workoutPlan, activeDayIdx]);
+    const isTodayCompleted = logs.some(l => l.date === todayStr && l.workoutName===todayWorkout.title);
 
     const fullName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
     const firstName = fullName.split(' ')[0];
@@ -134,7 +127,7 @@ export default function DashboardScreen({ navigation }) {
 
     return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
-            <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+            <SafeAreaView edges={[]} style={{ flex: 1 }}>
                 <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
 
                     {/* ─── HEADER ─── */}
@@ -148,7 +141,7 @@ export default function DashboardScreen({ navigation }) {
                                 <Ionicons name="options-outline" size={20} color={theme.textPrimary} />
                                 <View style={styles.notifDot} />
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.avatarBtn} onPress={() => navigation.navigate('Profile')}>
+                            <TouchableOpacity style={styles.avatarBtn} onPress={() => navigation.navigate('Dashboard',{screen:'Account'})}>
                                 <Ionicons name="person" size={16} color={theme.onPrimary} />
                             </TouchableOpacity>
                         </View>
@@ -194,8 +187,8 @@ export default function DashboardScreen({ navigation }) {
                             {/* Macro Pills Row */}
                             <View style={styles.macroPillRow}>
                                 <MacroPill Colors={Colors} dotColor="#FFF" label="Protein" value={`${foodTotals.protein}/${targets.protein}g`} />
-                                <MacroPill Colors={Colors} dotColor={theme.macroCarbs} label="Carbs" value={`${foodTotals.carbs}/${targets.carbs}g`} />
-                                <MacroPill Colors={Colors} dotColor={theme.macroFat} label="Fat" value={`${foodTotals.fat}/${targets.fat}g`} />
+                                <MacroPill Colors={Colors} dotColor={Colors.macroCarbs} label="Carbs" value={`${foodTotals.carbs}/${targets.carbs}g`} />
+                                <MacroPill Colors={Colors} dotColor={Colors.macroFat} label="Fat" value={`${foodTotals.fat}/${targets.fat}g`} />
                             </View>
                         </View>
                     )}
@@ -229,29 +222,15 @@ export default function DashboardScreen({ navigation }) {
                         </View>
                     )}
 
-                    {!loadingDaily && isRestDay && hasPlan && (
-                        <View style={styles.restDayCard}>
-                            <Ionicons name="bed-outline" size={32} color={theme.primary} />
-                            <CustomText style={styles.restDayTitle}>Rest Day</CustomText>
-                            <CustomText style={styles.restDaySub}>Recovery is part of progress! Stretch, hydrate, and relax today.</CustomText>
-                        </View>
-                    )}
-
-                    {!loadingDaily && todayWorkout && !isRestDay ? (
+                    {!loadingDaily && (
                         <PremiumWorkoutCard Colors={Colors}
                             title={todayWorkout.title || `Day ${actualTodayWorkoutIndex + 1}`}
                             exerciseCount={todayWorkout.exercises?.length || 0}
-                            duration={todayWorkout.estimatedDurationMin || 45}
+                            duration={todayWorkout.estimatedDurationMin || ({quick:20,short:30,standard:45,long:60}[prefs.workoutDuration]||45)}
                             isCompleted={isTodayCompleted}
                             onPress={() => !isTodayCompleted && navigation.navigate('WorkoutDetails', { activeDay: actualTodayWorkoutIndex })}
                         />
-                    ) : !loadingDaily && !isRestDay && (
-                        <View style={styles.noPlanCard}>
-                            <Ionicons name="calendar-outline" size={36} color={theme.textTertiary} />
-                            <CustomText style={styles.noPlanText}>{hasPlan ? 'Rest Day' : 'Generate a plan to see workouts'}</CustomText>
-                        </View>
                     )}
-
                     {/* ─── UPCOMING WORKOUTS ─── */}
                     {!loadingDaily && workoutPlan.length > 1 && (
                         <>
@@ -262,8 +241,8 @@ export default function DashboardScreen({ navigation }) {
                                 </TouchableOpacity>
                             </View>
                             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8, marginHorizontal: -20, paddingHorizontal: 20 }}>
-                                {[...workoutPlan, ...workoutPlan].slice(activeDayIdx + 1, activeDayIdx + 4).map((w, i) => {
-                                    const actualDayIndex = (activeDayIdx + 1 + i) % 7;
+                                {[...workoutPlan, ...workoutPlan].slice(actualTodayWorkoutIndex + 1, actualTodayWorkoutIndex + Math.min(4,workoutPlan.length)).map((w, i) => {
+                                    const actualDayIndex = (actualTodayWorkoutIndex + 1 + i) % workoutPlan.length;
                                     return (
                                         <UpcomingWorkoutCard Colors={Colors}
                                             key={i}
@@ -286,9 +265,9 @@ export default function DashboardScreen({ navigation }) {
                             </View>
                             <View style={styles.nutritionCard}>
                                 <CustomText style={styles.nutriSectionLabel}>MACRONUTRIENTS</CustomText>
-                                <NutritionListRow Colors={Colors} label="Protein" consumed={foodTotals.protein} goal={targets.protein} unit="g" color={theme.macroProtein} />
-                                <NutritionListRow Colors={Colors} label="Carbs" consumed={foodTotals.carbs} goal={targets.carbs} unit="g" color={theme.macroCarbs} />
-                                <NutritionListRow Colors={Colors} label="Fat" consumed={foodTotals.fat} goal={targets.fat} unit="g" color={theme.macroFat} isLast />
+                                <NutritionListRow Colors={Colors} label="Protein" consumed={foodTotals.protein} goal={targets.protein} unit="g" color={Colors.macroProtein} />
+                                <NutritionListRow Colors={Colors} label="Carbs" consumed={foodTotals.carbs} goal={targets.carbs} unit="g" color={Colors.macroCarbs} />
+                                <NutritionListRow Colors={Colors} label="Fat" consumed={foodTotals.fat} goal={targets.fat} unit="g" color={Colors.macroFat} isLast />
 
                                 <View style={styles.nutriDivider} />
 
@@ -432,7 +411,7 @@ function UpcomingWorkoutCard({ Colors, title, exercises, onPress }) {
     const styles = getStyles(Colors);
     return (
         <TouchableOpacity style={styles.upcomingCard} onPress={onPress} activeOpacity={0.7}>
-            <LinearGradient colors={['rgba(57,255,20,0.12)', 'rgba(57,255,20,0.02)']} style={styles.upcomingCardGrad}>
+            <LinearGradient colors={Colors.gradient.card} style={styles.upcomingCardGrad}>
                 <View style={styles.upcomingIconRow}>
                     <View style={styles.upcomingIcon}>
                         <Ionicons name="calendar-outline" size={18} color={Colors.primary} />
@@ -598,7 +577,7 @@ const getStyles = (theme) => StyleSheet.create({
 
     // Section Headers
     sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-    sectionTitle: { fontSize: 13, fontWeight: '800', color: theme.textPrimary, letterSpacing: 1, textTransform: 'uppercase', fontFamily: 'Lexend_700Bold' },
+    sectionTitle: { fontSize: 13, fontWeight: '800', color: theme.textPrimary, letterSpacing: 1, textTransform: 'uppercase', fontFamily: 'Manrope_700Bold' },
     seeAll: { color: theme.primary, fontSize: 14, fontWeight: '800' },
 
     // Loading / Empty States

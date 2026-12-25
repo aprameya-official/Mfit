@@ -1,7 +1,7 @@
 import { useCompanion } from '../services/companion';
 import { nextPlan } from '../utils/companion';
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, Alert } from 'react-native';
+import { View, ScrollView, Pressable, ImageBackground, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Storage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -93,7 +93,13 @@ export function Plan({ navigation: n }) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, flexGrow: 1 }}
+        contentContainerStyle={{
+          gap: 4,
+          flexGrow: 1,
+          padding: 4,
+          borderRadius: 17,
+          backgroundColor: t.surface,
+        }}
       >
         {days.map((d, i) => (
           <Pressable
@@ -104,9 +110,9 @@ export function Plan({ navigation: n }) {
             style={{
               flex: 1,
               alignItems: 'center',
-              paddingVertical: 14,
+              paddingVertical: 11,
               minWidth: 61,
-              borderRadius: 16,
+              borderRadius: 13,
               backgroundColor: index === i ? t.primary : t.surface,
             }}
           >
@@ -117,53 +123,83 @@ export function Plan({ navigation: n }) {
         ))}
       </ScrollView>
       <Reveal key={index}>
-        <LinearGradient
-          colors={t.isDarkMode ? ['#113037', '#0a2025'] : ['#fff', '#f9fafb']}
-          style={{ borderRadius: 24, padding: 16, paddingBottom: 6 }}
+        <View
+          style={{
+            borderRadius: 24,
+            overflow: 'hidden',
+            backgroundColor: t.surface,
+            borderWidth: 1,
+            borderColor: t.border,
+          }}
         >
-          <View style={line}>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Label size={11} bold color={t.primary}>
-                {completed
-                  ? 'COMPLETED TODAY'
-                  : index === next
-                    ? 'UP NEXT'
-                    : 'TRAINING DAY ' + (index + 1)}
-              </Label>
-              <Label size={23} bold>
-                {day.title}
-              </Label>
-              <Label muted size={12}>
-                {day.exercises.length} exercises ·{' '}
-                {day.exercises.reduce((s, e) => s + (parseInt(e.sets) || 3), 0)} sets
-              </Label>
-            </View>
-            <Button
-              icon="create-outline"
-              label="Customize day"
-              onPress={() => n.navigate('Routine', { routine: day, copy: true })}
-            />
+          <ImageBackground
+            imageStyle={{ width: '100%', height: '100%' }}
+            source={require('../../assets/training.png')}
+          >
+            <LinearGradient
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0.1 }}
+              colors={['#070d0ef5', '#070d0f90', '#080e0f10']}
+              style={{ minHeight: 146, padding: 18, justifyContent: 'center', gap: 6 }}
+            >
+              <View style={{ width: '72%', gap: 5 }}>
+                <Label size={11} bold color="#BCF969" style={{ letterSpacing: 1.35 }}>
+                  {completed
+                    ? 'COMPLETED TODAY'
+                    : index === next
+                      ? 'UP NEXT'
+                      : 'TRAINING DAY ' + (index + 1)}
+                </Label>
+                <Label size={25} bold color="#fff">
+                  {day.title}
+                </Label>
+                <Label size={13} color="#e3eae9">
+                  {day.exercises.length} exercises ·{' '}
+                  {day.exercises.reduce((s, e) => s + (parseInt(e.sets) || 3), 0)} sets
+                </Label>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Customize day"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 12,
+                  width: 44,
+                  height: 44,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#080e0fb0',
+                }}
+                onPress={() => n.navigate('Routine', { routine: day, copy: true })}
+              >
+                <Ionicons name="create-outline" size={21} color="#fff" />
+              </Pressable>
+            </LinearGradient>
+          </ImageBackground>
+          <View style={{ paddingHorizontal: 15, paddingVertical: 5 }}>
+            {day.exercises.map((ex, i) => {
+              const previous = history(logs, ex.name)[0]?.sets[0];
+              return (
+                <Row
+                  key={i}
+                  ex={ex}
+                  subtitle={[
+                    (ex.sets || 3) + ' sets',
+                    /^\d+(-\d+)?$/.test(ex.reps) ? ex.reps + ' reps' : ex.reps || '10 reps',
+                    previous?.weight
+                      ? previous.weight + ' kg last time'
+                      : ex.muscleGroup || ex.targetMuscles?.[0],
+                  ]
+                    .filter(Boolean)
+                    .join('   ·   ')}
+                  onPress={() => n.navigate('ExerciseDetail', { exercise: ex })}
+                />
+              );
+            })}
           </View>
-          {day.exercises.map((ex, i) => {
-            const previous = history(logs, ex.name)[0]?.sets[0];
-            return (
-              <Row
-                key={i}
-                ex={ex}
-                subtitle={[
-                  (ex.sets || 3) + ' sets',
-                  /^\d+(-\d+)?$/.test(ex.reps) ? ex.reps + ' reps' : ex.reps || '10 reps',
-                  previous?.weight
-                    ? previous.weight + ' kg last time'
-                    : ex.muscleGroup || ex.targetMuscles?.[0],
-                ]
-                  .filter(Boolean)
-                  .join('   ·   ')}
-                onPress={() => n.navigate('ExerciseDetail', { exercise: ex })}
-              />
-            );
-          })}
-        </LinearGradient>
+        </View>
       </Reveal>
       <View style={line}>
         <Button style={{ flex: 1 }} icon="flash" onPress={() => n.navigate('FastWorkout')}>

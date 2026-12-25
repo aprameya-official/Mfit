@@ -115,7 +115,7 @@ const getStyles = (theme) => StyleSheet.create({
         borderColor: 'transparent',
     },
     cardSelected: {
-        borderColor: GREEN,
+        borderColor: theme.primary,
         backgroundColor: 'rgba(123, 255, 0, 0.05)',
     },
     imageWrapper: {
@@ -128,7 +128,7 @@ const getStyles = (theme) => StyleSheet.create({
         borderColor: theme.borderLight,
     },
     imageWrapperSelected: {
-        borderColor: GREEN,
+        borderColor: theme.primary,
     },
     thumbnail: {
         width: '100%',
@@ -151,7 +151,7 @@ const getStyles = (theme) => StyleSheet.create({
         justifyContent: 'center',
     },
     checkboxActive: {
-        backgroundColor: GREEN,
-        borderColor: GREEN,
+        backgroundColor: theme.primary,
+        borderColor: theme.primary,
     },
 });

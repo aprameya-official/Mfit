@@ -80,7 +80,7 @@ export default function FitnessGoalScreen({ navigation }) {
 
 const getStyles = (theme) => StyleSheet.create({
     card: {
-        backgroundColor: '#162325', // Match reference card background
+        backgroundColor: theme.surface, // Match reference card background
         borderRadius: 20,
         flexDirection: 'row',
         alignItems: 'center',
@@ -122,7 +122,7 @@ const getStyles = (theme) => StyleSheet.create({
         left: 0,
         width: 60, // width of fade
         backgroundColor: 'transparent',
-        shadowColor: '#162325',
+        shadowColor: theme.surface,
         shadowOffset: { width: -30, height: 0 },
         shadowOpacity: 1,
         shadowRadius: 15,

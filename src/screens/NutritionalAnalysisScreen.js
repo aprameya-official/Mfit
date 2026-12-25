@@ -78,10 +78,10 @@ export default function NutritionalAnalysisScreen({ route, navigation }) {
             zinc: foodData.zinc,
             servingSize: foodData.servingSize,
             isAIGenerated: true,
-            mealSlot: 'snack'
+            date:route.params?.date, mealSlot:route.params?.mealSlot || 'snack'
         });
 
-        navigation.navigate('Dashboard');
+        navigation.goBack();
     };
 
     // Loading State
@@ -237,13 +237,13 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
         alignItems: 'center', justifyContent: 'center'
     },
-    headerTitle: { fontSize: 16, fontFamily: 'Lexend_600SemiBold', color: theme.textPrimary },
+    headerTitle: { fontSize: 16, fontFamily: 'Manrope_600SemiBold', color: theme.textPrimary },
 
     body: { paddingHorizontal: 24, paddingBottom: 100, paddingTop: 16 },
 
     titleContainer: { alignItems: 'center', marginBottom: 16 },
-    foodName: { fontSize: 28, color: theme.textPrimary, textAlign: 'center', fontFamily: 'Lexend_700Bold' },
-    servingSize: { fontSize: 14, color: theme.primary, fontFamily: 'Lexend_600SemiBold', marginTop: 4 },
+    foodName: { fontSize: 28, color: theme.textPrimary, textAlign: 'center', fontFamily: 'Manrope_700Bold' },
+    servingSize: { fontSize: 14, color: theme.primary, fontFamily: 'Manrope_600SemiBold', marginTop: 4 },
 
     warningBox: {
         flexDirection: 'row', alignItems: 'center',
@@ -251,19 +251,19 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         padding: 14, borderRadius: 16, marginBottom: 16,
         borderWidth: 1, borderColor: isDark ? 'rgba(255,167,38,0.3)' : 'rgba(255,167,38,0.25)', gap: 10
     },
-    warningText: { color: '#FFB74D', fontSize: 12, fontFamily: 'Lexend_500Medium', flex: 1 },
+    warningText: { color: '#FFB74D', fontSize: 12, fontFamily: 'Manrope_500Medium', flex: 1 },
 
     totalCard: { borderRadius: 24, overflow: 'hidden' },
     totalBorder: {
         padding: 28, borderRadius: 24, borderWidth: 1, alignItems: 'center',
     },
-    totalLabel: { fontSize: 13, color: theme.textSecondary, fontFamily: 'Lexend_600SemiBold', marginTop: 8 },
-    totalValue: { fontSize: 56, color: theme.textPrimary, marginTop: 4, fontFamily: 'Lexend_700Bold' },
-    totalUnit: { fontSize: 14, color: theme.textTertiary, fontFamily: 'Lexend_500Medium' },
+    totalLabel: { fontSize: 13, color: theme.textSecondary, fontFamily: 'Manrope_600SemiBold', marginTop: 8 },
+    totalValue: { fontSize: 56, color: theme.textPrimary, marginTop: 4, fontFamily: 'Manrope_700Bold' },
+    totalUnit: { fontSize: 14, color: theme.textTertiary, fontFamily: 'Manrope_500Medium' },
 
     section: {
         fontSize: 13, color: theme.textPrimary, marginTop: 32, marginBottom: 14,
-        textTransform: 'uppercase', letterSpacing: 1, fontFamily: 'Lexend_700Bold'
+        textTransform: 'uppercase', letterSpacing: 1, fontFamily: 'Manrope_700Bold'
     },
 
     macroGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -272,8 +272,8 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         borderRadius: 20, padding: 16, alignItems: 'center',
         borderWidth: 1,
     },
-    macroLabel: { fontSize: 12, color: theme.textSecondary, marginTop: 8, fontFamily: 'Lexend_500Medium' },
-    macroVal: { fontSize: 20, color: theme.textPrimary, marginTop: 4, fontFamily: 'Lexend_700Bold' },
+    macroLabel: { fontSize: 12, color: theme.textSecondary, marginTop: 8, fontFamily: 'Manrope_500Medium' },
+    macroVal: { fontSize: 20, color: theme.textPrimary, marginTop: 4, fontFamily: 'Manrope_700Bold' },
     macroBar: { width: '100%', height: 4, backgroundColor: theme.border, borderRadius: 2, marginTop: 12 },
     macroFill: { height: 4, borderRadius: 2 },
 
@@ -284,8 +284,8 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         borderWidth: 1,
     },
     microIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-    microLabel: { fontSize: 12, color: theme.textSecondary, marginTop: 10, fontFamily: 'Lexend_500Medium' },
-    microVal: { fontSize: 16, color: theme.textPrimary, marginTop: 2, fontFamily: 'Lexend_700Bold' },
+    microLabel: { fontSize: 12, color: theme.textSecondary, marginTop: 10, fontFamily: 'Manrope_500Medium' },
+    microVal: { fontSize: 16, color: theme.textPrimary, marginTop: 2, fontFamily: 'Manrope_700Bold' },
 
     footer: { paddingHorizontal: 24, paddingBottom: 16 },
 
@@ -297,15 +297,15 @@ const getStyles = (theme, isDark) => StyleSheet.create({
         borderWidth: 1, borderColor: isDark ? 'rgba(57,255,20,0.2)' : 'rgba(0,0,0,0.06)',
         overflow: 'hidden', elevation: 12
     },
-    loadingTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Lexend_600SemiBold', marginBottom: 8 },
-    loadingSub: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Lexend_400Regular', textAlign: 'center' },
+    loadingTitle: { color: theme.textPrimary, fontSize: 18, fontFamily: 'Manrope_600SemiBold', marginBottom: 8 },
+    loadingSub: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Manrope_400Regular', textAlign: 'center' },
     errorBox: {
         backgroundColor: theme.surface, padding: 32, borderRadius: 24,
         alignItems: 'center', maxWidth: '85%', elevation: 10,
         borderWidth: 1, borderColor: theme.border
     },
-    errorTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Lexend_700Bold', marginBottom: 8 },
-    errorMsg: { color: theme.textSecondary, fontSize: 15, textAlign: 'center', lineHeight: 22, fontFamily: 'Lexend_400Regular' },
+    errorTitle: { color: theme.textPrimary, fontSize: 20, fontFamily: 'Manrope_700Bold', marginBottom: 8 },
+    errorMsg: { color: theme.textSecondary, fontSize: 15, textAlign: 'center', lineHeight: 22, fontFamily: 'Manrope_400Regular' },
     retryBtn: { marginTop: 24, paddingHorizontal: 32, paddingVertical: 14, borderRadius: 24, width: '100%', alignItems: 'center' },
-    retryText: { fontSize: 15, fontFamily: 'Lexend_600SemiBold' },
+    retryText: { fontSize: 15, fontFamily: 'Manrope_600SemiBold' },
 });

@@ -28,6 +28,12 @@ private final class Relay: NSObject, WCSessionDelegate {
       if state == .activated, let value = self.pending { self.publish(value) }
     }
   }
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async {
+      if let value = self.pending { self.publish(value) }
+    }
+  }
+
   func sessionDidBecomeInactive(_ session: WCSession) {}
   func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 }
@@ -44,6 +50,30 @@ public class MfitCompanionModule: Module {
         WidgetCenter.shared.reloadTimelines(ofKind: "MfitToday")
       }
       self.relay.publish(["plan": watch])
+    }.runOnQueue(.main)
+
+    AsyncFunction("healthStatus") { () -> String in
+      guard HKHealthStore.isHealthDataAvailable() else { return "unavailable" }
+      switch self.health.authorizationStatus(for: HKObjectType.workoutType()) {
+      case .sharingAuthorized: return "allowed"
+      case .sharingDenied: return "denied"
+      default: return "undecided"
+      }
+    }
+
+    AsyncFunction("authorizeHealth") { (promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable() else {
+        promise.resolve("unavailable")
+        return
+      }
+      let workout = HKObjectType.workoutType()
+      self.health.requestAuthorization(toShare: [workout], read: []) { ok, error in
+        if error != nil || !ok {
+          promise.reject("HEALTH", "Could not request permission to save workouts.")
+          return
+        }
+        promise.resolve(self.health.authorizationStatus(for: workout) == .sharingAuthorized ? "allowed" : "denied")
+      }
     }.runOnQueue(.main)
 
     AsyncFunction("saveWorkout") { (start: Double, seconds: Double, identifier: String, promise: Promise) in

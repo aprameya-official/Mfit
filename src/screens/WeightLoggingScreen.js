@@ -267,7 +267,7 @@ const getStyles = (theme) => StyleSheet.create({
         fontSize: 18,
         fontWeight: '700',
         color: theme.textPrimary,
-        fontFamily: 'Lexend_700Bold',
+        fontFamily: 'Manrope_700Bold',
     },
     content: {
         paddingTop: 10,
@@ -304,7 +304,7 @@ const getStyles = (theme) => StyleSheet.create({
         fontSize: 80,
         fontWeight: '900',
         color: theme.textPrimary,
-        fontFamily: 'Lexend_900Black',
+        fontFamily: 'Manrope_800ExtraBold',
         letterSpacing: -2,
     },
     weightUnit: {

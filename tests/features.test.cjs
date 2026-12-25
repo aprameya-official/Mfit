@@ -127,3 +127,44 @@ test('reminder upgrades legacy IDs and rolls back a failed weekly replacement', 
   assert.equal(raw, null);
   assert.deepEqual(canceled.slice(-2), ['day2', 'day4']);
 });
+
+test('calendar reminder uses the next local training date and the selected weekdays', () => {
+  const { reminderCalendar } = require('../src/utils/reminders');
+  const now = new Date(2026, 11, 26, 9, 15);
+  const cal = reminderCalendar([2, 4, 2], 8, 5, now);
+  assert.match(cal, /DTSTART:20261228T080500\r\n/);
+  assert.match(cal, /RRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\n/);
+  assert.match(cal, /BEGIN:VALARM/);
+  assert.match(reminderCalendar([7], 8, 5, now), /DTSTART:20270102T080500/);
+  assert.throws(() => reminderCalendar([], 2, 20));
+  assert.throws(() => reminderCalendar([1], 24, 65));
+});
+
+test('planner validates exercise names, applies location and level, and discards external media', () => {
+  const { normalizePlan } = require('../src/utils/planner');
+  const plan = {
+    workoutPlan: [
+      {
+        title: 'Lift',
+        exercises: [
+          {
+            name: 'Dumbbell Bench Press',
+            locationAlternatives: { home_gym: 'Dumbbell Goblet Squat' },
+            setsScaling: { intermediate: 4 },
+            rest: '90 seconds',
+            gifUrl: 'https://example.invalid',
+          },
+        ],
+      },
+    ],
+  };
+  const ex = normalizePlan(plan, { location: 'home', experience: 'intermediate' }).workoutPlan[0]
+    .exercises[0];
+  assert.equal(ex.name, 'Dumbbell Goblet Squat');
+  assert.equal(ex.sets, 4);
+  assert.equal(ex.rest, 90);
+  assert.equal(ex.gifUrl, undefined);
+  assert.throws(() => normalizePlan(plan, { location: 'bodyweight' }));
+  assert.throws(() => normalizePlan({ workoutPlan: [{ exercises: [] }] }, {}));
+  assert.throws(() => normalizePlan({ workoutPlan: [{ exercises: [{ name: 'unknown' }] }] }, {}));
+});

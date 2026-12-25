@@ -262,7 +262,7 @@ const getStyles = (theme) => StyleSheet.create({
         fontWeight: '800',
         letterSpacing: 1,
         marginBottom: 14,
-        fontFamily: 'Lexend_700Bold',
+        fontFamily: 'Manrope_700Bold',
         textTransform: 'uppercase'
     },
     exerciseCard: {

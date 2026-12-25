@@ -287,43 +287,43 @@ const getStyles = (theme) => StyleSheet.create({
     
     // Header
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
-    dropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: '#1A333B' },
-    dropdownText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Lexend_500Medium' },
+    dropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: theme.borderLight },
+    dropdownText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Manrope_500Medium' },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    iconButtonSmall: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#1A333B' },
+    iconButtonSmall: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.borderLight },
 
     scrollContent: { paddingHorizontal: 20, paddingBottom: 132 },
     
     // Sections
-    sectionTitle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5, marginBottom: 16, textTransform: 'uppercase' },
+    sectionTitle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5, marginBottom: 16, textTransform: 'uppercase' },
     gridContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     columnContainer: { gap: 8,flexDirection:'row',flexWrap:'wrap' },
-    gridItem: { flexBasis: '31%', backgroundColor: theme.surface, paddingVertical: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
-    fullWidthItem: { minWidth:75,flexGrow:1,backgroundColor: theme.surface, paddingVertical: 13, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#112328' },
+    gridItem: { flexBasis: '31%', backgroundColor: theme.surface, paddingVertical: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border },
+    fullWidthItem: { minWidth:75,flexGrow:1,backgroundColor: theme.surface, paddingVertical: 13, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border },
     gridItemActive: { backgroundColor: theme.primary+'1c', borderColor: theme.primary },
-    gridItemText: { color: '#768E96', fontSize: 14, fontFamily: 'Lexend_500Medium' },
-    gridItemTextActive: { color: theme.textPrimary, fontFamily: 'Lexend_600SemiBold' },
+    gridItemText: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Manrope_500Medium' },
+    gridItemTextActive: { color: theme.textPrimary, fontFamily: 'Manrope_600SemiBold' },
 
     // Custom Input
-    customInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, marginTop: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: '#1A333B' },
-    customInputLabel: { color: '#768E96', fontSize: 14, fontFamily: 'Lexend_500Medium', marginRight: 12 },
-    customTextInput: { flex: 1, color: theme.textPrimary, fontSize: 16, fontFamily: 'Lexend_600SemiBold', padding: 0 },
+    customInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, marginTop: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: theme.borderLight },
+    customInputLabel: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Manrope_500Medium', marginRight: 12 },
+    customTextInput: { flex: 1, color: theme.textPrimary, fontSize: 16, fontFamily: 'Manrope_600SemiBold', padding: 0 },
 
     // Muscles
     muscleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-    sectionTitleMuscle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5, textTransform: 'uppercase' },
+    sectionTitleMuscle: { color: theme.textPrimary, fontSize: 13, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5, textTransform: 'uppercase' },
     switchContainer: { flexDirection: 'row', alignItems: 'center' },
-    switchLabel: { color: theme.textPrimary, fontSize: 14, fontFamily: 'Lexend_400Regular', marginRight: 12 },
+    switchLabel: { color: theme.textPrimary, fontSize: 14, fontFamily: 'Manrope_400Regular', marginRight: 12 },
     muscleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-    muscleCard: { width: (width - 64) / 3, backgroundColor: theme.surface, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingTop: 10, paddingBottom: 14, borderWidth: 1, borderColor: '#112328' },
+    muscleCard: { width: "30.8%", backgroundColor: theme.surface, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingTop: 10, paddingBottom: 14, borderWidth: 1, borderColor: theme.border },
     muscleCardActive: { backgroundColor: theme.primary+'1c', borderColor: theme.primary },
-    muscleText: { color: '#768E96', fontSize: 12, fontFamily: 'Lexend_500Medium' },
-    muscleTextActive: { color: theme.textPrimary, fontFamily: 'Lexend_600SemiBold' },
+    muscleText: { color: theme.textSecondary, fontSize: 12, fontFamily: 'Manrope_500Medium' },
+    muscleTextActive: { color: theme.textPrimary, fontFamily: 'Manrope_600SemiBold' },
 
     // Footer
     footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 20, paddingBottom: 32, paddingTop: 24, backgroundColor: theme.background, borderTopWidth: 1, borderColor: 'rgba(26, 51, 59, 0.5)' },
-    createButton: { backgroundColor: theme.primary, paddingVertical: 20, borderRadius: 32, alignItems: 'center', shadowColor: theme.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 8 },
-    createButtonText: { color: theme.onPrimary, fontSize: 15, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 },
+    createButton: { backgroundColor: theme.primary, paddingVertical: 20, borderRadius: 17, alignItems: 'center', shadowColor: theme.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.09, shadowRadius: 10, elevation: 8 },
+    createButtonText: { color: theme.onPrimary, fontSize: 15, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5 },
     hideMusclesButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
-    hideMusclesText: { color: theme.textSecondary, fontSize: 11, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 }
+    hideMusclesText: { color: theme.textSecondary, fontSize: 11, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5 }
 });

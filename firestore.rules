@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // Usage counters are only accessed by the Admin SDK.
+    match /plannerUsage/{uid} {
+      allow read, write: if false;
+    }
+  }
+}

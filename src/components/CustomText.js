@@ -1,23 +1,28 @@
 import React from 'react';
-import { Text as RNText, StyleSheet } from 'react-native';
-
-export default function CustomText(props) {
-    let fontFamily = 'Lexend_400Regular';
-    const flattenedStyle = StyleSheet.flatten(props.style || {});
-
-    if (flattenedStyle.fontWeight) {
-        const fw = String(flattenedStyle.fontWeight);
-        if (fw === '300') fontFamily = 'Lexend_300Light';
-        else if (fw === '500') fontFamily = 'Lexend_500Medium';
-        else if (fw === '600') fontFamily = 'Lexend_600SemiBold';
-        else if (fw === '700' || fw === '800' || fw === 'bold') fontFamily = 'Lexend_700Bold';
-        else if (fw === '900') fontFamily = 'Lexend_900Black';
-    }
-
-    // Ensure our computed fontFamily takes precedence UNLESS they explicitly provided a different one.
-    return (
-        <RNText {...props} style={[{ fontFamily }, props.style, !flattenedStyle.fontFamily && { fontFamily }]}>
-            {props.children}
-        </RNText>
-    );
+import { Text, StyleSheet } from 'react-native';
+const weights = {
+  300: 'Manrope_300Light',
+  400: 'Manrope_400Regular',
+  500: 'Manrope_500Medium',
+  600: 'Manrope_600SemiBold',
+  700: 'Manrope_700Bold',
+  bold: 'Manrope_700Bold',
+  800: 'Manrope_800ExtraBold',
+  900: 'Manrope_800ExtraBold',
+};
+export default function CustomText({ style, children, ...props }) {
+  const flat = StyleSheet.flatten(style) || {};
+  const fontFamily = flat.fontFamily || weights[flat.fontWeight] || weights['500'];
+  return (
+    <Text
+      {...props}
+      style={[
+        { letterSpacing: flat.fontSize >= 20 ? -0.75 : 0 },
+        style,
+        { fontFamily, fontWeight: 'normal' },
+      ]}
+    >
+      {children}
+    </Text>
+  );
 }

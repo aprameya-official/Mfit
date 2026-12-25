@@ -24,6 +24,7 @@ export const AuthProvider = ({ children }) => {
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const registration = React.useRef(null);
   useEffect(() => {
     if (!auth) {
       setLoading(false);
@@ -36,6 +37,8 @@ export const AuthProvider = ({ children }) => {
       let complete = false;
       const key = '@mfit/' + user?.uid + '/complete';
       if (user) {
+        if (registration.current) await registration.current.catch(() => {});
+        if (request !== token) return;
         try {
           complete = (await AsyncStorage.getItem(key)) === 'true';
           if (!complete)
@@ -58,16 +61,27 @@ export const AuthProvider = ({ children }) => {
     setHasCompletedOnboarding(!setup);
     setCurrentUser({ uid: 'local-guest', guest: true, displayName: 'Guest' });
   };
-  const signup = async (email, password, fullName) => {
-    const res = await createUserWithEmailAndPassword(auth, email, password);
-    if (process.env.EXPO_PUBLIC_MFIT_PLANNER_URL)
-      sendEmailVerification(res.user).catch(() => console.warn('Verification email unavailable'));
-    if (res.user && fullName) {
-      await updateProfile(res.user, { displayName: fullName });
-      // Manually refresh the local user state to reflect displayName change
-      setCurrentUser({ ...res.user, displayName: fullName });
+  const signup = async (email, password, fullName, country) => {
+    const create = async () => {
+      const res = await createUserWithEmailAndPassword(auth, email, password);
+      const user = res.user;
+      sendEmailVerification(user).catch(() => console.warn('Verification email unavailable'));
+      // Keep the Firebase User instance intact and seed only this account's preferences.
+      await Promise.allSettled([
+        updateProfile(user, { displayName: fullName }),
+        AsyncStorage.setItem('@mfit/' + user.uid + '/@user_prefs', JSON.stringify({ country })),
+      ]);
+      setDoc(doc(db, 'users', user.uid), { country }, { merge: true }).catch(() =>
+        console.warn('Country sync pending'),
+      );
+      return res;
+    };
+    registration.current = create();
+    try {
+      return await registration.current;
+    } finally {
+      registration.current = null;
     }
-    return res;
   };
 
   const login = (email, password) => {
@@ -105,18 +119,8 @@ export const AuthProvider = ({ children }) => {
 
     const uid = auth.currentUser.uid;
 
-    // 1. Try to delete user data from Firestore (non-blocking)
-    try {
-      await deleteDoc(doc(db, 'users', uid));
-    } catch (firestoreError) {
-      console.warn(
-        'Could not delete Firestore doc (may not exist or permission denied):',
-        firestoreError.message,
-      );
-      // Continue anyway — the critical step is deleting the auth account
-    }
-
-    // 2. Delete user from Firebase Auth (this is the critical step, do it first before wiping local state so we don't break the app if it fails)
+    // Keep access available for retry if profile removal fails.
+    await deleteDoc(doc(db, 'users', uid));
     try {
       await deleteUser(auth.currentUser);
 

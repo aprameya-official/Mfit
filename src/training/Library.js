@@ -75,7 +75,7 @@ export function Library({ navigation: n }) {
   const routines = prefs.routines || [];
   return (
     <Page
-      title="Workouts"
+      title="Workouts" back={()=>n.goBack()}
       scroll={!browse}
       trailing={
         <Button

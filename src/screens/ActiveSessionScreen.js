@@ -258,17 +258,29 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
         </Reveal>
       )}
       {rest > 0 && (
-        <Reveal style={{ gap: 6 }}>
+        <Reveal style={{ gap: 9, backgroundColor: t.surface, padding: 10, borderRadius: 17 }}>
           <Label muted size={12} numberOfLines={2}>
             {lookup(ex.name)?.instructions?.[0]}
           </Label>
           <View style={line}>
-            <Label bold style={{ flex: 1 }}>
+            <Label bold color={t.primary} style={{ flex: 1 }}>
               Rest {fmt(rest * 1000)}
             </Label>
-            <Button onPress={() => update({ restEnd: restEnd - 15000 })}>−15 s</Button>
-            <Button onPress={() => update({ restEnd: restEnd + 15000 })}>+15 s</Button>
-            <Button onPress={() => update({ restEnd: 0 })}>Skip</Button>
+            <Button
+              style={{ paddingHorizontal: 8 }}
+              onPress={() => update({ restEnd: restEnd - 15000 })}
+            >
+              −15 s
+            </Button>
+            <Button
+              style={{ paddingHorizontal: 8 }}
+              onPress={() => update({ restEnd: restEnd + 15000 })}
+            >
+              +15 s
+            </Button>
+            <Button style={{ paddingHorizontal: 8 }} onPress={() => update({ restEnd: 0 })}>
+              Skip
+            </Button>
           </View>
         </Reveal>
       )}
@@ -329,10 +341,18 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
           </Label>
           <Button label="Add exercise" icon="add" onPress={() => pick(true)} />
         </View>
-        <View style={{ height: 4, backgroundColor: t.glassLight, margin: 16 }}>
+        <View
+          style={{
+            height: 6,
+            borderRadius: 6,
+            overflow: 'hidden',
+            backgroundColor: t.glassLight,
+            margin: 16,
+          }}
+        >
           <View
             style={{
-              height: 4,
+              height: 6,
               width: (count / progress.length) * 100 + '%',
               backgroundColor: t.primary,
             }}

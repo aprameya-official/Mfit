@@ -35,13 +35,20 @@ export async function postActivity(entry) {
     !code
   )
     return false;
-  const result = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code, start, seconds, offset: new Date(start).getTimezoneOffset() }),
-  });
-  if (!result.ok) throw Error('Check Strava before retrying.');
-  return true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 35000);
+  try {
+    const result = await fetch(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, start, seconds, offset: new Date(start).getTimezoneOffset() }),
+    });
+    if (!result.ok) throw Error('Check Strava before retrying.');
+    return true;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 export async function exportActivity(entry) {
   const data = tcx(entry),

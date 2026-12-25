@@ -1,3 +1,5 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useOnboarding } from '../context/OnboardingContext';
 import { confirmAction } from '../training/confirm';
 import React, { useState } from 'react';
 import { View, Pressable, Alert } from 'react-native';
@@ -8,6 +10,9 @@ import { dayKey, offset, record } from '../utils/training';
 export default function Trends({ navigation: n }) {
   const { logs, removeWorkout, calculateStreak } = useWorkoutLog(),
     { theme: t } = useTheme();
+  const { prefs } = useOnboarding();
+  const units = prefs.lb ? 'lb' : 'kg';
+  const load = (value) => Math.round((Number(value) || 0) * (prefs.lb ? 2.20462262 : 1));
   const [metric, change] = useState('Volume'),
     [expanded, toggle] = useState(null);
   const today = dayKey(),
@@ -30,7 +35,7 @@ export default function Trends({ navigation: n }) {
     const sessions = logs.filter((l) => l.date >= start && l.date <= end);
     return {
       start,
-      value: Math.round(
+      value: (metric === 'Volume' ? load : Math.round)(
         sessions.reduce(
           (s, l) =>
             s +
@@ -54,15 +59,16 @@ export default function Trends({ navigation: n }) {
     <Page title="Progress" trailing={<Button onPress={() => n.navigate('Stats')}>All stats</Button>}>
       <View style={line}>
         {[
-          [logs.length, 'Workouts'],
-          [calculateStreak().dailyStreak, 'Day streak'],
-          [Math.round(logs.reduce((a, l) => a + l.durationMin, 0)), 'Minutes'],
-        ].map(([v, k]) => (
+          [logs.length, 'Workouts', 'barbell-outline', t.primary],
+          [calculateStreak().dailyStreak, 'Day streak', 'flame-outline', t.warning],
+          [Math.round(logs.reduce((a, l) => a + l.durationMin, 0)), 'Minutes', 'time-outline', t.accent],
+        ].map(([v, k, icon, tint]) => (
           <View
             key={k}
             style={{ flex: 1, backgroundColor: t.surface, padding: 14, gap: 6, borderRadius: 18 }}
           >
-            <Label bold size={22}>
+            <Ionicons name={icon} color={tint} size={21} />
+            <Label adjustsFontSizeToFit numberOfLines={1} bold size={22}>
               {v}
             </Label>
             <Label muted size={11}>
@@ -72,32 +78,60 @@ export default function Trends({ navigation: n }) {
         ))}
       </View>
       <View style={{ backgroundColor: t.surface, borderRadius: 22, padding: 16, gap: 12 }}>
-        <Label muted size={12}>
-          LAST 7 DAYS
-        </Label>
-        <Label bold size={30}>
-          {weeks.at(-1).value.toLocaleString()} {metric === 'Volume' ? 'kg' : metric.toLowerCase()}
-        </Label>
-        <View style={{ ...line, alignItems: 'flex-end' }}>
-          {weeks.map((w, i) => (
-            <Reveal key={metric + i} delay={i * 40} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-              <Label size={10} numberOfLines={1}>
-                {w.value}
-              </Label>
-              <View
-                style={{
-                  height: Math.max(3, (100 * w.value) / max),
-                  width: '65%',
-                  borderRadius: 5,
-                  backgroundColor: w.value ? (i === 5 ? t.primary : '#9b8dff') : t.glassLight,
-                }}
-              />
-              <Label size={10} muted>
-                {w.start.slice(5)}
-              </Label>
-            </Reveal>
-          ))}
+        <View style={{ ...line, justifyContent: 'space-between' }}>
+          <Label muted size={12}>
+            Last 7 days
+          </Label>
+          <Label size={12} bold color={t.primary}>
+            {metric}
+          </Label>
         </View>
+        <Label bold size={30}>
+          {weeks.at(-1).value.toLocaleString()} {metric === 'Volume' ? units : metric.toLowerCase()}
+        </Label>
+        {logs.length === 0 ? (
+          <View style={{ padding: 16, borderRadius: 16, backgroundColor: t.glass, gap: 10 }}>
+            <Label bold size={17}>
+              Your first week starts here
+            </Label>
+            <Label muted>
+              Finish a workout to see six weeks of trends, personal records and muscle activity.
+            </Label>
+            <Button icon="arrow-forward" active onPress={() => n.navigate('Home')}>
+              Go to my plan
+            </Button>
+          </View>
+        ) : (
+          <>
+            <Label muted size={12}>
+              Weekly totals by start date
+            </Label>
+            <View style={{ ...line, alignItems: 'flex-end' }}>
+              {weeks.map((w, i) => (
+                <Reveal
+                  key={metric + i}
+                  delay={i * 40}
+                  style={{ flex: 1, alignItems: 'center', gap: 6 }}
+                >
+                  <Label size={10} numberOfLines={1}>
+                    {w.value}
+                  </Label>
+                  <View
+                    style={{
+                      height: Math.max(3, (100 * w.value) / max),
+                      width: '65%',
+                      borderRadius: 5,
+                      backgroundColor: w.value ? (i === 5 ? t.primary : '#9b8dff') : t.glassLight,
+                    }}
+                  />
+                  <Label size={10} muted>
+                    {w.start.slice(5)}
+                  </Label>
+                </Reveal>
+              ))}
+            </View>
+          </>
+        )}
         <View style={{ ...line, gap: 4 }}>
           {['Volume', 'Reps', 'Minutes', 'Calories'].map((m) => (
             <Button
@@ -120,97 +154,118 @@ export default function Trends({ navigation: n }) {
       <Button icon="body" onPress={() => n.navigate('Recovery')}>
         Muscle recovery & distribution
       </Button>
-      <Label size={19} bold>
-        Muscle activity
-      </Label>
-      <Label muted>
-        Working sets this week and last training date. Use how you feel to judge recovery.
-      </Label>
-      {[...muscles].map(([name, m]) => (
-        <View key={name} style={{ gap: 7 }}>
-          <View style={line}>
-            <Label bold style={{ flex: 1, textTransform: 'capitalize' }}>
-              {name}
-            </Label>
-            <Label muted size={12}>
-              {m.count} {m.count === 1 ? 'set' : 'sets'} · {m.date}
-            </Label>
-          </View>
-          <View style={{ height: 5, backgroundColor: t.surface, borderRadius: 5 }}>
-            <View
-              style={{
-                width: (m.count / Math.max(1, ...[...muscles.values()].map((x) => x.count))) * 100 + '%',
-                height: 5,
-                backgroundColor: t.primary,
-                borderRadius: 5,
-              }}
-            />
-          </View>
-        </View>
-      ))}
-      {!names.size && <Button onPress={() => n.navigate('Home')}>Log a workout to see trends</Button>}
-      <Label size={19} bold>
-        Personal records
-      </Label>
-      {[...names].map((name) => (
-        <Pressable
-          key={name}
-          style={{ ...line, minHeight: 44 }}
-          onPress={() => n.navigate('ExerciseDetail', { exercise: { name } })}
-        >
-          <Label style={{ flex: 1 }}>{name}</Label>
-          <Label bold color={t.primary}>
-            {record(logs, name) ? record(logs, name) + ' kg' : 'Bodyweight'} ›
+      {!!logs.length && (
+        <>
+          <Label size={19} bold>
+            Muscle activity
           </Label>
-        </Pressable>
-      ))}
-      <Label size={19} bold>
-        History
-      </Label>
-      {logs.map((l) => (
-        <View key={l.id} style={{ backgroundColor: t.surface, padding: 14, borderRadius: 18, gap: 10 }}>
-          <Pressable onPress={() => toggle(expanded === l.id ? null : l.id)}>
-            <Label bold>
-              {l.workoutName} {expanded === l.id ? '−' : '+'}
-            </Label>
-            <Label muted size={12}>
-              {l.date} · {l.durationMin} min · {l.weightLifted} kg
-            </Label>
-          </Pressable>
-          {expanded === l.id && (
-            <>
-              <Button icon="share-outline" onPress={() => n.navigate('ConnectedDevices', { id: l.id })}>
-                Export workout
-              </Button>
-              {l.exercisesList?.map((e, i) => (
-                <View key={i}>
-                  <Label>{e.name}</Label>
-                  <Label muted>
-                    {e.sets
-                      ?.map?.((r) =>
-                        [r.kind, r.seconds ? r.seconds + 's' : r.reps + ' × ' + r.weight + 'kg'].join(
-                          ' ',
-                        ),
-                      )
-                      .join(' · ')}
-                  </Label>
-                  {!!e.note && <Label>{e.note}</Label>}
-                </View>
-              ))}
-              <Button
-                onPress={() =>
-                  confirmAction('Remove this workout?', l.workoutName, [
-                    { text: 'Cancel' },
-                    { text: 'Remove', style: 'destructive', onPress: () => removeWorkout(l.id) },
-                  ])
-                }
-              >
-                Delete workout
-              </Button>
-            </>
+          <Label muted>
+            Working sets this week and last training date. Use how you feel to judge recovery.
+          </Label>
+          {[...muscles].map(([name, m]) => (
+            <View key={name} style={{ gap: 7 }}>
+              <View style={line}>
+                <Label bold style={{ flex: 1, textTransform: 'capitalize' }}>
+                  {name}
+                </Label>
+                <Label muted size={12}>
+                  {m.count} {m.count === 1 ? 'set' : 'sets'} · {m.date}
+                </Label>
+              </View>
+              <View style={{ height: 5, backgroundColor: t.surface, borderRadius: 5 }}>
+                <View
+                  style={{
+                    width:
+                      (m.count / Math.max(1, ...[...muscles.values()].map((x) => x.count))) * 100 + '%',
+                    height: 5,
+                    backgroundColor: t.primary,
+                    borderRadius: 5,
+                  }}
+                />
+              </View>
+            </View>
+          ))}
+          {!names.size && (
+            <Button onPress={() => n.navigate('Home')}>Log a workout to see trends</Button>
           )}
-        </View>
-      ))}
+          <Label size={19} bold>
+            Personal records
+          </Label>
+          {[...names].map((name) => (
+            <Pressable
+              key={name}
+              style={{ ...line, minHeight: 44 }}
+              onPress={() => n.navigate('ExerciseDetail', { exercise: { name } })}
+            >
+              <Label style={{ flex: 1 }}>{name}</Label>
+              <Label bold color={t.primary}>
+                {record(logs, name) ? record(logs, name) + ' kg' : 'Bodyweight'} ›
+              </Label>
+            </Pressable>
+          ))}
+          <Label size={19} bold>
+            History
+          </Label>
+          {logs.map((l) => (
+            <View
+              key={l.id}
+              style={{ backgroundColor: t.surface, padding: 14, borderRadius: 18, gap: 10 }}
+            >
+              <Pressable onPress={() => toggle(expanded === l.id ? null : l.id)}>
+                <Label bold>
+                  {l.workoutName} {expanded === l.id ? '−' : '+'}
+                </Label>
+                <Label muted size={12}>
+                  {l.date} · {l.durationMin} min · {load(l.weightLifted)} {units}
+                </Label>
+              </Pressable>
+              {expanded === l.id && (
+                <>
+                  <Button
+                    icon="share-outline"
+                    onPress={() => n.navigate('ConnectedDevices', { id: l.id })}
+                  >
+                    Export workout
+                  </Button>
+                  {l.exercisesList?.map((e, i) => (
+                    <View key={i}>
+                      <Label>{e.name}</Label>
+                      <Label muted>
+                        {e.sets
+                          ?.map?.((r) =>
+                            [
+                              r.kind,
+                              r.seconds
+                                ? r.seconds + 's'
+                                : r.reps +
+                                  ' × ' +
+                                  Number(
+                                    ((Number(r.weight) || 0) * (prefs.lb ? 2.20462262 : 1)).toFixed(2),
+                                  ) +
+                                  units,
+                            ].join(' '),
+                          )
+                          .join(' · ')}
+                      </Label>
+                      {!!e.note && <Label>{e.note}</Label>}
+                    </View>
+                  ))}
+                  <Button
+                    onPress={() =>
+                      confirmAction('Remove this workout?', l.workoutName, [
+                        { text: 'Cancel' },
+                        { text: 'Remove', style: 'destructive', onPress: () => removeWorkout(l.id) },
+                      ])
+                    }
+                  >
+                    Delete workout
+                  </Button>
+                </>
+              )}
+            </View>
+          ))}
+        </>
+      )}
     </Page>
   );
 }

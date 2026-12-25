@@ -752,7 +752,7 @@ export default function ExerciseLibraryScreen({ navigation, route }) {
                                         {editingRest !== null ? (
                                             /* REST TIME EDITOR SUB-VIEW */
                                             <View style={styles.modalBody}>
-                                                <CustomText style={{ color: theme.textSecondary, fontSize: 14, textAlign: 'center', marginBottom: 32, fontFamily: 'Lexend_400Regular' }}>Set rest time between sets</CustomText>
+                                                <CustomText style={{ color: theme.textSecondary, fontSize: 14, textAlign: 'center', marginBottom: 32, fontFamily: 'Manrope_400Regular' }}>Set rest time between sets</CustomText>
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 }}>
                                                     <TouchableOpacity style={styles.counterBtn} onPress={() => {
                                                         const curr = parseInt(editingRest) || 60;
@@ -919,7 +919,7 @@ const getStyles = (theme) => StyleSheet.create({
         color: theme.textPrimary,
         letterSpacing: 1,
         marginLeft: 20,
-        fontFamily: 'Lexend_700Bold',
+        fontFamily: 'Manrope_700Bold',
         textTransform: 'uppercase'
     },
     sectionTitleUnderline: {
@@ -928,7 +928,7 @@ const getStyles = (theme) => StyleSheet.create({
         color: theme.textPrimary,
         letterSpacing: 0.5,
         textDecorationLine: 'underline',
-        fontFamily: 'Lexend_700Bold'
+        fontFamily: 'Manrope_700Bold'
     },
 
     horizontalList: { marginTop: 16, marginBottom: 32 },
@@ -943,7 +943,7 @@ const getStyles = (theme) => StyleSheet.create({
     },
     dayCircleActive: { borderColor: theme.primary, backgroundColor: 'rgba(57,255,20,0.12)' },
     dayCircleDone: { backgroundColor: 'rgba(57,255,20,0.06)', borderColor: 'rgba(57,255,20,0.25)' },
-    dayLabel: { fontSize: 13, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 },
+    dayLabel: { fontSize: 13, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5 },
     dayLabelActive: { color: theme.textPrimary },
 
     settingsScroll: { paddingHorizontal: 20, marginTop: 16 },
@@ -953,7 +953,7 @@ const getStyles = (theme) => StyleSheet.create({
         backgroundColor: 'rgba(57,255,20,0.06)', borderRadius: 20,
         marginRight: 10, borderWidth: 1, borderColor: theme.border
     },
-    settingText: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Lexend_500Medium' },
+    settingText: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Manrope_500Medium' },
 
     musclesRow: { gap: 12, paddingBottom: 10 },
     muscleCard: { backgroundColor: theme.cardBg, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: theme.border },
@@ -968,7 +968,7 @@ const getStyles = (theme) => StyleSheet.create({
     bodyVisContainer: { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.cardBg, borderRadius: 24, paddingVertical: 32, marginBottom: 24, minHeight: 460, borderWidth: 1, borderColor: theme.border },
 
     exercisesHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, paddingRight: 20 },
-    editText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Lexend_400Regular' },
+    editText: { color: theme.textPrimary, fontSize: 15, fontFamily: 'Manrope_400Regular' },
 
     exerciseList: { paddingHorizontal: 20 },
     exerciseRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16 },
@@ -977,21 +977,21 @@ const getStyles = (theme) => StyleSheet.create({
     exerciseInsetIcon: { position: 'absolute', bottom: -8, right: -8, width: 36, height: 36, borderRadius: 10, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center' },
     insetImage: { width: 24, height: 24, resizeMode: 'contain' },
     exerciseInfo: { flex: 1 },
-    exerciseTitle: { color: theme.textPrimary, fontSize: 16, fontWeight: '600', marginBottom: 6, fontFamily: 'Lexend_600SemiBold', textTransform: 'capitalize' },
-    exerciseMeta: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Lexend_400Regular', textTransform: 'capitalize' },
+    exerciseTitle: { color: theme.textPrimary, fontSize: 16, fontWeight: '600', marginBottom: 6, fontFamily: 'Manrope_600SemiBold', textTransform: 'capitalize' },
+    exerciseMeta: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Manrope_400Regular', textTransform: 'capitalize' },
     divider: { height: 1, backgroundColor: theme.glass, marginVertical: 4 },
 
     startButton: { backgroundColor: theme.primary, borderRadius: 30, alignItems: 'center', justifyContent: 'center', paddingVertical: 20, width: '100%' },
-    startButtonText: { color: theme.onPrimary, fontSize: 14, fontWeight: '800', letterSpacing: 0.5, fontFamily: 'Lexend_700Bold' },
+    startButtonText: { color: theme.onPrimary, fontSize: 14, fontWeight: '800', letterSpacing: 0.5, fontFamily: 'Manrope_700Bold' },
 
     startWorkoutContainer: { paddingHorizontal: 20, marginTop: 16, marginBottom: 20 },
 
     featureCard: { width: 140, height: 160, backgroundColor: theme.cardBg, borderRadius: 24, padding: 20, marginRight: 10, justifyContent: 'space-between', borderWidth: 1, borderColor: theme.border },
     iconCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-    featureTitle: { fontSize: 14, fontWeight: '500', color: theme.textPrimary, lineHeight: 20, fontFamily: 'Lexend_500Medium' },
+    featureTitle: { fontSize: 14, fontWeight: '500', color: theme.textPrimary, lineHeight: 20, fontFamily: 'Manrope_500Medium' },
 
     sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 20, marginBottom: -4 },
-    seeAllText: { color: theme.textSecondary, fontSize: 13, fontWeight: '500', fontFamily: 'Lexend_500Medium' },
+    seeAllText: { color: theme.textSecondary, fontSize: 13, fontWeight: '500', fontFamily: 'Manrope_500Medium' },
 
     planCard: { width: 280, height: 380, marginRight: 16, borderRadius: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.5, shadowRadius: 20, elevation: 10 },
     planImage: { width: '100%', height: '100%' },
@@ -999,9 +999,9 @@ const getStyles = (theme) => StyleSheet.create({
     planTopRow: { alignItems: 'flex-end' },
     starCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
     planBottomInfo: { justifyContent: 'flex-end' },
-    planBadge: { color: theme.textSecondary, fontSize: 14, marginBottom: 8, fontFamily: 'Lexend_400Regular' },
-    planTitle: { color: theme.textPrimary, fontSize: 20, fontWeight: '700', marginBottom: 8, fontFamily: 'Lexend_700Bold' },
-    planMeta: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Lexend_400Regular' },
+    planBadge: { color: theme.textSecondary, fontSize: 14, marginBottom: 8, fontFamily: 'Manrope_400Regular' },
+    planTitle: { color: theme.textPrimary, fontSize: 20, fontWeight: '700', marginBottom: 8, fontFamily: 'Manrope_700Bold' },
+    planMeta: { color: theme.textSecondary, fontSize: 13, fontFamily: 'Manrope_400Regular' },
 
     ctaCard: { marginTop: 16, borderRadius: 20, overflow: 'hidden' },
     ctaGrad: { padding: 20 },
@@ -1021,8 +1021,8 @@ const getStyles = (theme) => StyleSheet.create({
 
     // Header
     modalHeader: { paddingHorizontal: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 },
-    modalTitleLeft: { color: theme.textPrimary, fontSize: 17, fontWeight: '600', fontFamily: 'Lexend_600SemiBold' },
-    modalDoneText: { color: theme.primary, fontSize: 16, fontWeight: '600', fontFamily: 'Lexend_600SemiBold' },
+    modalTitleLeft: { color: theme.textPrimary, fontSize: 17, fontWeight: '600', fontFamily: 'Manrope_600SemiBold' },
+    modalDoneText: { color: theme.primary, fontSize: 16, fontWeight: '600', fontFamily: 'Manrope_600SemiBold' },
 
     modalBody: { paddingHorizontal: 24 },
 
@@ -1030,22 +1030,22 @@ const getStyles = (theme) => StyleSheet.create({
     radioRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: theme.borderLight },
     radioOuter: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: theme.borderLight, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
     radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.primary },
-    radioLabel: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Lexend_500Medium' },
+    radioLabel: { color: theme.textPrimary, fontSize: 16, fontFamily: 'Manrope_500Medium' },
 
     // Picker List (Time/Level)
     pickerContainer: { alignItems: 'center', paddingVertical: 20, marginHorizontal: -24 },
     pickerRow: { width: '100%', paddingVertical: 16, alignItems: 'center' },
     pickerRowActive: { backgroundColor: theme.background }, // Dark pill background
-    pickerLabel: { color: theme.textTertiary, fontSize: 24, fontFamily: 'Lexend_700Bold' },
+    pickerLabel: { color: theme.textTertiary, fontSize: 24, fontFamily: 'Manrope_700Bold' },
     pickerLabelActive: { color: theme.textPrimary },
 
     // Days Counter
     counterContainer: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-    counterDesc: { color: theme.textPrimary, fontSize: 16, textAlign: 'center', fontFamily: 'Lexend_400Regular', lineHeight: 24, marginBottom: 80 },
+    counterDesc: { color: theme.textPrimary, fontSize: 16, textAlign: 'center', fontFamily: 'Manrope_400Regular', lineHeight: 24, marginBottom: 80 },
     counterBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 40 },
     counterBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center' },
-    counterValue: { color: theme.textPrimary, fontSize: 80, fontWeight: '300', fontFamily: 'Lexend_300Light', minWidth: 100, textAlign: 'center' },
-    counterBottomLabel: { color: theme.textSecondary, fontSize: 14, marginTop: 24, fontFamily: 'Lexend_400Regular' },
+    counterValue: { color: theme.textPrimary, fontSize: 80, fontWeight: '300', fontFamily: 'Manrope_300Light', minWidth: 100, textAlign: 'center' },
+    counterBottomLabel: { color: theme.textSecondary, fontSize: 14, marginTop: 24, fontFamily: 'Manrope_400Regular' },
 
     // Muscle Grid
     muscleGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 40 },
@@ -1058,7 +1058,7 @@ const getStyles = (theme) => StyleSheet.create({
     },
     modalMuscleCardActive: { bordercolor: theme.textPrimary },
     modalMuscleImg: { width: 120, height: 120, position: 'absolute', top: 10, resizeMode: 'contain' },
-    modalMuscleLabel: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Lexend_500Medium', marginTop: 'auto' },
+    modalMuscleLabel: { color: theme.textSecondary, fontSize: 14, fontFamily: 'Manrope_500Medium', marginTop: 'auto' },
     muscleCheckbox: {
         position: 'absolute', top: 16, left: 16, width: 22, height: 22,
         borderRadius: 6, backgroundColor: theme.glassLight,
@@ -1073,14 +1073,14 @@ const getStyles = (theme) => StyleSheet.create({
         borderTopLeftRadius: 32, borderTopRightRadius: 32,
         marginTop: 24
     },
-    applyChangeText: { color: theme.textSecondary, fontSize: 13, textAlign: 'center', marginBottom: 16, fontFamily: 'Lexend_400Regular' },
+    applyChangeText: { color: theme.textSecondary, fontSize: 13, textAlign: 'center', marginBottom: 16, fontFamily: 'Manrope_400Regular' },
     btnPrimary: { width: '100%', backgroundColor: theme.primary, borderRadius: 30, paddingVertical: 18, alignItems: 'center', marginBottom: 12 },
-    btnPrimaryText: { color: theme.onPrimary, fontSize: 15, fontWeight: '800', fontFamily: 'Lexend_700Bold' },
+    btnPrimaryText: { color: theme.onPrimary, fontSize: 15, fontWeight: '800', fontFamily: 'Manrope_700Bold' },
     btnSecondary: { width: '100%', backgroundColor: theme.background, borderRadius: 30, paddingVertical: 18, alignItems: 'center' },
-    btnSecondaryText: { color: theme.textSecondary, fontSize: 15, fontWeight: '800', fontFamily: 'Lexend_700Bold' },
+    btnSecondaryText: { color: theme.textSecondary, fontSize: 15, fontWeight: '800', fontFamily: 'Manrope_700Bold' },
 
     // Exercise Action Sheet
     actionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 22 },
-    actionLabel: { color: theme.textPrimary, fontSize: 16, marginLeft: 20, fontFamily: 'Lexend_500Medium' },
+    actionLabel: { color: theme.textPrimary, fontSize: 16, marginLeft: 20, fontFamily: 'Manrope_500Medium' },
     actionDivider: { height: 1, backgroundColor: theme.glass },
 });

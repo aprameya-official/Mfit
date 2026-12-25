@@ -4,17 +4,17 @@ Expo SDK 54 strength tracker. No checkout or subscription is required. Guest mod
 
 ## Run locally
 
-Use Node 22.13+ and npm. Run `npm ci`, `npm test`, then `npm start`. Use `npm run web` for the browser. Create a fresh development build after installing native dependencies. Do not rely on Expo Go to validate notifications, media permissions, or native sharing.
+Use Node 22.13+ and npm 11.11.1. Run `npm ci`, `npm test`, then `npm start`. Use `npm run web` for the browser. Create a fresh development build after installing native dependencies. Do not rely on Expo Go to validate notifications, media permissions, or native sharing.
 
 Set public Firebase project settings from `.env.example` for email and password authentication. Keep private keys out of Expo config. For the guest-only version omit those values. Only the local user can see their logs within the signed-in UI. Logs and preferences use device storage, not encrypted storage. Guest mode is shared on the same device. Legacy unscoped storage is not attributed to an account automatically. Before rolling this version out to existing users, provide a migration with explicit ownership confirmation.
 
 ## Training
 
 - My plan rotates through training days. Adjust your schedule, equipment and focus, choose a program or make an independent routine. Use the menu to export plan text. Import it under saved routines.
-- Exercises starts in video mode. Turn off Videos only to include the written reference library. Typed custom plans can include movements without videos. All six built-in programs and the local training plan use movements with bundled demonstrations.
+- Exercises opens with the full library of 1,081 movements. Select Videos only for the 215 exercises with bundled demos. Typed custom plans can include movements without videos. All six built-in programs and the local training plan use movements with bundled demonstrations.
 - Workout drafts persist on this device. Back leaves a resumable draft. The trash icon discards it. Logged weights are normalized to kg. Timed movements and warm-ups contribute no load volume.
 - Recovery is a daily self-report. The muscle chart displays logged set counts, not medical measurements. Photos chosen for the share card are not uploaded by MFIT.
-- Local reminders support selected weekdays. Rest voice alerts run in the foreground. The language selector covers common menus and rest alerts in English, Spanish and Hindi. Full exercise instructions and secondary screens remain in English.
+- Local reminders support selected weekdays. On web, download an iCalendar schedule, import it and manage it in your calendar app. Rest voice alerts run in the foreground. The language selector covers common menus and rest alerts in English, Spanish and Hindi. Full exercise instructions and secondary screens remain in English.
 - Pick a custom equipment list in Fast workout. The routine editor supports starting loads in kilograms. Build up to seven days from saved routines, including repeats, under Programs & saved routines. Plan exports include names, sets, reps and rest only. Starting loads and notes stay out of the exported text.
 - Progress → Calendar & measurements lets you edit duration and calories, track six measurements locally and compare dates. Volume excludes warm-ups. Open Muscle recovery to compare past periods and set working-set targets. Training review compares the last seven days with the seven before, then shows the most recent sets for the next workout.
 - Training review can copy a plan prompt and open ChatGPT or Claude. You choose whether to paste it. Import accepts MFIT JSON, including a fenced JSON response. Invitations share a plan with import instructions. There is no reward balance or paid tier.
@@ -22,7 +22,7 @@ Set public Firebase project settings from `.env.example` for email and password 
 
 ## Native builds and connections
 
-The included identifiers are development defaults. No Apple team or production signing credentials are included. Before distribution, register or change `com.aprameya.mfit`, the `.today` and `.watchkitapp` suffixes, and `group.com.aprameya.mfit.today` together. Set the Apple team in Expo config. Sign the host and both targets with matching profiles. Enable HealthKit for iOS, and the same app group for iOS and the widget. Use a clean generated project with Xcode 16 or later, CocoaPods and the SDKs. Run `npx expo prebuild --clean` in a disposable checkout or after saving any native edits. Regenerating over existing targets can fail. The source files under `targets` and `modules` are authoritative.
+The included identifiers are development defaults. No Apple team or production signing credentials are included. Before distribution, register or change `com.aprameya.mfit`, the `.today` and `.watchkitapp` suffixes, and `group.com.aprameya.mfit.today` together. Set APPLE_TEAM_ID in the native build environment. Sign the host and both targets with matching profiles. Enable HealthKit for iOS, and the same app group for iOS and the widget. Use a clean generated project with Xcode 16 or later, CocoaPods and the SDKs. Run `npx expo prebuild --clean` in a disposable checkout or after saving any native edits. Regenerating over existing targets can fail. The source files under `targets` and `modules` are authoritative.
 
 - Profile → Connections exports a selected workout as TCX. It includes time, duration and optional calories, without GPS or heart rate. Importers requiring location samples may decline it.
 - The optional iOS bridge writes a single strength workout to Apple Health on request. It records the start and active duration, without reading health data or estimating energy. Health and Strava exports are one-time snapshots. Editing or deleting a local workout does not change external copies.
@@ -36,6 +36,19 @@ The included identifiers are development defaults. No Apple team or production s
 The app does not embed a Gemini or RapidAPI key. The local scheduler and exercise library work independently. The optional Firebase function in `backend/` expects the Gemini key in Firebase Secret Manager as `GEMINI_API_KEY`. Install its separate lockfile with `npm ci --prefix backend`. Set up the function on the same project as Firebase Auth and Firestore. Set `EXPO_PUBLIC_MFIT_PLANNER_URL` to the HTTPS function endpoint and rebuild. Only verified accounts can use this endpoint. The example permits 40 calls per UID per UTC day. It uses a fixed provider endpoint and does not log prompts. Cloud services can incur operator charges. No deployment is performed by the client.
 
 Before enabling cloud features, review usage controls, model availability, App Check, CORS for web, privacy consent for prompts, photos and fitness data, data retention and deletion, and provider costs. Limit Firestore access to each authenticated user's own users/{uid} record. Deny client access to plannerUsage. Verify rules in an emulator before connecting production clients. Do not deploy an unreviewed backend or overwrite existing project rules.
+
+## Configuration and local integration tests
+
+- Leave EXPO_PUBLIC_MFIT_EMULATORS unset in normal builds. For local development install both lockfiles and run `firebase emulators:start --project demo-mfit --only auth,firestore` with a compatible Firebase CLI and Java runtime. In another terminal run `npm run test:emulators`. This uses a demo project, denies cross-account reads and writes, and tests the planner against local tokens, Firestore and a simulated upstream. It requires no production credentials.
+- Run `EXPO_PUBLIC_MFIT_EMULATORS=true npm run web` for local signup, verification, password recovery and profile testing. Auth uses port 9099 and Firestore uses 8089. The Android emulator uses the host alias 10.0.2.2. These defaults are for simulators and local browsers.
+- For production, enable email and password authentication in Firebase and add the web domain to authorized domains. Review `firestore.rules` against the target project before publishing. Only the authenticated owner can read or change the corresponding user document. The included rules deny client access to other paths. Existing applications sharing this database may require additional rules.
+- Set the backend parameter `MFIT_WEB_ORIGINS` to a comma-separated list of exact approved origins including protocol and any port. Leave it empty for native-only access. Set `GEMINI_MODEL` to a JSON and image capable model available to the project. Set provider secrets in Firebase Secret Manager. Deploy only configured functions. The planner and Strava endpoints are separate. Verify the email in Profile before using connected planning.
+- Photo analysis waits for explicit submission after a local preview. Choosing a photo or opening the camera does not initiate a provider request. A quick estimate and a full analysis are separate requests. Review generated plans before applying them.
+- For a local-only release use `EXPO_NO_DOTENV=1` with the public provider variables unset. Keep private credentials out of Expo config, build artifacts and version control.
+
+## Dependency maintenance
+
+Run `npm ci` and `npm ci --prefix backend`, then `npm run audit:all` to check both lockfiles. SDK 54 uses transitive dependency overrides for patched packages. Keep install scripts enabled. The postinstall adapter in `scripts/expo-tar.cjs` updates the pinned Expo CLI extractor to use the tar 8 input API. The development server bridge in `metro.config.js` translates Metro 0.83.8 file events for Expo CLI 54. Recheck both when upgrading Expo. Validate dev-server reload, clean prebuild and platform exports together.
 
 ## Validation and release
 

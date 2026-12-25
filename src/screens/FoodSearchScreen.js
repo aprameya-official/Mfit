@@ -541,7 +541,7 @@ const getStyles = (theme) => StyleSheet.create({
         alignItems: 'center', justifyContent: 'center', marginBottom: 20,
         borderWidth: 1, borderColor: 'rgba(57,255,20,0.2)',
     },
-    loadingTitle: { fontSize: 18, fontWeight: '800', color: theme.textPrimary, fontFamily: 'Lexend_700Bold', letterSpacing: -0.5 },
+    loadingTitle: { fontSize: 18, fontWeight: '800', color: theme.textPrimary, fontFamily: 'Manrope_700Bold', letterSpacing: -0.5 },
     loadingSubtitle: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', marginTop: 8, paddingHorizontal: 20, lineHeight: 20 },
     skeletonRow: {
         flexDirection: 'row', alignItems: 'center', backgroundColor: theme.glass,

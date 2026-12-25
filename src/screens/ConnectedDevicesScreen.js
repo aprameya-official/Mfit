@@ -1,3 +1,4 @@
+import HealthAccess from '../components/HealthAccess';
 import React, { useState } from 'react';
 import { View, Linking, Platform } from 'react-native';
 import { Label, Button, Page } from '../training/ui';
@@ -37,6 +38,7 @@ export default function Connections({ navigation: n, route }) {
       }
       if (action === 'File') {
         await exportActivity(entry);
+        if (Platform.OS === 'web') say('TCX file prepared. Check your downloads.');
         return;
       }
       const { start, seconds } = workoutTimes(entry);
@@ -59,6 +61,20 @@ export default function Connections({ navigation: n, route }) {
   const card = { padding: 16, borderRadius: 20, gap: 12, backgroundColor: t.surface };
   return (
     <Page title="Connections" back={() => n.goBack()}>
+      <View style={card}>
+        <Label size={18} bold>
+          Training reminders
+        </Label>
+        <Label muted>
+          {Platform.OS === 'web'
+            ? 'Export a weekly schedule to your calendar.'
+            : 'Choose when this device should remind you to train.'}
+        </Label>
+        <Button icon="calendar-outline" onPress={() => n.navigate('Notifications')}>
+          Workout reminders
+        </Button>
+      </View>
+      <HealthAccess />
       {apple && (
         <View style={card}>
           <Label bold size={18}>
@@ -119,6 +135,19 @@ export default function Connections({ navigation: n, route }) {
                 </Button>
               </View>
             )}
+            <View style={card}>
+              <Label size={18} bold>
+                Training reminders
+              </Label>
+              <Label muted>
+                {Platform.OS === 'web'
+                  ? 'Export a weekly schedule to your calendar.'
+                  : 'Choose when this device should remind you to train.'}
+              </Label>
+              <Button icon="calendar-outline" onPress={() => n.navigate('Notifications')}>
+                Workout reminders
+              </Button>
+            </View>
             {apple && (
               <Button
                 disabled={busy}

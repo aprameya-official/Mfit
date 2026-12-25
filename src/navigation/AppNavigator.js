@@ -112,13 +112,13 @@ function DashboardTabs() {
           backgroundColor: theme.tabBarBg,
           borderTopWidth: 1,
           borderTopColor: theme.border,
-          height: 62 + Math.max(insets.bottom, 8),
+          height: 66 + Math.max(insets.bottom, 8),
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 12,
         },
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabBarInactive,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: 'Manrope_700Bold', letterSpacing: 0 },
       })}
     >
       <Tab.Screen name="Home" component={Plan} options={{ title: tr('My plan') }} />
@@ -138,6 +138,9 @@ function AuthStack() {
         cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
         headerStyle: { backgroundColor: theme.navCardBg },
         headerTintColor: theme.textPrimary,
+        headerShadowVisible: false,
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontFamily: 'Manrope_700Bold', fontSize: 18 },
       }}
     >
       <AuthStackNav.Screen name="Splash" component={SplashScreen} />
@@ -160,6 +163,9 @@ function OnboardingStack() {
         cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
         headerStyle: { backgroundColor: theme.navCardBg },
         headerTintColor: theme.textPrimary,
+        headerShadowVisible: false,
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontFamily: 'Manrope_700Bold', fontSize: 18 },
       }}
     >
       <OnboardingStackNav.Screen name="OnboardingGender" component={GenderScreen} />
@@ -201,6 +207,9 @@ function AppStack() {
         cardStyle: { height: '100%', backgroundColor: theme.navCardBg },
         headerStyle: { backgroundColor: theme.navCardBg },
         headerTintColor: theme.textPrimary,
+        headerShadowVisible: false,
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontFamily: 'Manrope_700Bold', fontSize: 18 },
       }}
     >
       <AppStackNav.Screen name="Dashboard" component={DashboardTabs} />
@@ -210,11 +219,7 @@ function AppStack() {
       <AppStackNav.Screen name="Journal" component={Journal} />
       <AppStackNav.Screen name="Recovery" component={Recovery} />
       <AppStackNav.Screen name="Targets" component={Targets} />
-      <AppStackNav.Screen
-        name="Workout"
-        component={Library}
-        options={{ headerShown: true, title: 'Training' }}
-      />
+      <AppStackNav.Screen name="Workout" component={Library} options={{ headerShown: false }} />
       <AppStackNav.Screen
         name="Diet"
         component={NutritionPlanScreen}

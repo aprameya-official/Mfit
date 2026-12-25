@@ -103,19 +103,19 @@ const getStyles = (theme) => StyleSheet.create({
         width: '100%', height: '100%', borderRadius: 37, alignItems: 'center', justifyContent: 'center',
         borderWidth: 1, borderColor: theme.border, position: 'relative', overflow: 'hidden'
     },
-    mIconText: { fontSize: 72, fontFamily: 'Lexend_900Black', color: theme.textPrimary, letterSpacing: -2, marginTop: -4 },
+    mIconText: { fontSize: 72, fontFamily: 'Manrope_800ExtraBold', color: theme.textPrimary, letterSpacing: -2, marginTop: -4 },
     
     textWrap: { marginTop: 24, paddingHorizontal: 20 },
-    brandTitle: { fontSize: 44, fontFamily: 'Lexend_900Black', color: theme.textPrimary, letterSpacing: -1 },
+    brandTitle: { fontSize: 44, fontFamily: 'Manrope_800ExtraBold', color: theme.textPrimary, letterSpacing: -1 },
     
     subtitleBadge: {
         flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 16, paddingVertical: 8,
         borderRadius: 20, backgroundColor: theme.glass, borderWidth: 1, borderColor: theme.border, gap: 6
     },
-    brandSubtitle: { fontSize: 11, fontFamily: 'Lexend_700Bold', color: theme.textSecondary, letterSpacing: 2 },
+    brandSubtitle: { fontSize: 11, fontFamily: 'Manrope_700Bold', color: theme.textSecondary, letterSpacing: 2 },
     
     bottomArea: { position: 'absolute', bottom: height * 0.1, width: '65%', alignItems: 'center' },
-    loadingText: { fontSize: 11, color: theme.textTertiary, fontFamily: 'Lexend_600SemiBold', letterSpacing: 1, marginBottom: 12 },
+    loadingText: { fontSize: 11, color: theme.textTertiary, fontFamily: 'Manrope_600SemiBold', letterSpacing: 1, marginBottom: 12 },
     progressTrack: { width: '100%', height: 4, backgroundColor: theme.border, borderRadius: 2, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 2 },
 });

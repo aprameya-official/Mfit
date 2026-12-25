@@ -1,3 +1,5 @@
+import {aiAvailable} from '../services/geminiService';
+import {confirmAction} from '../training/confirm';
 import {Button} from '../training/ui'
 import {dayKey} from '../utils/training'
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
@@ -56,7 +58,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
     const targetProtein = targets.protein || 0;
     const targetCarbs = targets.carbs || 0;
     const targetFat = targets.fat || 0;
-    const remaining = Math.max(0, targetCalories - totals.calories);
+    const remaining = Math.abs(targetCalories-totals.calories);
     const progress = targetCalories > 0 ? Math.min(totals.calories / targetCalories, 1) : 0;
 
     // AI-suggested meals from the plan
@@ -108,7 +110,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
     }, [groupedFoods]);
 
     const handleRemove = useCallback((id) => {
-        Alert.alert('Remove Food', 'Remove this item from your log?', [
+        confirmAction('Remove Food', 'Remove this item from your log?', [
             { text: 'Cancel', style: 'cancel' },
             { text: 'Remove', style: 'destructive', onPress: () => removeFood(id, dateStr) },
         ]);
@@ -133,20 +135,15 @@ export default function NutritionPlanScreen({ navigation, route }) {
         });
     }, [navigation, dateStr, aiMeals]);
 
-    const handleQuickLog = useCallback((food) => {
-        const { logFood } = require('../context/FoodLogContext');
-        // We use the hook-based version instead
-    }, []);
-
     return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
-            <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+            <SafeAreaView edges={route.name==='Diet'?[]:['top']} style={{ flex: 1 }}>
                 {/* Date Strip — pixel-perfect match with workout tab */}
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.dateStripScroll}
-                    style={{ flexGrow: 0, marginTop: 10, marginBottom: 10, minHeight: 90 }}
+                    style={{flexGrow:0,minHeight:78}}
                 >
                     {Array.from({ length: 7 }).map((_, i) => {
                         const d = new Date();
@@ -166,13 +163,13 @@ export default function NutritionPlanScreen({ navigation, route }) {
                                     styles.dateCircle,
                                     isSelected && styles.dateCircleActive,
                                     hasLoggedFood && !isSelected && styles.dateCircleLogged,
-                                    isFuture && !isSelected && !hasLoggedFood && { opacity: 0.3 },
+                                    isFuture && !isSelected && !hasLoggedFood && { opacity: 0.65 },
                                 ]}
                                 onPress={() => setDateOffset(offset)}
                                 activeOpacity={0.7}
                             >
                                 {hasLoggedFood ? (
-                                    <Ionicons name="checkmark-circle" size={16} color={isSelected ? '#FFF' : theme.primary} style={{ marginBottom: 2 }} />
+                                    <Ionicons name="checkmark-circle" size={16} color={isSelected ? theme.onPrimary : theme.primary} style={{ marginBottom: 2 }} />
                                 ) : null}
                                 <CustomText style={[styles.dateLabel, isSelected && styles.dateLabelActive]}>{dayName}</CustomText>
                                 <CustomText style={[styles.dateSublabel, isSelected && styles.dateLabelActive]}>{dayNum}</CustomText>
@@ -186,17 +183,17 @@ export default function NutritionPlanScreen({ navigation, route }) {
 
                 <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
                     <Button icon="options-outline" onPress={()=>navigation.navigate('Targets')}>{targetCalories?'Edit daily targets':'Set daily targets'}</Button>
-                    <LinearGradient colors={['rgba(57,255,20,0.08)', 'rgba(57,255,20,0.01)']} style={styles.ringCard}>
+                    <LinearGradient colors={theme.gradient.green} style={styles.ringCard}>
                         <View style={styles.ringContent}>
                             <CircularProgress
-                                size={160}
+                                size={142}
                                 strokeWidth={12}
                                 progress={progress}
                                 color={theme.primary}
-                                trackColor="rgba(57,255,20,0.1)"
+                                trackColor={theme.borderLight}
                             >
                                 <CustomText style={styles.ringCalVal}>{totals.calories}</CustomText>
-                                <CustomText style={styles.ringCalLabel}>eaten</CustomText>
+                                <CustomText style={styles.ringCalLabel}>kcal logged</CustomText>
                             </CircularProgress>
                         </View>
 
@@ -207,19 +204,20 @@ export default function NutritionPlanScreen({ navigation, route }) {
                             </View>
                             <View style={styles.ringDivider} />
                             <View style={styles.ringStat}>
-                                <CustomText style={[styles.ringStatVal, { color: '#29B6F6' }]}>{targetCalories?remaining:'—'}</CustomText>
-                                <CustomText style={styles.ringStatLabel}>Remaining</CustomText>
+                                <CustomText style={[styles.ringStatVal, { color: theme.accent }]}>{targetCalories?remaining:'—'}</CustomText>
+                                <CustomText style={styles.ringStatLabel}>{targetCalories&&totals.calories>targetCalories?'Over target':'Remaining'}</CustomText>
                             </View>
                         </View>
                     </LinearGradient>
 
                     {/* Macro Summary */}
-                    <LinearGradient colors={['rgba(158,134,198,0.12)', 'rgba(158,134,198,0.02)']} style={styles.macroCard}>
+                    <LinearGradient colors={theme.gradient.card} style={styles.macroCard}>
                         <MacroBar label="Protein" consumed={totals.protein} goal={targetProtein} color="#9E86C6" unit="g" />
                         <MacroBar label="Carbs" consumed={totals.carbs} goal={targetCarbs} color="#FF7043" unit="g" />
                         <MacroBar label="Fat" consumed={totals.fat} goal={targetFat} color="#FFCA28" unit="g" />
                     </LinearGradient>
 
+                    {aiAvailable()&&<Button icon="scan-outline" onPress={()=>navigation.navigate('FoodScanner',{date:dateStr})}>Scan food</Button>}
                     {/* Meal Sections */}
                     {MEAL_SLOTS.map(slot => {
                         const foods = groupedFoods[slot.key] || [];
@@ -257,7 +255,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
                                                 <TouchableOpacity onPress={() => handleSwap(food)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                                     <Ionicons name="swap-horizontal" size={18} color={theme.textSecondary} style={styles.actionIcon} />
                                                 </TouchableOpacity>
-                                                <TouchableOpacity onPress={() => removeFood(food.id, dateStr)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}>
+                                                <TouchableOpacity onPress={() => handleRemove(food.id)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}>
                                                     <Ionicons name="trash-outline" size={18} color="#FF6B6B" style={styles.actionIcon} />
                                                 </TouchableOpacity>
                                             </View>
@@ -337,7 +335,7 @@ function MacroBar({ label, consumed, goal, color, unit }) {
             <View style={styles.macroLabelRow}>
                 <LinearGradient colors={[color + '60', color + '20']} style={styles.macroDot} />
                 <CustomText style={styles.macroLabel}>{label}</CustomText>
-                <CustomText style={styles.macroValue}>{consumed} / {goal||'—'}{unit}</CustomText>
+                <CustomText style={styles.macroValue}>{consumed}{unit}{goal?' / '+goal+unit:''}</CustomText>
             </View>
             <View style={styles.macroBarBg}>
                 <LinearGradient colors={[color, color + '80']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.macroBarFill, { width: `${pct}%` }]} />
@@ -347,30 +345,30 @@ function MacroBar({ label, consumed, goal, color, unit }) {
 }
 
 const getStyles = (theme) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.background },
+    container: { flex: 1, width:'100%',maxWidth:700,alignSelf:'center', backgroundColor: theme.background },
 
     // Date Strip — pixel-perfect match with workout tab
-    dateStripScroll: { paddingHorizontal: 20, paddingVertical: 12 },
+    dateStripScroll: { paddingHorizontal: 14, paddingVertical: 8,gap:5,flexGrow:1 },
     dateCircle: {
-        width: 76, height: 76, borderRadius: 26, backgroundColor: 'rgba(57,255,20,0.04)',
-        alignItems: 'center', justifyContent: 'center', marginRight: 10,
+        minWidth:40,flexGrow:1,height:62,borderRadius:16,backgroundColor:theme.surface,
+        alignItems: 'center', justifyContent: 'center',gap:4,
         borderWidth: 1, borderColor: theme.border,
     },
-    dateCircleActive: { borderColor: theme.primary, backgroundColor: 'rgba(57,255,20,0.12)' },
+    dateCircleActive: { borderColor: theme.primary, backgroundColor: theme.primary },
     dateCircleLogged: { backgroundColor: 'rgba(57,255,20,0.06)', borderColor: 'rgba(57,255,20,0.25)' },
-    dateLabel: { fontSize: 11, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Lexend_700Bold', letterSpacing: 0.5 },
-    dateSublabel: { fontSize: 15, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Lexend_700Bold' },
-    dateLabelActive: { color: theme.textPrimary },
+    dateLabel: { fontSize: 11, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Manrope_700Bold', letterSpacing: 0.5 },
+    dateSublabel: { fontSize: 15, fontWeight: '800', color: theme.textSecondary, fontFamily: 'Manrope_700Bold' },
+    dateLabelActive: { color: theme.onPrimary },
 
     body: { paddingHorizontal: 20, paddingTop: 8 },
 
     // Calorie Ring Card
-    ringCard: {
+    ringCard: {marginTop:14,
         borderRadius: 28,
-        paddingVertical: 28, paddingHorizontal: 20, marginBottom: 12,
+        paddingVertical: 18, paddingHorizontal: 20, marginBottom: 12,
         borderWidth: 1, borderColor: theme.border,
     },
-    ringContent: { alignItems: 'center', marginBottom: 24 },
+    ringContent: { alignItems: 'center', marginBottom: 12 },
     ringCalVal: { fontSize: 38, fontWeight: '900', color: theme.textPrimary, letterSpacing: -1 },
     ringCalLabel: { fontSize: 13, color: theme.textSecondary, fontWeight: '600', marginTop: -2 },
     ringStatsRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },

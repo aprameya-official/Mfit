@@ -43,6 +43,11 @@ export default function Coach({ navigation: n }) {
   }
   return (
     <Page title="Training review" back={() => n.goBack()}>
+      {aiAvailable() && (
+        <Button icon="sparkles-outline" active onPress={() => n.navigate('OnboardingAIGenerating')}>
+          Weekly planner
+        </Button>
+      )}
       <Reveal style={card}>
         <Label muted size={12}>
           LAST 7 DAYS

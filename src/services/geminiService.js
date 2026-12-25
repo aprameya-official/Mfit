@@ -1,6 +1,7 @@
+import {normalizePlan} from '../utils/planner';
 /**
  * Gemini AI Service for Mfit
- * Generates personalized workout and meal plans using Google's Gemini 2.5 Flash API.
+ * Generates personalized workout and meal plans using the configured planner backend.
  */
 
 import {auth} from '../config/firebase';
@@ -44,7 +45,7 @@ function buildPrompt(prefs, dbList) {
         home_gym: 'a home gym with dumbbells, a bench, resistance bands, and possibly a pull-up bar',
         bodyweight: 'no equipment — bodyweight exercises only',
     };
-    const locationStr = locationMap[location] || 'a fully-equipped gym';
+    const locationStr = locationMap[location] || locationMap[location+'_gym'] || 'a fully-equipped gym';
 
     // Map goal codes
     const goalMap = {
@@ -336,33 +337,7 @@ export async function generatePlan(prefs) {
                 throw new Error('Failed to parse AI response as JSON');
             }
 
-            // Validate the plan has the expected structure
-            if (!plan.summary || !plan.workoutPlan || !plan.mealPlan) {
-
-                // Still return it — partial plans are better than no plans
-            }
-
-            // [ExerciseDB] Post-process to attach cached URLs and instructions
-            try {
-                if (plan.workoutPlan && Array.isArray(plan.workoutPlan)) {
-                    for (const day of plan.workoutPlan) {
-                        if (day.exercises && Array.isArray(day.exercises)) {
-                            for (let i = 0; i < day.exercises.length; i++) {
-                                const ex = day.exercises[i];
-                                const match = await getExerciseByName(ex.name);
-                                if (match) {
-                                    ex.exerciseDbData = match; // Expose full matched object
-                                    ex.gifUrl = match.gifUrl;  // Direct shortcut for UI
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (postErr) {
-
-            }
-
-            return plan;
+            return normalizePlan(plan,prefs);
 
         } catch (error) {
             lastError = error;
@@ -408,7 +383,7 @@ function buildDailyPrompt(prefs, history, dbList) {
         home_gym: 'home gym with dumbbells/bench/bands',
         bodyweight: 'bodyweight only',
     };
-    const locationStr = locationMap[location] || 'gym';
+    const locationStr = locationMap[location] || locationMap[location+'_gym'] || 'gym';
 
     const allergyStr = allergies && allergies.length > 0 && !allergies.includes('none')
         ? `STRICT EXCLUSIONS: ${allergies.join(', ')}.`
