@@ -1,4 +1,4 @@
-export default ({ config }) => {
+module.exports = ({ config }) => {
   if (process.env.APPLE_TEAM_ID) config.ios.appleTeamId = process.env.APPLE_TEAM_ID;
   if (process.env.EXPO_PUBLIC_APPLE_LOGIN === 'true') {
     config.ios.usesAppleSignIn = true;

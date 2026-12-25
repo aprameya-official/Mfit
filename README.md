@@ -1,6 +1,6 @@
 # MFIT
 
-Expo SDK 54 strength tracker. No checkout or subscription is required. Guest mode works with no Firebase credentials.
+Expo SDK 58 strength tracker. No checkout or subscription is required. Guest mode works with no Firebase credentials.
 
 ## Run locally
 
@@ -69,7 +69,7 @@ Before enabling additional cloud features, review usage controls, model availabi
 
 ## Dependency maintenance
 
-Run `npm ci` and `npm ci --prefix backend`, then `npm run audit:all` to check both lockfiles. SDK 54 uses transitive dependency overrides for patched packages. Keep install scripts enabled. The postinstall adapter in `scripts/expo-tar.cjs` updates the pinned Expo CLI extractor to use the tar 8 input API. The development server bridge in `metro.config.js` translates Metro 0.83.8 file events for Expo CLI 54. Recheck both when upgrading Expo. Validate dev-server reload, clean prebuild and platform exports together.
+Run `npm ci` and `npm ci --prefix backend`, then `npm run audit:all` to check both lockfiles. Keep transitive dependency overrides under review. Validate dev-server reload, clean prebuild and platform exports together.
 
 ## Validation and release
 

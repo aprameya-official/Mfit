@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as Browser from 'expo-web-browser';
 import * as Sharing from 'expo-sharing';
-import * as Files from 'expo-file-system/legacy';
+import { File, Paths } from 'expo-file-system';
 import { workoutTimes, tcx } from '../utils/companion';
 
 const endpoint = process.env.EXPO_PUBLIC_STRAVA_URL;
@@ -60,12 +60,12 @@ export async function exportActivity(entry) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } else {
-    const uri = Files.cacheDirectory + name;
-    await Files.writeAsStringAsync(uri, data);
+    const file = new File(Paths.cache, name);
+    file.write(data);
     try {
-      await Sharing.shareAsync(uri, { mimeType: 'application/xml', UTI: 'public.xml' });
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/xml', UTI: 'public.xml' });
     } finally {
-      await Files.deleteAsync(uri, { idempotent: true });
+      if (file.exists) file.delete();
     }
   }
 }
