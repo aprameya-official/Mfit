@@ -1,3 +1,4 @@
+import { publishGroups } from '../nutrition/community';
 import { clearProfile } from './clearProfile';
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import {
@@ -120,6 +121,7 @@ export const AuthProvider = ({ children }) => {
     const uid = auth.currentUser.uid;
 
     // Keep access available for retry if profile removal fails.
+    await publishGroups(db, uid, []);
     await deleteDoc(doc(db, 'users', uid));
     try {
       await deleteUser(auth.currentUser);

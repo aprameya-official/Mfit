@@ -81,9 +81,19 @@ function WeightChart({ rows }) {
     8 + (i * 284) / Math.max(1, values.length - 1),
     94 - (80 * (v - min)) / Math.max(1, max - min),
   ]);
+  const [selected, pick] = useState(null);
+  const point = rows.find((r) => r.date === selected) || rows.at(-1);
+  if (rows.length === 1)
+    return <Label muted>{dateLabel(point.date)} · Log another weight to see your trend.</Label>;
   if (!rows.length) return <Label muted>Your chart will appear after your first weigh-in.</Label>;
   return (
     <>
+      <View style={{ ...line, justifyContent: 'space-between' }}>
+        <Label muted>{dateLabel(point.date)}</Label>
+        <Label bold color={t.primary}>
+          {point.kg} kg
+        </Label>
+      </View>
       <Svg width="100%" height={116} viewBox="0 0 300 106">
         <Polyline
           points={points.map((p) => p.join(',')).join(' ')}
@@ -92,7 +102,16 @@ function WeightChart({ rows }) {
           strokeWidth={3}
         />
         {points.map(([cx, cy], i) => (
-          <Circle key={i} cx={cx} cy={cy} r={4} fill={t.primary} />
+          <Circle
+            key={i}
+            onPress={() => pick(rows[i].date)}
+            cx={cx}
+            cy={cy}
+            r={rows[i] === point ? 7 : 4}
+            stroke={t.surface}
+            strokeWidth={2}
+            fill={t.primary}
+          />
         ))}
       </Svg>
       <Label muted size={12}>
@@ -118,6 +137,7 @@ export function FoodProgress({ navigation: n, route }) {
   const today = dayKey(),
     [date, pick] = useState(route.params?.date || today),
     [period, move] = useState(0),
+    [highlight, inspect] = useState(null),
     [panel, show] = useState(route.params?.weigh ? 'Log weight' : ''),
     [error, fail] = useState('');
   const kg = getLatestWeight(options.setup || prefs.gender ? prefs.weight : 0),
@@ -143,6 +163,7 @@ export function FoodProgress({ navigation: n, route }) {
     max = Math.max(1, ...rows.flatMap((r) => [r.cal, r.burned]));
   const periods = ['This week', '1w ago', '2w ago', '3w ago'];
   const bmi = kg && prefs.age >= 20 && prefs.height ? (kg / (prefs.height / 100) ** 2).toFixed(1) : null;
+  const focus = rows.find((r) => r.date === highlight);
   const photos = options.progressPhotos || {};
   async function upload() {
     try {
@@ -275,7 +296,23 @@ export function FoodProgress({ navigation: n, route }) {
           </Label>
           <View style={{ ...line, alignItems: 'flex-end', height: 142 }}>
             {rows.map((r) => (
-              <View key={r.date} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+              <Pressable
+                key={r.date}
+                accessibilityRole="button"
+                accessibilityLabel={dateLabel(r.date) + ', ' + r.cal + ' kcal, ' + r.burned + ' active'}
+                accessibilityState={{ selected: focus === r }}
+                onPress={() => inspect(focus === r ? null : r.date)}
+                style={{
+                  flex: 1,
+                  justifyContent: 'flex-end',
+                  height: 142,
+                  alignItems: 'center',
+                  gap: 8,
+                  borderRadius: 10,
+                  backgroundColor: focus === r ? t.glassLight : 'transparent',
+                  opacity: focus && focus !== r ? 0.55 : 1,
+                }}
+              >
                 <View style={{ ...line, alignItems: 'flex-end', gap: 3 }}>
                   {[
                     [r.cal, t.primary],
@@ -295,11 +332,14 @@ export function FoodProgress({ navigation: n, route }) {
                 <Label muted size={11}>
                   {r.date.slice(-2)}
                 </Label>
-              </View>
+              </Pressable>
             ))}
           </View>
-          <Label color={t.primary}>Consumed · {cal} kcal</Label>
-          <Label color={t.warning}>Active energy · {burn} kcal</Label>
+          <Label muted size={12}>
+            {focus ? dateLabel(focus.date) : 'Week total · Tap a bar for daily details'}
+          </Label>
+          <Label color={t.primary}>Consumed · {focus ? focus.cal : cal} kcal</Label>
+          <Label color={t.warning}>Active energy · {focus ? focus.burned : burn} kcal</Label>
           <Label muted size={12}>
             Activity excludes resting energy.
           </Label>

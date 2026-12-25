@@ -81,7 +81,7 @@ export function OnboardingProvider({ children }) {
             reminderMinute,
             ...shared
           } = remote;
-          data = shared;
+          data = remote.preferences ? JSON.parse(remote.preferences) : shared;
         }
       } catch {
         console.warn('Could not load preferences');
@@ -104,9 +104,11 @@ export function OnboardingProvider({ children }) {
     if (uid && auth.currentUser?.uid === uid) {
       const { watch, widget, reminderDays, onboardingCompleted, reminderHour, reminderMinute, ...data } =
         prefs;
-      setDoc(doc(db, 'users', uid), sanitizeForFirestore(data), { merge: true }).catch(() =>
-        console.warn('Cannot sync preferences'),
-      );
+      setDoc(
+        doc(db, 'users', uid),
+        { preferences: JSON.stringify(sanitizeForFirestore(data)) },
+        { merge: true },
+      ).catch(() => console.warn('Cannot sync preferences'));
     }
   }, [prefs, isLoaded]);
   const updatePrefs = useCallback((updates) => {

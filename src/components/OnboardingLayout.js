@@ -1,3 +1,4 @@
+import { Reveal } from '../training/ui';
 import { useAuth } from '../context/AuthContext';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ImageBackground } from 'react-native';
 import CustomText from '../components/CustomText';
@@ -91,7 +92,10 @@ export default function OnboardingLayout({
               key={i}
               style={[
                 styles.segment,
-                { backgroundColor: i < step ? theme.primary : theme.borderLight },
+                {
+                  backgroundColor: i < step ? theme.primary : theme.borderLight,
+                  flex: i === step - 1 ? 2 : 1,
+                },
                 i < TOTAL_STEPS - 1 && { marginRight: 4 },
               ]}
             />
@@ -117,7 +121,7 @@ export default function OnboardingLayout({
       {subtitle ? <CustomText style={styles.subtitle}>{subtitle}</CustomText> : null}
 
       {/* Main Content */}
-      <View style={styles.content}>{children}</View>
+      <Reveal style={styles.content}>{children}</Reveal>
 
       {/* Bottom CTA area */}
       {bottomContent && (

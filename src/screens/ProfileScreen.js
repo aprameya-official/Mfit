@@ -1,5 +1,7 @@
+import { Sync } from '../nutrition/Sync';
+import Sheet from '../training/Sheet';
 import { sendEmailVerification } from 'firebase/auth';
-import { Button, Label, line } from '../training/ui';
+import { Reveal, Button, Label, line } from '../training/ui';
 import { nextPlan } from '../utils/companion';
 import { useWords } from '../training/language';
 import { providerLogin } from '../services/social';
@@ -55,6 +57,7 @@ export default function ProfileScreen({ navigation }) {
     options.profile?.nickname || currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
   const email = currentUser?.email || 'Saved on this device';
 
+  const [syncOpen, showSync] = useState(false);
   const [verified, verify] = useState(currentUser?.emailVerified);
   const [pending, setPending] = useState(false);
   const [notice, notify] = useState('');
@@ -154,7 +157,7 @@ export default function ProfileScreen({ navigation }) {
               </Label>
             </View>
           </View>
-          <View style={{ ...line, gap: 15 }}>
+          <Reveal style={{ ...line, gap: 15 }}>
             <LinearGradient
               colors={theme.gradient.primary}
               style={{
@@ -188,10 +191,35 @@ export default function ProfileScreen({ navigation }) {
                 onPress={() => navigation.navigate('EditProfile')}
               />
             )}
-          </View>
+          </Reveal>
+          {verified && !currentUser.guest && (
+            <Button style={{ marginTop: 16 }} icon="cloud-done-outline" onPress={() => showSync(true)}>
+              Cloud sync
+            </Button>
+          )}
+          {syncOpen && (
+            <Sheet title="Cloud sync" close={() => showSync(false)}>
+              <Sync />
+            </Sheet>
+          )}
+          {currentUser.guest && auth && (
+            <Button
+              style={{ marginTop: 16 }}
+              icon="cloud-outline"
+              onPress={() =>
+                confirmAction(
+                  'Continue to sign in?',
+                  'Your guest diary stays on this device. Sign in to sync records saved under your account.',
+                  [{ text: 'Cancel' }, { text: 'Continue', onPress: logout }],
+                )
+              }
+            >
+              Sign in for cloud sync
+            </Button>
+          )}
           {!currentUser.guest && !verified && (
             <View style={{ gap: 10, paddingTop: 16 }}>
-              <Label muted>Verify your email to use connected planning when available.</Label>
+              <Label muted>Verify your email to sync your diary and join group check-ins.</Label>
               <View style={line}>
                 <Button disabled={pending} onPress={() => verification(true)}>
                   Resend link
@@ -223,6 +251,11 @@ export default function ProfileScreen({ navigation }) {
                   borderColor: theme.border,
                 }}
               >
+                <Ionicons
+                  name={['barbell-outline', 'trophy-outline', 'time-outline'][i]}
+                  color={[theme.primary, theme.warning, theme.accent][i]}
+                  size={19}
+                />
                 <Label size={19} bold>
                   {v}
                 </Label>

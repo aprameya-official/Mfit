@@ -1,3 +1,4 @@
+import { TabGlyph } from '../training/Motion';
 import Diary from '../nutrition/Diary';
 import { FoodProgress, Milestones } from '../nutrition/Progress';
 import { FoodSettings, Groups } from '../nutrition/Settings';
@@ -96,7 +97,7 @@ const AppStackNav = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const tabConfig = {
-  Home: { icon: 'git-branch', iconOutline: 'git-branch-outline' },
+  Home: { icon: 'calendar', iconOutline: 'calendar-outline' },
   Exercises: { icon: 'barbell', iconOutline: 'barbell-outline' },
   Account: { icon: 'person', iconOutline: 'person-outline' },
   Progress: { icon: 'stats-chart', iconOutline: 'stats-chart-outline' },
@@ -113,8 +114,11 @@ function DashboardTabs() {
         headerShown: false,
         tabBarIcon: ({ focused, color, size }) => {
           const cfg = tabConfig[route.name];
-          return <Ionicons name={focused ? cfg.icon : cfg.iconOutline} size={22} color={color} />;
+          return (
+            <TabGlyph focused={focused} icon={focused ? cfg.icon : cfg.iconOutline} color={color} />
+          );
         },
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: theme.tabBarBg,
           borderTopWidth: 1,
@@ -126,10 +130,10 @@ function DashboardTabs() {
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabBarInactive,
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 11,
           fontFamily: 'Manrope_700Bold',
           letterSpacing: 0.2,
-          textTransform: 'uppercase',
+          marginTop: 3,
         },
       })}
     >

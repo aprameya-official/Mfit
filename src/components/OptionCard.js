@@ -1,7 +1,8 @@
+import { SpringButton } from '../training/Motion';
 import { useTheme } from '../context/ThemeContext';
 import React, { useMemo } from 'react';
 import CustomText from '../components/CustomText';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function OptionCard({
@@ -16,10 +17,9 @@ export default function OptionCard({
   const { theme } = useTheme();
   const styles = useMemo(() => getStyles(theme), [theme]);
   return (
-    <TouchableOpacity
+    <SpringButton
       style={[styles.card, selected && styles.cardSelected, style]}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
     >
@@ -37,9 +37,13 @@ export default function OptionCard({
 
       <View style={styles.rightSide}>
         {imageSource && <Image source={imageSource} style={styles.image} resizeMode="cover" />}
-        <Ionicons name="chevron-forward" size={20} color={theme.textTertiary} />
+        <Ionicons
+          name={selected ? 'checkmark-circle' : 'chevron-forward'}
+          size={selected ? 24 : 20}
+          color={selected ? theme.primary : theme.textTertiary}
+        />
       </View>
-    </TouchableOpacity>
+    </SpringButton>
   );
 }
 

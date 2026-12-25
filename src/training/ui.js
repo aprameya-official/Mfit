@@ -1,7 +1,7 @@
 import { useWords } from './language';
 import React, { useRef, useEffect, useState } from 'react';
 import {
-  AccessibilityInfo,
+  KeyboardAvoidingView,
   Animated,
   View,
   Pressable,
@@ -18,22 +18,8 @@ import { lookup } from '../services/exerciseDbService';
 
 export const line = { flexDirection: 'row', alignItems: 'center', gap: 10 };
 export const native = Platform.OS !== 'web';
-export function useMotion() {
-  const [motion, set] = useState(null);
-  useEffect(() => {
-    let live = true;
-    const update = (v) => live && set(!v);
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(update)
-      .catch(() => update(true));
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
-  return motion;
-}
+import { SpringButton, useMotion } from './Motion';
+export { useMotion };
 export function Reveal({ children, delay = 0, style }) {
   const v = useRef(new Animated.Value(0)).current,
     motion = useMotion();
@@ -53,7 +39,7 @@ export function Reveal({ children, delay = 0, style }) {
     <Animated.View
       style={[
         style,
-        motion && {
+        motion !== false && {
           opacity: v,
           transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
         },
@@ -91,25 +77,24 @@ export function Button({ children, onPress, icon, primary, style, label, active,
   const tr = useWords();
   const color = primary ? t.onPrimary : active ? t.primary : t.textPrimary;
   return (
-    <Pressable
+    <SpringButton
       accessibilityRole="button"
       accessibilityLabel={tr(label || children)}
       accessibilityState={{ disabled, selected: !!active }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         {
           ...line,
           justifyContent: 'center',
           minHeight: primary ? 54 : 44,
           minWidth: 44,
           paddingHorizontal: children ? 15 : 0,
-          borderRadius: primary ? 30 : children ? 15 : 22,
+          borderRadius: primary ? 18 : children ? 15 : 22,
           borderWidth: primary ? 0 : 1,
           borderColor: active ? t.primary + '45' : t.border,
           backgroundColor: primary ? t.primary : active ? t.primary + '19' : t.glassLight,
-          opacity: disabled ? 0.45 : pressed ? 0.72 : 1,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
+          opacity: disabled ? 0.45 : 1,
         },
         style,
       ]}
@@ -125,7 +110,7 @@ export function Button({ children, onPress, icon, primary, style, label, active,
           {tr(children)}
         </Label>
       )}
-    </Pressable>
+    </SpringButton>
   );
 }
 export function Page({
@@ -137,7 +122,7 @@ export function Page({
   scroll = true,
   onTitle,
   titleLabel,
-  brand = !back,
+  brand = false,
 }) {
   const tr = useWords();
   const { theme: t } = useTheme();
@@ -146,7 +131,10 @@ export function Page({
       style={{ flex: 1, backgroundColor: t.background }}
       edges={['top', 'left', 'right', ...(back ? ['bottom'] : [])]}
     >
-      <View style={{ flex: 1, width: '100%', minHeight: 0, maxWidth: 700, alignSelf: 'center' }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, width: '100%', minHeight: 0, maxWidth: 700, alignSelf: 'center' }}
+      >
         <View style={{ ...line, paddingHorizontal: 18, paddingVertical: 12, gap: 7 }}>
           {back && <Button label="Back" icon="chevron-back" onPress={back} />}
           <Pressable
@@ -158,7 +146,7 @@ export function Page({
           >
             {brand && <Ionicons name="barbell" size={25} color={t.textPrimary} />}
             <Label
-              size={back ? 19 : 23}
+              size={back ? 20 : 28}
               adjustsFontSizeToFit
               minimumFontScale={0.78}
               bold
@@ -174,6 +162,7 @@ export function Page({
         {scroll ? (
           <ScrollView
             style={{ flex: 1, minHeight: 0 }}
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ gap: 16, padding: 18, paddingTop: 9, paddingBottom: 32 }}
@@ -195,7 +184,7 @@ export function Page({
             {footer}
           </View>
         )}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

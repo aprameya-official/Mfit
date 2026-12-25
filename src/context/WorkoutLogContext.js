@@ -9,9 +9,11 @@ const WorkoutLogContext = createContext();
 export function WorkoutLogProvider({ children }) {
   const STORAGE_KEY = useLocalKey('@workout_logs');
 
+  const version = React.useRef(null);
   const [live, setLive] = useState(null);
   const [logs, setLogs] = useState([]);
 
+  version.current = logs;
   // Load logs from AsyncStorage on mount
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -223,6 +225,11 @@ export function WorkoutLogProvider({ children }) {
         live,
         setLive,
         logWorkout,
+        restoreWorkouts: async (next, original) => {
+          if (original !== version.current) throw Error('Workout changed');
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          setLogs((prev) => (prev === original ? next : prev));
+        },
         importGuest: async () => {
           const raw = await AsyncStorage.getItem('@mfit/local-guest/@workout_logs');
           const merged = mergeWorkouts(logs, JSON.parse(raw) || []);

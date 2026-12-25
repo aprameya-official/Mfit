@@ -1,12 +1,60 @@
 rules_version = '2';
+// users/{uid} is private. preferences and diaryCopy are bounded JSON snapshots.
+// users/{uid}/memberships/{id} stores one UTC check-in day (-1 for no check-in).
+// challenges/{id} contains counts only. Never expose a participant list.
+// A change to either side must match the other side in the same transaction.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAuthenticated() { return request.auth != null; }
+    function isOwner(uid) { return isAuthenticated() && request.auth.uid == uid; }
+    function verified() { return isAuthenticated() && request.auth.token.email_verified == true; }
+    function validGroup(id) { return id.matches('^(club[0-4]|[a-f0-9-]{36})$'); }
+    function today() { return int(request.time.toMillis() / 86400000); }
+    function isValidUser(d) {
+      return d.keys().hasOnly(['country','preferences','diaryCopy','onboardingCompleted'])
+        && d.get('country','') is string && d.get('country','').size() <= 120
+        && d.get('preferences','') is string && d.get('preferences','').size() <= 300000
+        && d.get('diaryCopy','') is string && d.get('diaryCopy','').size() <= 500000
+        && d.get('onboardingCompleted',false) is bool;
+    }
+    function validTotals(id) {
+      let member = /databases/$(database)/documents/users/$(request.auth.uid)/memberships/$(id);
+      let count = /databases/$(database)/documents/challenges/$(id);
+      let day = today();
+      let before = exists(count) ? get(count).data : {'members':0, 'day':day, 'checkins':0};
+      let after = getAfter(count).data;
+      let was = exists(member);
+      let now = existsAfter(member);
+      return validGroup(id) && (was || now)
+        && after.keys().hasOnly(['members','checkins','day'])
+        && after.day is int && after.day == day
+        && after.members is int && after.members >= 0
+        && after.checkins is int && after.checkins >= 0 && after.checkins <= after.members
+        && after.members == before.members + (now ? 1 : 0) - (was ? 1 : 0)
+        && after.checkins == (before.day == day ? before.checkins : 0)
+          + (now && getAfter(member).data.day == day ? 1 : 0)
+          - (was && get(member).data.day == day ? 1 : 0);
+    }
     match /users/{uid} {
-      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow get, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data)
+        && (!('diaryCopy' in request.resource.data) || verified());
+      allow update: if isOwner(uid) && isValidUser(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['diaryCopy']) || verified());
+      match /memberships/{id} {
+        allow get, list: if isOwner(uid);
+        allow create, update: if isOwner(uid) && verified()
+          && request.resource.data.keys().hasOnly(['day'])
+          && request.resource.data.day is int && request.resource.data.day in [-1,today()]
+          && validTotals(id);
+        allow delete: if isOwner(uid) && validTotals(id);
+      }
     }
-    // Usage counters are only accessed by the Admin SDK.
-    match /plannerUsage/{uid} {
-      allow read, write: if false;
+    match /challenges/{id} {
+      allow get: if validGroup(id) && (verified() || (isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/memberships/$(id))));
+      allow create, update: if isAuthenticated() && validTotals(id);
     }
+    match /plannerUsage/{uid} { allow read, write: if false; }
   }
 }

@@ -1,3 +1,4 @@
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { Platform } from 'react-native';
@@ -24,6 +25,17 @@ const config = local
   : firebaseConfig;
 const existing = getApps().length > 0;
 const app = !config.apiKey || !config.projectId ? null : existing ? getApp() : initializeApp(config);
+// Public site key scoped to the two Firebase Hosting domains for this project.
+const hosting =
+  Platform.OS === 'web' &&
+  typeof window !== 'undefined' &&
+  ['mfit-aprameya-in.web.app', 'mfit-aprameya-in.firebaseapp.com'].includes(window.location.hostname);
+if (app && !existing && !local && hosting) {
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider('6LdYwlAuAAAAALhKPgzWin3WF1cCdiyh7HmIvmw-'),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
 const auth = !app
   ? null
   : existing || Platform.OS === 'web'

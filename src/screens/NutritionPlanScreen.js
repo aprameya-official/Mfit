@@ -217,7 +217,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
                         <MacroBar label="Fat" consumed={totals.fat} goal={targetFat} color="#FFCA28" unit="g" />
                     </LinearGradient>
 
-                    {aiAvailable()&&<Button icon="scan-outline" onPress={()=>navigation.navigate('FoodScanner',{date:dateStr})}>Scan food</Button>}
+                    <Button icon="scan-outline" onPress={()=>navigation.navigate('MealScan',{date:dateStr})}>Scan food</Button>
                     {/* Meal Sections */}
                     {MEAL_SLOTS.map(slot => {
                         const foods = groupedFoods[slot.key] || [];

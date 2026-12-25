@@ -44,3 +44,9 @@ test_*.js
 
 .env.*
 !.env.example
+
+.firebase/
+firestore-debug.log
+firebase-debug.log
+/GoogleService-Info.plist
+/google-services.json

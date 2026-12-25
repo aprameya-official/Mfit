@@ -224,10 +224,10 @@ export function FoodLogProvider({ children }) {
         editFood,
         removeWeight,
         storageError,
-        mergeLocal: (copy) => {
-          setLogs((prev) => require('../nutrition/model').mergeDiary({ logs: prev }, copy).logs);
-          setWaterLogs((prev) => ({ ...copy.waterLogs, ...prev }));
-          setWeightLogs((prev) => ({ ...copy.weightLogs, ...prev }));
+        mergeLocal: (copy, original) => {
+          setLogs((prev) => (prev === original.logs ? copy.logs : prev));
+          setWaterLogs((prev) => (prev === original.waterLogs ? copy.waterLogs : prev));
+          setWeightLogs((prev) => (prev === original.weightLogs ? copy.weightLogs : prev));
         },
         waterLogs,
         weightLogs,

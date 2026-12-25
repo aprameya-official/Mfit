@@ -120,3 +120,26 @@ test('legacy diary photos migrate to account-specific rows, survive reload and c
   await reopened.save(entries());
   assert.equal(map.size, 4);
 });
+const { syncRecords, encode } = require('../src/nutrition/cloud');
+test('two devices propagate edits and removals while local photos stay private', () => {
+  const a = {
+    logs: { [today]: [{ id: 'f', name: 'Rice', photo: 'local', calories: 90 }] },
+    workouts: [],
+    weightLogs: { [today]: 73 },
+    waterLogs: { [today]: 1 },
+  };
+  const last = JSON.parse(encode(a));
+  assert.equal(last.logs[today][0].photo, undefined);
+  const other = JSON.parse(encode(a));
+  other.weightLogs = {};
+  other.waterLogs[today] = 2;
+  other.logs[today][0].calories = 112;
+  const synced = syncRecords(a, other, last);
+  assert.deepEqual(synced.weightLogs, {});
+  assert.equal(synced.logs[today][0].photo, 'local');
+  assert.equal(synced.logs[today][0].calories, 112);
+  assert.equal(synced.waterLogs[today], 2);
+  const removed = syncRecords({ ...a, logs: {}, waterLogs: { [today]: 0.5 } }, other, last);
+  assert.deepEqual(removed.logs, {});
+  assert.equal(removed.waterLogs[today], 0.5);
+});

@@ -288,7 +288,7 @@ export function Groups({ navigation: n }) {
         <Field label="Invitation" value={code} onChange={enter} />
         <Button
           onPress={() => {
-            const match = code.trim().match(/^MFIT-([\w-]{4,36}) (.{1,50})$/);
+            const match = code.trim().match(/^MFIT-(club[0-4]|[a-f0-9-]{36}) (.{1,50})$/);
             if (match) join(match[2], match[1]);
             else fail('Paste the complete MFIT invitation.');
           }}

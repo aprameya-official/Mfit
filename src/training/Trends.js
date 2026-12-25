@@ -15,6 +15,7 @@ export default function Trends({ navigation: n }) {
   const units = prefs.lb ? 'lb' : 'kg';
   const load = (value) => Math.round((Number(value) || 0) * (prefs.lb ? 2.20462262 : 1));
   const [metric, change] = useState('Volume'),
+    [week, inspect] = useState(5),
     [expanded, toggle] = useState(null);
   const today = dayKey(),
     names = new Set(),
@@ -116,14 +117,14 @@ export default function Trends({ navigation: n }) {
       <View style={{ backgroundColor: t.surface, borderRadius: 22, padding: 16, gap: 12 }}>
         <View style={{ ...line, justifyContent: 'space-between' }}>
           <Label muted size={12}>
-            Last 7 days
+            {week === 5 ? 'Last 7 days' : weeks[week].start + ' – ' + offset(weeks[week].start, 6)}
           </Label>
           <Label size={12} bold color={t.primary}>
             {metric}
           </Label>
         </View>
         <Label bold size={30}>
-          {weeks.at(-1).value.toLocaleString()} {metric === 'Volume' ? units : metric.toLowerCase()}
+          {weeks[week].value.toLocaleString()} {metric === 'Volume' ? units : metric.toLowerCase()}
         </Label>
         {logs.length === 0 ? (
           <View style={{ padding: 16, borderRadius: 16, backgroundColor: t.glass, gap: 10 }}>
@@ -140,29 +141,33 @@ export default function Trends({ navigation: n }) {
         ) : (
           <>
             <Label muted size={12}>
-              Weekly totals by start date
+              Select a week to see its total
             </Label>
             <View style={{ ...line, alignItems: 'flex-end' }}>
               {weeks.map((w, i) => (
-                <Reveal
-                  key={metric + i}
-                  delay={i * 40}
-                  style={{ flex: 1, alignItems: 'center', gap: 6 }}
-                >
-                  <Label size={10} numberOfLines={1}>
-                    {w.value}
-                  </Label>
-                  <View
-                    style={{
-                      height: Math.max(3, (100 * w.value) / max),
-                      width: '65%',
-                      borderRadius: 5,
-                      backgroundColor: w.value ? (i === 5 ? t.primary : '#9b8dff') : t.glassLight,
-                    }}
-                  />
-                  <Label size={10} muted>
-                    {w.start.slice(5)}
-                  </Label>
+                <Reveal key={metric + i} delay={i * 40} style={{ flex: 1 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: week === i }}
+                    accessibilityLabel={'Week of ' + w.start}
+                    onPress={() => inspect(i)}
+                    style={{ alignItems: 'center', gap: 6, minHeight: 142, justifyContent: 'flex-end' }}
+                  >
+                    <Label size={10} numberOfLines={1}>
+                      {w.value}
+                    </Label>
+                    <View
+                      style={{
+                        height: Math.max(3, (100 * w.value) / max),
+                        width: '65%',
+                        borderRadius: 5,
+                        backgroundColor: i === week ? t.primary : w.value ? t.accent : t.glassLight,
+                      }}
+                    />
+                    <Label size={10} muted>
+                      {w.start.slice(5)}
+                    </Label>
+                  </Pressable>
                 </Reveal>
               ))}
             </View>

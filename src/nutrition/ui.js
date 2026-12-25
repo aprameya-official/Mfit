@@ -53,7 +53,15 @@ export function useDiary() {
 }
 export function Card({ children, onPress, style, label }) {
   const { theme: t } = useTheme();
-  const box = { backgroundColor: t.surface, borderRadius: 23, padding: 17, gap: 11, ...style };
+  const box = {
+    borderWidth: 1,
+    borderColor: t.isDarkMode ? '#ffffff07' : t.border,
+    backgroundColor: t.surface,
+    borderRadius: 23,
+    padding: 17,
+    gap: 11,
+    ...style,
+  };
   return onPress ? (
     <Pressable
       accessibilityRole="button"

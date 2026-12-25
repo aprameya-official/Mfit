@@ -22,7 +22,8 @@ import {
 import { Card, Field, Link, Tabs, dateLabel, useDiary, share } from './ui';
 import foods, { loadCustomFoods } from '../data/foodDatabase';
 import { useLocalKey } from '../context/local';
-import { aiAvailable, estimateMeal } from '../services/geminiService';
+import { useFoodAI } from './recognition';
+import { estimateMeal } from '../services/geminiService';
 import Voice from './Voice';
 const staples = [
   ['Chapati', '1 piece', 40, 110, 3.5, 20, 1.8, ['roti', 'rotis', 'chapatis']],
@@ -86,6 +87,7 @@ const defaultSlot = () => {
 };
 const timeNow = () => new Date().toTimeString().slice(0, 5);
 export function LogFood({ navigation: n, route }) {
+  const ai = useFoodAI();
   const { date = dayKey(), tab = 'All', mealSlot = defaultSlot() } = route.params || {};
   const { logFood, removeFood, t } = useDiary(),
     lib = useLibrary();
@@ -196,8 +198,8 @@ export function LogFood({ navigation: n, route }) {
           <Button disabled={busy} active icon="sparkles-outline" onPress={() => describe(false)}>
             Build from text
           </Button>
-          {aiAvailable() && (
-            <Button disabled={busy} onPress={() => describe(true)}>
+          {ai.available && (
+            <Button disabled={busy} onPress={() => ai.request(() => describe(true))}>
               Ask AI
             </Button>
           )}
@@ -260,6 +262,7 @@ export async function compactPhoto(uri) {
 }
 const facts = (f) => Math.round(f.calories || 0) + ' kcal · ' + (f.servingSize || '1 serving');
 export function FoodDetail({ navigation: n, route }) {
+  const ai = useFoodAI();
   const {
     item = {},
     date = dayKey(),
@@ -674,8 +677,8 @@ export function FoodDetail({ navigation: n, route }) {
               <Button primary disabled={!q.trim() || busy} onPress={() => fix(false)}>
                 Update ingredients
               </Button>
-              {aiAvailable() && (
-                <Button disabled={!q.trim() || busy} onPress={() => fix(true)}>
+              {ai.available && (
+                <Button disabled={!q.trim() || busy} onPress={() => ai.request(() => fix(true))}>
                   Re-analyze with AI
                 </Button>
               )}

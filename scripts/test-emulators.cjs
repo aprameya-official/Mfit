@@ -1,4 +1,8 @@
 // Only use the isolated demo project, even when production credentials exist locally.
+for (const ext of ['.jpg', '.mp4'])
+  require.extensions[ext] = (module, path) => {
+    module.exports = path;
+  };
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const project = 'demo-mfit';
@@ -11,7 +15,7 @@ Object.assign(process.env, {
   GEMINI_API_KEY: 'test-only',
   GEMINI_MODEL: 'test-model',
 });
-const { planner, challengeStats } = require('../backend');
+const { planner } = require('../backend');
 const { createRequire } = require('node:module');
 const backend = createRequire(require.resolve('../backend'));
 const admin = backend('firebase-admin/auth').getAuth();
@@ -119,16 +123,66 @@ async function run() {
   } finally {
     global.fetch = request;
   }
-  const context = {
-    auth: { uid: a.localId, token: { email_verified: true } },
-    data: { group: 'club1' },
-  };
-  await assert.rejects(challengeStats.run({ ...context, auth: null }), /Verify/);
-  await db.doc(path).set({ challengeIds: ['club1', 'club1_' + new Date().toISOString().slice(0, 10)] });
-  await db.doc('users/' + b.localId).set({ challengeIds: ['club1'] });
-  await assert.rejects(challengeStats.run({ ...context, data: { group: 'club3' } }), /Join/);
-  assert.deepEqual(await challengeStats.run(context), { members: 2, checkins: 1 });
-  console.log('PASS aggregate challenge counts and membership checks');
+  const { initializeApp, deleteApp } = require('firebase/app');
+  const { connectAuthEmulator, getAuth, signInWithEmailAndPassword } = require('firebase/auth');
+  const {
+    getFirestore,
+    connectFirestoreEmulator,
+    doc,
+    setDoc,
+    getDoc,
+    deleteDoc,
+    terminate,
+    setLogLevel,
+  } = require('firebase/firestore');
+  const { participate, publishGroups } = require('../src/nutrition/community');
+  const app = initializeApp({ projectId: project, apiKey: 'demo-key' });
+  const auth = getAuth(app),
+    client = getFirestore(app);
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(client, '127.0.0.1', 8089);
+  setLogLevel('silent');
+  const signIn = (who) => signInWithEmailAndPassword(auth, who.email, 'test-only-314');
+  const denied = (e) => e.code === 'permission-denied';
+  const me = doc(client, 'users', a.localId);
+  const myGroup = doc(client, 'users', a.localId, 'memberships', 'club0');
+  const counts = doc(client, 'challenges', 'club0');
+  try {
+    await signIn(a);
+    await setDoc(me, { diaryCopy: '{}', preferences: '{}', onboardingCompleted: true });
+    const { syncCloud } = require('../src/nutrition/cloud');
+    const blank = { logs: {}, weightLogs: {}, waterLogs: {}, workouts: [] };
+    const original = await syncCloud(client, a.localId, { ...blank, waterLogs: { '2026-12-26': 0.65 } });
+    const restored = await syncCloud(client, a.localId, blank);
+    assert.deepEqual(restored.merged, original.merged);
+    await syncCloud(client, a.localId, blank, restored.json);
+    assert.deepEqual((await syncCloud(client, a.localId, original.merged, original.json)).merged, blank);
+    await assert.rejects(setDoc(me, { admin: true }), denied);
+    await assert.rejects(setDoc(myGroup, { day: -1 }), denied);
+    const first = await participate(client, a.localId, 'club0', true, true);
+    assert.equal(first.checkins, 1);
+    assert.deepEqual(await participate(client, a.localId, 'club0', true, true), first);
+    await assert.rejects(setDoc(counts, { ...first, members: 22 }), denied);
+    await assert.rejects(deleteDoc(myGroup), denied);
+    await signIn(b);
+    await assert.rejects(getDoc(myGroup), denied);
+    await assert.rejects(setDoc(doc(client, 'users', b.localId), { diaryCopy: '{}' }), denied);
+    await admin.updateUser(b.localId, { emailVerified: true });
+    await signIn(b);
+    const next = await participate(client, b.localId, 'club0', true, false);
+    assert.equal(next.members, 2);
+    assert.equal(next.checkins, 1);
+    await publishGroups(client, b.localId, [], '');
+    await signIn(a);
+    assert.deepEqual((await getDoc(counts)).data(), first);
+    assert.equal((await participate(client, a.localId, 'club0', true, false)).checkins, 0);
+    await publishGroups(client, a.localId, [], '');
+    assert.equal((await getDoc(counts)).data().members, 0);
+    console.log('PASS verified diary, atomic challenge counts, privacy and removal');
+  } finally {
+    await terminate(client);
+    await deleteApp(app);
+  }
   console.log('PASS planner CORS, token validation, verified email, body, mock provider and quota');
 }
 run()

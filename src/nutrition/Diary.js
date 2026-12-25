@@ -1,4 +1,5 @@
 import { useWords } from '../training/language';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Pressable, ScrollView, Image, Animated, AppState } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -335,25 +336,33 @@ export default function Diary({ navigation: n, route }) {
               <Card
                 onPress={() => show('Calorie display')}
                 label="Calorie display"
-                style={{ ...line, padding: 20, minHeight: 144 }}
+                style={{ padding: 0, overflow: 'hidden', gap: 0, borderColor: t.primary + '26' }}
               >
-                <View style={{ flex: 1, gap: 5 }}>
-                  <Label size={36} bold numberOfLines={1} adjustsFontSizeToFit>
-                    {consumed ? Math.round(d.total.calories) : Math.abs(d.left)}
-                    <Label muted size={15}>
-                      {d.base ? ' / ' + d.targets.calories : ''}
+                <LinearGradient
+                  colors={t.gradient.green}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ ...line, padding: 20, minHeight: 144 }}
+                >
+                  <View style={{ flex: 1, gap: 5 }}>
+                    <Label size={36} bold numberOfLines={1} adjustsFontSizeToFit>
+                      {consumed ? Math.round(d.total.calories) : Math.abs(d.left)}
+                      <Label muted size={15}>
+                        {d.base ? ' / ' + d.targets.calories : ''}
+                      </Label>
                     </Label>
-                  </Label>
-                  <Label bold>
-                    {tr(consumed ? 'Calories eaten' : d.left < 0 ? 'Calories over' : 'Calories left')} ⌄
-                  </Label>
-                  <Label muted size={11}>
-                    {!d.base
-                      ? tr('Set a daily goal')
-                      : '+' + d.extra + ' active  ·  +' + d.carry + ' rollover'}
-                  </Label>
-                </View>
-                <Ring size={98} icon="flame" value={d.total.calories} target={d.targets.calories} />
+                    <Label bold>
+                      {tr(consumed ? 'Calories eaten' : d.left < 0 ? 'Calories over' : 'Calories left')}{' '}
+                      ⌄
+                    </Label>
+                    <Label muted size={11}>
+                      {!d.base
+                        ? tr('Set a daily goal')
+                        : '+' + d.extra + ' active  ·  +' + d.carry + ' rollover'}
+                    </Label>
+                  </View>
+                  <Ring size={98} icon="flame" value={d.total.calories} target={d.targets.calories} />
+                </LinearGradient>
               </Card>
               <View style={{ ...line, gap: 8 }}>{tiles.slice(0, 3).map(tile)}</View>
             </View>

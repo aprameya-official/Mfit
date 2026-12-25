@@ -1,3 +1,4 @@
+import { Ring } from '../nutrition/ui';
 import Mode from './Mode';
 import GuestImport from './GuestImport';
 import Sheet from './Sheet';
@@ -66,11 +67,7 @@ export function Plan({ navigation: n }) {
     n.navigate('ActiveSession', { workout });
   }
   const tips = [
-    [
-      'Track your weekly workouts',
-      weekly.length + ' of ' + days.length + ' sessions in 7 days',
-      'Progress',
-    ],
+    ['This week', weekly.length + ' of ' + days.length + ' sessions in 7 days', 'Progress'],
     ['See your muscle recovery', 'Check in after training', 'Recovery'],
     ['Take your plan anywhere', 'Share a copy with a training partner', 'Exchange'],
   ];
@@ -183,26 +180,35 @@ export function Plan({ navigation: n }) {
           </View>
         </Pressable>
       ) : (
-        <View
+        <LinearGradient
+          colors={t.gradient.green}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={{
-            backgroundColor: t.isDarkMode ? '#0b2933' : t.surface,
-            borderRadius: 20,
+            borderRadius: 24,
             padding: 16,
             gap: 10,
+            borderWidth: 1,
+            borderColor: t.primary + '26',
           }}
         >
           <Pressable
             accessibilityRole="button"
             onPress={() => n.navigate(tips[tip][2], tip === 2 ? { days } : undefined)}
-            style={line}
+            style={{ ...line, gap: 15 }}
           >
-            <View style={{ flex: 1, gap: 3 }}>
-              <Label bold color={t.primary}>
+            <Ring size={60} value={weekly.length} target={days.length} color={t.primary}>
+              <Ionicons name={['barbell', 'body', 'paper-plane'][tip]} size={24} color={t.primary} />
+            </Ring>
+            <Reveal key={tip} style={{ flex: 1, gap: 4 }}>
+              <Label bold size={16}>
                 {tips[tip][0]}
               </Label>
-              <Label size={13}>{tips[tip][1]}</Label>
-            </View>
-            <Ionicons name="arrow-forward-circle" size={28} color={t.textSecondary} />
+              <Label muted size={13}>
+                {tips[tip][1]}
+              </Label>
+            </Reveal>
+            <Ionicons name="arrow-forward" size={19} color={t.primary} />
           </Pressable>
           <View style={{ ...line, alignSelf: 'center', gap: 5 }}>
             {tips.map((v, i) => (
@@ -210,22 +216,22 @@ export function Plan({ navigation: n }) {
                 accessibilityRole="button"
                 accessibilityLabel={'Show tip ' + (i + 1)}
                 key={i}
-                hitSlop={6}
+                hitSlop={{ top: 9, bottom: 9, left: 2, right: 2 }}
                 onPress={() => setTip(i)}
                 style={{
                   height: 4,
                   borderRadius: 4,
-                  width: i === tip ? 20 : 12,
-                  backgroundColor: i === tip ? t.textPrimary : t.borderLight,
+                  width: i === tip ? 24 : 14,
+                  backgroundColor: i === tip ? t.primary : t.borderLight,
                 }}
               />
             ))}
           </View>
-        </View>
+        </LinearGradient>
       )}
       <Reveal key={index} style={{ gap: 7 }}>
         <View style={line}>
-          <Label size={20} bold style={{ flex: 1 }}>
+          <Label size={23} bold style={{ flex: 1 }}>
             {day.title}
           </Label>
           <Button

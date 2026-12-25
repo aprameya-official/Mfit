@@ -1,15 +1,89 @@
 import React, { useRef, useState } from 'react';
-import { View, Image, ActivityIndicator, Linking } from 'react-native';
+import { Animated, View, Image, ActivityIndicator, Linking } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused } from '@react-navigation/native';
 import * as Picker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Label, Page, Reveal, line } from '../training/ui';
+import { Button, Label, Page, Reveal, line, useMotion, native } from '../training/ui';
 import { Card, Tabs, Field, useDiary } from './ui';
 import { fromCode } from './model';
-import { aiAvailable, estimateMeal } from '../services/geminiService';
+import { useFoodAI } from './recognition';
+import { estimateMeal } from '../services/geminiService';
 import { compactPhoto } from './Food';
+function ScanGuide({ busy, t, barcode }) {
+  const value = useRef(new Animated.Value(0)).current;
+  const motion = useMotion();
+  React.useEffect(() => {
+    if (!motion) return;
+    const a = Animated.loop(
+      Animated.sequence(
+        [1, 0].map((toValue) =>
+          Animated.timing(value, { toValue, duration: 1350, useNativeDriver: native }),
+        ),
+      ),
+    );
+    a.start();
+    return () => a.stop();
+  }, [motion]);
+  const height = barcode ? 105 : 212;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: busy ? '#04151a50' : 'transparent',
+      }}
+    >
+      <View
+        style={{
+          width: '83%',
+          height,
+          borderRadius: 22,
+          borderColor: '#ffffff88',
+          borderWidth: 1,
+          overflow: 'hidden',
+        }}
+      >
+        <Animated.View
+          style={{
+            backgroundColor: t.primaryLight,
+            height: 3,
+            transform: [
+              {
+                translateY: motion
+                  ? value.interpolate({ inputRange: [0, 1], outputRange: [6, height - 9] })
+                  : height / 2,
+              },
+            ],
+          }}
+        />
+      </View>
+      {busy && (
+        <View
+          style={{
+            ...line,
+            position: 'absolute',
+            bottom: 9,
+            paddingVertical: 8,
+            paddingHorizontal: 15,
+            borderRadius: 24,
+            backgroundColor: t.background,
+          }}
+        >
+          <ActivityIndicator color={t.primary} />
+          <Label bold>{barcode ? 'Looking up product…' : 'Reading nutrition…'}</Label>
+        </View>
+      )}
+    </View>
+  );
+}
 const tips = [
   ['camera-outline', 'Frame the whole meal', 'Use even lighting and keep all the ingredients in view.'],
   [
@@ -20,6 +94,7 @@ const tips = [
   ['create-outline', 'Check every portion', 'Review estimates and adjust ingredients before saving.'],
 ];
 export default function Scan({ navigation: n, route }) {
+  const ai = useFoodAI();
   const { options, configure, t } = useDiary(),
     focused = useIsFocused(),
     camera = useRef(null),
@@ -75,7 +150,8 @@ export default function Scan({ navigation: n, route }) {
         },
       );
       if (!res.ok) throw Error();
-      open({ ...fromCode((await res.json()).product), barcode: value });
+      const product = fromCode((await res.json()).product);
+      if (n.isFocused()) open({ ...product, barcode: value });
     } catch {
       fail('Product not found or network unavailable. Enter the label manually.');
     } finally {
@@ -115,9 +191,9 @@ export default function Scan({ navigation: n, route }) {
           : 'Estimate this meal and its ingredients.',
         jpg.base64,
       );
-      open({ ...data, photo });
+      if (n.isFocused()) open({ ...data, photo });
     } catch {
-      fail('Unable to read this photo. Try again or enter values manually.');
+      fail('No food details returned. Try a clearer photo or enter values manually.');
     } finally {
       lock(false);
     }
@@ -151,7 +227,33 @@ export default function Scan({ navigation: n, route }) {
       >
         <Reveal key={tutorial} style={{ gap: 20 }}>
           <Card style={{ height: 310, justifyContent: 'center', alignItems: 'center' }}>
-            <Ionicons size={126} color={t.primary} name={tips[tutorial][0]} />
+            <View
+              style={{
+                width: 180,
+                height: 180,
+                borderRadius: 90,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: t.primary + '10',
+                borderWidth: 1,
+                borderColor: t.primary + '25',
+              }}
+            >
+              <Ionicons size={90} color={t.primary} name={tips[tutorial][0]} />
+            </View>
+            <View style={{ ...line, position: 'absolute', bottom: 22, gap: 5 }}>
+              {tips.map((tip, i) => (
+                <View
+                  key={i}
+                  style={{
+                    height: 5,
+                    width: i === tutorial ? 25 : 6,
+                    borderRadius: 4,
+                    backgroundColor: i === tutorial ? t.primary : t.borderLight,
+                  }}
+                />
+              ))}
+            </View>
           </Card>
           <Label bold size={26}>
             {tips[tutorial][1]}
@@ -218,6 +320,7 @@ export default function Scan({ navigation: n, route }) {
             </Button>
           </>
         )}
+        {(on || busy) && <ScanGuide busy={busy} t={t} barcode={barcode} />}
       </Card>
       {on && (
         <View style={line}>
@@ -251,24 +354,24 @@ export default function Scan({ navigation: n, route }) {
               Retake
             </Button>
           )}
-          {aiAvailable() ? (
+          {ai.available ? (
             <>
               <Label muted>
-                Analyze sends the selected photo to MFIT’s AI service. Check the result before logging.
+                Analyze just the food or label with Gemini. You can edit every serving before logging.
               </Label>
-              <Button primary disabled={!uri || busy} onPress={() => analyze(true)}>
+              <Button primary disabled={!uri || busy} onPress={() => ai.request(() => analyze(true))}>
                 Analyze photo
               </Button>
             </>
           ) : (
             <Label muted>
-              Automatic photo and label analysis requires a verified account and a configured planner.
-              Attach a photo and enter the values below.
+              AI analysis is unavailable for this profile or build. Attach a photo and enter the values
+              below.
             </Label>
           )}
         </>
       )}
-      {busy && <ActivityIndicator color={t.primary} />}
+
       {!!error && <Label color={t.error}>{error}</Label>}
       <Button disabled={busy} onPress={() => (uri ? analyze(false) : open({ barcode: code }))}>
         Enter manually

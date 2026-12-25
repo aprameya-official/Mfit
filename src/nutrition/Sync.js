@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { doc, runTransaction, deleteField, updateDoc, setDoc } from 'firebase/firestore';
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import { auth, db, app } from '../config/firebase';
+import { doc, deleteField, updateDoc } from 'firebase/firestore';
+import { publishGroups } from './community';
+import { auth, db } from '../config/firebase';
 import { confirmAction } from '../training/confirm';
 import { Button, Label } from '../training/ui';
 import { useDiary, Card } from './ui';
 import { useFoodLog } from '../context/FoodLogContext';
 import { dayKey } from '../utils/training';
-import { mergeDiary } from './model';
+import { syncCloud } from './cloud';
+import { useWorkoutLog } from '../context/WorkoutLogContext';
 
 export function Sync() {
+  const { logs: workouts, restoreWorkouts } = useWorkoutLog();
   const { logs, waterLogs, weightLogs, mergeLocal, options, configure } = useFoodLog();
   const [busy, set] = useState(false),
     [status, say] = useState('');
@@ -26,21 +28,16 @@ export function Sync() {
       const ref = doc(db, 'users', user.uid);
       if (remove) {
         await updateDoc(ref, { diaryCopy: deleteField() });
-        configure({ synced: null });
+        configure({ synced: null, syncBase: null });
         say('Remote copy removed.');
       } else {
-        const local = { logs, waterLogs, weightLogs };
-        const merged = await runTransaction(db, async (tx) => {
-          const snapshot = await tx.get(ref);
-          const result = mergeDiary(local, JSON.parse(snapshot.data()?.diaryCopy || '{}'));
-          const json = JSON.stringify(result, (k, v) => (k === 'photo' ? undefined : v));
-          if (json.length > 500000) throw Error('size');
-          tx.set(ref, { diaryCopy: json }, { merge: true });
-          return result;
-        });
-        mergeLocal(merged);
-        configure({ synced: Date.now() });
-        say('Diary synchronized.');
+        const local = { logs, waterLogs, weightLogs, workouts };
+        const { merged, json } = await syncCloud(db, user.uid, local, options.syncBase);
+        if (auth.currentUser?.uid !== user.uid) return;
+        await restoreWorkouts(merged.workouts, workouts);
+        mergeLocal(merged, local);
+        configure({ synced: Date.now(), syncBase: json });
+        say('Diary and workouts synchronized.');
       }
     } catch (e) {
       say(
@@ -56,9 +53,8 @@ export function Sync() {
     <Card>
       <Label bold>Sync data</Label>
       <Label muted>
-        Merge meals, water and weight with your private Firebase profile. Photos, steps and Apple Health
-        data stay on your device. This device wins conflicts. Deleted entries can return from a previous
-        backup.
+        Sync meals, water, weight and completed workouts on demand. Edits and deletions since your last
+        sync are included. This device wins conflicts. Photos and Apple Health imports stay local.
       </Label>
       {options.synced && <Label muted>Last sync · {new Date(options.synced).toLocaleString()}</Label>}
       <Button
@@ -66,7 +62,7 @@ export function Sync() {
         onPress={() =>
           confirmAction(
             'Sync diary?',
-            'Upload your food, water and weight history and import missing entries?',
+            'Merge meals, water, weight and completed workouts with your account? This includes edits and deletions on either device.',
             [{ text: 'Cancel' }, { text: 'Sync', onPress: () => run(false) }],
           )
         }
@@ -98,25 +94,16 @@ export function Participation() {
     set(true);
     try {
       const groups = clear ? [] : options.groups || [];
-      const utc = new Date().toISOString().slice(0, 10);
-      const challengeIds = groups.flatMap((g) =>
-        g.dates.includes(dayKey()) ? [g.id, g.id + '_' + utc] : [g.id],
-      );
-      await setDoc(doc(db, 'users', user.uid), { challengeIds }, { merge: true });
+      const result = await publishGroups(db, user.uid, groups, dayKey());
       if (!groups.length) return say('Participation removed from group counts.');
-      const read = httpsCallable(getFunctions(app), 'challengeStats', { timeout: 12000 });
-      const stats = await Promise.all(
-        groups.map(async (g) => {
-          const result = await read({ group: g.id });
-          return (
-            g.title +
-            ' · ' +
-            result.data.members +
-            ' members · ' +
-            result.data.checkins +
-            ' checked in today (UTC)'
-          );
-        }),
+      const stats = result.map(
+        (row, i) =>
+          groups[i].title +
+          ' · ' +
+          row.members +
+          ' members · ' +
+          row.checkins +
+          ' checked in today (UTC)',
       );
       say(stats.join('\n'));
     } catch {
@@ -129,8 +116,8 @@ export function Participation() {
     <Card>
       <Label bold>Community participation</Label>
       <Label muted>
-        Publish your current groups and check-in status to your private profile to contribute to
-        aggregate counts. Refresh after joining or leaving.
+        Share your membership and daily check-in status to contribute to aggregate counts. Refresh after
+        joining or leaving.
       </Label>
       <Button disabled={busy} onPress={() => refresh(false)}>
         Publish & refresh counts
