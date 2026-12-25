@@ -11,14 +11,17 @@ export default function Exchange({ navigation: n, route }) {
   const [text, set] = useState(() => (days ? exportPlan(days) : '')),
     [message, notify] = useState('');
   async function share() {
+    const message = route.params?.invite
+      ? 'Train with me on MFIT. Paste the JSON below into Programs & saved routines → Import.\n\n' + text
+      : text;
     try {
       if (Platform.OS === 'web') {
-        if (navigator.share) await navigator.share({ text });
+        if (navigator.share) await navigator.share({ text: message });
         else {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(message);
           notify('Copied to the clipboard.');
         }
-      } else await Share.share({ message: text });
+      } else await Share.share({ message });
     } catch (e) {
       if (e.name !== 'AbortError') notify('Select the text below to copy it.');
     }
@@ -64,7 +67,7 @@ export default function Exchange({ navigation: n, route }) {
       </Button>
       {days && (
         <Button onPress={share} icon="share-outline">
-          Share plan
+          {route.params?.invite ? 'Share invitation' : 'Share plan'}
         </Button>
       )}
     </Page>

@@ -14,7 +14,22 @@ Set public Firebase project settings from `.env.example` for email and password 
 - Exercises starts in video mode. Turn off Videos only to include the written reference library. Typed custom plans can include movements without videos. All six built-in programs and the local training plan use movements with bundled demonstrations.
 - Workout drafts persist on this device. Back leaves a resumable draft. The trash icon discards it. Logged weights are normalized to kg. Timed movements and warm-ups contribute no load volume.
 - Recovery is a daily self-report. The muscle chart displays logged set counts, not medical measurements. Photos chosen for the share card are not uploaded by MFIT.
-- Local notifications require OS permission. The share sheet opens only after the user requests it. Apple Health, Apple Watch, Strava, external coaching apps, social sign-in and home-screen widgets are not integrated.
+- Local reminders support selected weekdays. Rest voice alerts run in the foreground. The language selector covers common menus and rest alerts in English, Spanish and Hindi. Full exercise instructions and secondary screens remain in English.
+- Pick a custom equipment list in Fast workout. The routine editor supports starting loads in kilograms. Build up to seven days from saved routines, including repeats, under Programs & saved routines. Plan exports include names, sets, reps and rest only. Starting loads and notes stay out of the exported text.
+- Progress → Calendar & measurements lets you edit duration and calories, track six measurements locally and compare dates. Volume excludes warm-ups. Open Muscle recovery to compare past periods and set working-set targets. Training review compares the last seven days with the seven before, then shows the most recent sets for the next workout.
+- Training review can copy a plan prompt and open ChatGPT or Claude. You choose whether to paste it. Import accepts MFIT JSON, including a fenced JSON response. Invitations share a plan with import instructions. There is no reward balance or paid tier.
+- From a signed-in profile, Import guest workouts copies eligible session records locally after confirmation. It preserves guest records and keeps the signed-in copy of any duplicate. It does not transfer meals, photos, preferences or older unscoped data.
+
+## Native builds and connections
+
+The included identifiers are development defaults. No Apple team or production signing credentials are included. Before distribution, register or change `com.aprameya.mfit`, the `.today` and `.watchkitapp` suffixes, and `group.com.aprameya.mfit.today` together. Set the Apple team in Expo config. Sign the host and both targets with matching profiles. Enable HealthKit for iOS, and the same app group for iOS and the widget. Use a clean generated project with Xcode 16 or later, CocoaPods and the SDKs. Run `npx expo prebuild --clean` in a disposable checkout or after saving any native edits. Regenerating over existing targets can fail. The source files under `targets` and `modules` are authoritative.
+
+- Profile → Connections exports a selected workout as TCX. It includes time, duration and optional calories, without GPS or heart rate. Importers requiring location samples may decline it.
+- The optional iOS bridge writes a single strength workout to Apple Health on request. It records the start and active duration, without reading health data or estimating energy. Health and Strava exports are one-time snapshots. Editing or deleting a local workout does not change external copies.
+- Widget and Watch previews are off by default per device. The iOS 17 widget shows the next workout or active exercise. The watchOS 10 companion receives read-only exercise and set previews plus the rest deadline from the phone. Local Watch timers do not update the phone. Delivery depends on pairing and OS scheduling. Log sets on the phone.
+- For Apple login enable the Firebase Apple provider, Apple capability and `EXPO_PUBLIC_APPLE_LOGIN=true`. For Google enable the Firebase Google provider, register the Android app and signing fingerprints, set the public web client ID and configure the iOS client ID and reversed scheme. Use a fresh native build. Web login uses popups. Neither provider is required for guest access.
+- Optional native Strava posting uses the Firebase function `strava`. Register its HTTPS callback domain with Strava, set the server parameter `STRAVA_CLIENT_ID` and secret `STRAVA_CLIENT_SECRET`, and set the public endpoint and matching client ID from `.env.example`. The user approves each post. The function exchanges a one-time authorization code and sends a generic weight training activity with local start and duration. It does not persist tokens. Review request logging, rate limits, callback security and provider rules before deployment. Without credentials the UI offers manual entry and file export.
+- Test with real devices and separate test accounts before release. Exercise denial and revocation, duplicate posts, account deletion, disconnection, offline mode, reminder cancellation and sign-out with previews enabled. No production service has been provisioned by these changes.
 
 ## Optional AI backend
 
@@ -24,7 +39,7 @@ Before enabling cloud features, review usage controls, model availability, App C
 
 ## Validation and release
 
-Run `npx expo install --check`, `npm test`, and `npx expo export --platform ios --platform android --platform web`. These exports are JavaScript and assets. Signing and physical-device testing are separate. Before distribution, assign bundle/package identifiers, review all media and instructions, test real accounts, offline relaunch, small screens, audio, camera, notifications and sharing, and finish privacy disclosures. Existing application images on remote URLs need review before publishing.
+Run `npx expo install --check`, `npm test`, and `npx expo export --platform ios --platform android --platform web`. These exports are JavaScript and assets. Signing and physical-device testing are separate. Before distribution, confirm bundle/package identifiers, review all media and instructions, test real accounts, offline relaunch, small screens, audio, camera, notifications and sharing, and finish privacy disclosures. Existing application images on remote URLs need review before publishing.
 
 ## Asset credits
 

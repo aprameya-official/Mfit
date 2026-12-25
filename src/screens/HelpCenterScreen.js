@@ -19,6 +19,18 @@ const topics = [
     'Volume is the sum of reps × load in kilograms. Warm-ups and timed holds add no volume. Recovery colors show your own check-in for today.',
   ],
   [
+    'Your training journal',
+    'Open Progress → Calendar & measurements to edit duration, enter calories and track six body measurements. Muscle recovery lets you compare periods and set weekly goals.',
+  ],
+  [
+    'Connections',
+    'Export one workout as a TCX file. On supported iPhones, you can send a workout to Health and choose whether to show previews on your Watch or home screen. Disable previews before sharing a device.',
+  ],
+  [
+    'Languages and voice',
+    'Profile → Menus & voice changes common controls and rest announcements. Exercise instructions and some screens remain in English. Rest voice alerts play in the foreground.',
+  ],
+  [
     'Data on this device',
     'Guest history is shared by anyone using guest mode on this device. Profile → Erase guest data clears it. Workout and meal logs are stored locally, including for signed-in users. Removing the app can remove your history.',
   ],

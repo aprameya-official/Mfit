@@ -1,3 +1,4 @@
+import SocialLogin from '../components/SocialLogin';
 import {sendPasswordResetEmail} from 'firebase/auth'
 import {auth} from '../config/firebase'
 import { useTheme } from '../context/ThemeContext';
@@ -121,9 +122,6 @@ export default function LoginScreen({ navigation }) {
                                     secureTextEntry
                                 />
                             </View>
-                            <TouchableOpacity style={styles.forgotPass}>
-                                <CustomText style={styles.forgotPassText}>FORGOT PASSWORD?</CustomText>
-                            </TouchableOpacity>
                         </View>
 
                         <View style={{ height: 12 }} />
@@ -135,21 +133,7 @@ export default function LoginScreen({ navigation }) {
                             <GreenButton label="LOG IN" onPress={handleLogin} /></>
                         )}
 
-                        <View style={styles.separator}>
-                            <View style={styles.line} />
-                            <CustomText style={styles.separatorText}>OR CONTINUE WITH</CustomText>
-                            <View style={styles.line} />
-                        </View>
-
-                        <View style={styles.socialRow}>
-                            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.7}>
-                                <Ionicons name="logo-google" size={24} color={theme.textPrimary} />
-                            </TouchableOpacity>
-                            <View style={{ width: 16 }} />
-                            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.7}>
-                                <Ionicons name="logo-apple" size={24} color={theme.textPrimary} />
-                            </TouchableOpacity>
-                        </View>
+                        <SocialLogin />
                     </View>
 
                     <TouchableOpacity

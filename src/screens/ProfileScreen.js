@@ -1,3 +1,7 @@
+import {nextPlan} from '../utils/companion'
+import {useWords} from '../training/language';
+import {providerLogin} from '../services/social'
+import {auth} from '../config/firebase'
 import {confirmAction} from '../training/confirm'
 import {clearProfile} from '../context/clearProfile';
 import React, { useMemo, useState } from 'react';
@@ -17,7 +21,7 @@ export default function ProfileScreen({ navigation }) {
     const styles = useMemo(() => getStyles(theme), [theme]);
     const { currentUser, logout, deleteUserAccount } = useAuth();
     const { prefs,updatePrefs } = useOnboarding();
-    const { logs, calculateStreak } = useWorkoutLog();
+    const { logs, calculateStreak, importGuest } = useWorkoutLog();
     const { getLatestWeight } = useFoodLog();
 
     const streak = calculateStreak();
@@ -31,8 +35,9 @@ export default function ProfileScreen({ navigation }) {
     const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
     const [password, setPassword] = useState('');
 
+    const [importMessage,report]=useState('')
     const handleDeleteAccount = () => {
-        Alert.alert(
+        confirmAction(
             "Delete Account",
             "Are you sure you want to delete your account? This action is permanent and cannot be undone.",
             [
@@ -40,7 +45,15 @@ export default function ProfileScreen({ navigation }) {
                 {
                     text: "Delete",
                     style: "destructive",
-                    onPress: () => setShowPasswordPrompt(true)
+                    onPress: async() => {
+                      const providers=auth.currentUser?.providerData||[]
+                      if(providers.some(p=>p.providerId==='password'))return setShowPasswordPrompt(true)
+                      try{
+                        setIsDeleting(true)
+                        await providerLogin(providers[0].providerId,true)
+                        await deleteUserAccount()
+                      }catch{report('Could not verify this account for deletion.')}finally{setIsDeleting(false)}
+                    }
                 }
             ]
         );
@@ -92,6 +105,15 @@ export default function ProfileScreen({ navigation }) {
 
                     <MenuItem icon="layers-outline" label="Programs & routines" color={theme.primary} onPress={()=>navigation.navigate('Workout')} theme={theme}/>
 <MenuItem icon="restaurant-outline" label="Nutrition" color={theme.primary} onPress={()=>navigation.navigate('Diet')} theme={theme}/>
+{!currentUser.guest&&<MenuItem icon="download-outline" label="Import guest workouts" color={theme.primary} theme={theme} onPress={()=>confirmAction('Copy guest workouts?', 'Only proceed if this device’s guest workouts are yours. Existing entries and the guest copy will be kept.',[{text:'Cancel'},{text:'Import',onPress:async()=>{try{report((await importGuest())+' workouts added.')}catch{report('Import failed. Please retry.')}}}])}/>}
+{!!importMessage&&<CustomText style={{color:theme.textPrimary}}>{importMessage}</CustomText>}
+<MenuItem icon="sparkles-outline" label="Training review & coaching" color={theme.primary} onPress={()=>navigation.navigate('Coach')} theme={theme}/>
+<MenuItem icon="language-outline" label={'Menus & voice · '+({hi:'हिन्दी',es:'Español'}[prefs.language]||'English')} color={theme.primary} theme={theme} onPress={()=>updatePrefs({language:prefs.language==='es'?'hi':prefs.language==='hi'?'en':'es'})}/>
+<MenuItem icon="people-outline" label="Invite a training partner" color={theme.primary} onPress={()=>navigation.navigate('Exchange',{days:nextPlan(prefs,logs).days,invite:true})} theme={theme}/>
+<MenuItem icon="watch-outline" label="Connections" color={theme.primary} onPress={()=>navigation.navigate('ConnectedDevices')} theme={theme}/>
+<MenuItem icon="analytics-outline" label="Measurements & calendar" color={theme.primary} onPress={()=>navigation.navigate('Journal')} theme={theme}/>
+<MenuItem icon="volume-high-outline" label={'Rest voice alert · '+(prefs.sound?'On':'Off')} color={theme.primary} onPress={()=>updatePrefs({sound:!prefs.sound})} theme={theme}/>
+<MenuItem icon="videocam-outline" label={'Prefer human demos · '+(prefs.human?'On':'Off')} color={theme.primary} onPress={()=>updatePrefs({human:!prefs.human})} theme={theme}/>
 <MenuItem icon="notifications-outline" label="Workout reminders" color={theme.primary} onPress={()=>navigation.navigate('Notifications')} theme={theme}/>
 <MenuItem icon="timer-outline" label={'Start countdown · '+(prefs.countdown?'On':'Off')} color={theme.primary} onPress={()=>updatePrefs({countdown:!prefs.countdown})} theme={theme}/>
 <MenuItem icon="barbell-outline" label={'Lifting units · '+(prefs.lb?'lb':'kg')} color={theme.primary} onPress={()=>updatePrefs({lb:!prefs.lb})} theme={theme}/>
@@ -201,13 +223,14 @@ function StatCard({ label, value, icon, color, theme }) {
 }
 
 function MenuItem({ icon, label, color, onPress, theme }) {
+    const tr=useWords()
     const styles = getStyles(theme);
     return (
         <TouchableOpacity style={[styles.menuItem, { backgroundColor: theme.cardBg, borderColor: theme.border }]} onPress={onPress}>
             <LinearGradient colors={[color + '25', color + '08']} style={styles.menuIcon}>
                 <Ionicons name={icon} size={18} color={color} />
             </LinearGradient>
-            <CustomText style={[styles.menuLabel, { color: theme.textPrimary }]}>{label}</CustomText>
+            <CustomText style={[styles.menuLabel, { color: theme.textPrimary }]}>{tr(label)}</CustomText>
             <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
         </TouchableOpacity>
     );

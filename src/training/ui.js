@@ -1,3 +1,4 @@
+import { useWords } from './language';
 import React, { useRef, useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -83,11 +84,12 @@ export function Label({ children, size = 14, bold = false, muted = false, color,
 }
 export function Button({ children, onPress, icon, primary, style, label, active, disabled = false }) {
   const { theme: t } = useTheme();
+  const tr = useWords();
   const color = primary ? t.onPrimary : active ? t.primary : t.textPrimary;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label || children}
+      accessibilityLabel={tr(label || children)}
       accessibilityState={{ disabled, selected: !!active }}
       disabled={disabled}
       onPress={onPress}
@@ -109,13 +111,14 @@ export function Button({ children, onPress, icon, primary, style, label, active,
       {icon && <Ionicons name={icon} size={20} color={color} />}
       {children && (
         <Label bold size={primary ? 16 : 13} color={color}>
-          {children}
+          {tr(children)}
         </Label>
       )}
     </Pressable>
   );
 }
 export function Page({ children, title, back, trailing, footer, scroll = true }) {
+  const tr = useWords();
   const { theme: t } = useTheme();
   return (
     <SafeAreaView
@@ -126,7 +129,7 @@ export function Page({ children, title, back, trailing, footer, scroll = true })
         <View style={{ ...line, paddingHorizontal: 18, paddingVertical: 12 }}>
           {back && <Button label="Back" icon="chevron-back" onPress={back} />}
           <Label size={back ? 20 : 26} bold style={{ flex: 1 }} numberOfLines={1}>
-            {title}
+            {tr(title)}
           </Label>
           {trailing}
         </View>

@@ -126,7 +126,7 @@ function asRows(ex, logs) {
   const reps = (Number(match?.[1]) || 10) * (/min/i.test(ex.reps) ? 60 : 1);
   return Array.from({ length: Math.min(30, Math.max(1, parseInt(ex.sets, 10) || 3)) }, (_, i) => ({
     kind: 'Normal',
-    weight: String(previous[i]?.weight || ''),
+    weight: String(ex.startKg || previous[i]?.weight || ''),
     reps: String(reps),
     timed,
     completed: false,
@@ -160,6 +160,7 @@ function summary(session) {
   return {
     id: session.id,
     workoutName: session.title,
+    durationSeconds: Math.max(1, Math.round(session.elapsed / 1000)),
     durationMin: Math.max(1, Math.round(session.elapsed / 60000)),
     exercises: list.length,
     exercisesList: list.map(({ rows, ...e }) => e),

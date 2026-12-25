@@ -11,9 +11,17 @@ import { PREBUILT_WORKOUTS } from '../data/prebuiltWorkouts';
 import { Label, Button, Page, Row, Reveal, line, useMotion } from './ui';
 export function Picker({ choose, close }) {
   const { theme: t } = useTheme();
+  const { prefs } = useOnboarding();
+  const [starred, toggle] = useState(false);
   const [q, set] = useState(''),
     [only, filter] = useState(true);
-  const items = useMemo(() => search(q, only ? videos : catalog), [q, only]);
+  const items = useMemo(
+    () =>
+      search(q, only ? videos : catalog).filter(
+        (e) => !starred || prefs.favoriteExercises?.includes(e.id),
+      ),
+    [q, only, starred, prefs.favoriteExercises],
+  );
   return (
     <View style={{ flex: 1, paddingHorizontal: 18, gap: 12 }}>
       <View style={line}>
@@ -37,6 +45,12 @@ export function Picker({ choose, close }) {
         <Button active={only} onPress={() => filter(!only)}>
           With videos
         </Button>
+        <Button
+          label="Favorites"
+          icon={starred ? 'star' : 'star-outline'}
+          active={starred}
+          onPress={() => toggle(!starred)}
+        />
         <Label muted size={12}>
           {items.length} exercises
         </Label>
@@ -92,6 +106,11 @@ export function Library({ navigation: n }) {
             </Label>
             <Button onPress={() => n.navigate('Exchange')}>Import</Button>
           </View>
+          {!!routines.length && (
+            <Button icon="calendar" onPress={() => n.navigate('Rotation')}>
+              Build weekly rotation
+            </Button>
+          )}
           {!routines.length && (
             <Label muted>Save your own exercises or personalize a training day below.</Label>
           )}
@@ -225,7 +244,8 @@ export function Routine({ route, navigation: n }) {
     if (start) n.replace('ActiveSession', { workout: routine });
     else n.goBack();
   }
-  const disabled = !title.trim() || !list.length;
+  const invalid = list.some((ex) => ex.startKg && !/^\d{1,3}(\.\d{1,2})?$/.test(ex.startKg));
+  const disabled = !title.trim() || !list.length || invalid;
   return (
     <Page
       title="Routine editor"
@@ -303,6 +323,28 @@ export function Routine({ route, navigation: n }) {
               )}
             </View>
           ))}
+          <View style={line}>
+            <Label style={{ flex: 1 }}>Starting load (kg)</Label>
+            <TextInput
+              value={ex.startKg || ''}
+              keyboardType="decimal-pad"
+              accessibilityLabel={'Starting weight ' + (i + 1)}
+              maxLength={6}
+              placeholder="Last load"
+              placeholderTextColor={t.textSecondary}
+              onChangeText={(v) =>
+                set(list.map((a, j) => (i === j ? { ...a, startKg: v.replace(',', '.') } : a)))
+              }
+              style={{
+                color: t.textPrimary,
+                backgroundColor: t.glassLight,
+                padding: 12,
+                borderRadius: 12,
+                width: 105,
+                textAlign: 'center',
+              }}
+            />
+          </View>
           {i > 0 && (
             <Button
               onPress={() => {
@@ -317,7 +359,8 @@ export function Routine({ route, navigation: n }) {
           )}
         </View>
       ))}
-      <Button icon="add" onPress={() => pick(true)}>
+      {invalid && <Label>Use a load of 0–999.99 kg or leave it blank.</Label>}
+      <Button icon="add" disabled={list.length >= 30} onPress={() => pick(true)}>
         Add exercise
       </Button>
       <Button

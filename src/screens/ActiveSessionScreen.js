@@ -1,3 +1,5 @@
+import { localize } from '../training/language';
+import * as Speech from 'expo-speech';
 import SetSheet from '../training/SetSheet';
 import { useOnboarding } from '../context/OnboardingContext';
 import { lookup } from '../services/exerciseDbService';
@@ -32,7 +34,7 @@ function elapsed(s, now) {
 }
 export default function ActiveSessionScreen({ navigation: n, route }) {
   const { theme: t } = useTheme(),
-    { logs, logWorkout } = useWorkoutLog();
+    { logs, logWorkout, setLive } = useWorkoutLog();
   const [wheel, selectWheel] = useState(null);
   const { prefs } = useOnboarding();
   const key = useLocalKey('session');
@@ -100,6 +102,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
     };
   }, []);
   useEffect(() => {
+    if (session && !finished.current) setLive(session);
     if (!finished.current && session)
       Storage.setItem(key, JSON.stringify(session)).catch(() => error(true));
   }, [session]);
@@ -109,6 +112,18 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
       return () => clearTimeout(id);
     }
   }, [recordNote]);
+  useEffect(() => {
+    if (!session?.restEnd || !prefs.sound || !session.running) return;
+    const delay = session.restEnd - Date.now();
+    if (delay <= 0) return;
+    const alarm = setTimeout(() => {
+      if (AppState.currentState === 'active' && !finished.current)
+        Speech.speak(localize(prefs.language, 'Rest complete'), {
+          language: { hi: 'hi-IN', es: 'es-ES' }[prefs.language] || 'en-US',
+        });
+    }, delay);
+    return () => clearTimeout(alarm);
+  }, [session?.restEnd, session?.running, prefs.sound, prefs.language]);
   if (!session)
     return (
       <Page title="Workout" back={() => n.goBack()}>
@@ -204,6 +219,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
       finished.current = false;
       return;
     }
+    setLive(null);
     Storage.removeItem(key).catch(() => error(true));
     n.replace('WorkoutSuccess', { entry: saved });
   }
@@ -286,6 +302,7 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
                   text: 'Discard',
                   style: 'destructive',
                   onPress: async () => {
+                    setLive(null);
                     await Storage.removeItem(key);
                     n.goBack();
                   },

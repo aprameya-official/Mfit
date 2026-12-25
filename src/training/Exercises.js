@@ -24,6 +24,15 @@ function useFavorites() {
 export function Exercises({ navigation: n }) {
   const { theme: t } = useTheme(),
     [stars, toggle] = useFavorites();
+  const { logs } = useWorkoutLog();
+  const [sort, order] = useState('Default');
+  const [place, where] = useState('All gyms');
+  const frequent = useMemo(() => {
+    const map = new Map();
+    for (const l of logs)
+      for (const ex of l.exercisesList || []) map.set(ex.name, (map.get(ex.name) || 0) + 1);
+    return map;
+  }, [logs]);
   const [mode, setMode] = useState('Muscle'),
     [group, select] = useState(''),
     [q, type] = useState(''),
@@ -33,13 +42,33 @@ export function Exercises({ navigation: n }) {
   const key = mode === 'Muscle' ? 'target' : 'equipment';
   const items = useMemo(
     () =>
-      search(q, only ? videos : catalog).filter(
-        (e) =>
-          (!favorites || stars.includes(e.id)) &&
-          (level === 'All levels' || e.level === level) &&
-          (mode !== 'Cardio' || e.target === 'cardio' || e.category === 'cardio'),
-      ),
-    [q, only, level, favorites, mode, stars],
+      search(q, only ? videos : catalog)
+        .filter(
+          (e) =>
+            (place === 'All gyms' ||
+              e.equipment
+                .split(', ')
+                .every((k) =>
+                  (
+                    ({
+                      Bodyweight: ['bodyweight', 'body only', 'none (bodyweight exercise)'],
+                      'Home gym': ['bodyweight', 'body only', 'dumbbell', 'bands', 'bench'],
+                      'Small gym': ['bodyweight', 'body only', 'barbell', 'dumbbell', 'bench', 'cable'],
+                    })[place] || []
+                  ).includes(k),
+                )) &&
+            (!favorites || stars.includes(e.id)) &&
+            (level === 'All levels' || e.level === level) &&
+            (mode !== 'Cardio' || e.target === 'cardio' || e.category === 'cardio'),
+        )
+        .sort((a, b) =>
+          sort === 'A–Z'
+            ? a.name.localeCompare(b.name)
+            : sort === 'Most used'
+              ? (frequent.get(b.name) || 0) - (frequent.get(a.name) || 0)
+              : 0,
+        ),
+    [q, only, level, favorites, mode, stars, sort, frequent, place],
   );
   const groups = {};
   for (const e of items) for (const field of new Set(e[key].split(', '))) (groups[field] ??= []).push(e);
@@ -89,19 +118,35 @@ export function Exercises({ navigation: n }) {
             </Button>
           ))}
         </View>
-        <View style={line}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
           <Button icon="videocam" active={only} onPress={() => video(!only)}>
             {only ? 'Videos only' : 'All guides'}
           </Button>
           <Button
             onPress={() => {
-              const levels = ['All levels', 'beginner', 'intermediate', 'advanced'];
-              setLevel(levels[(levels.indexOf(level) + 1) % 4]);
+              const levels = ['All levels', 'beginner', 'intermediate', 'advanced', 'expert'];
+              setLevel(levels[(levels.indexOf(level) + 1) % levels.length]);
             }}
           >
             {level + '  ↻'}
           </Button>
-        </View>
+          <Button
+            active={place !== 'All gyms'}
+            onPress={() => {
+              const places = ['All gyms', 'Bodyweight', 'Home gym', 'Small gym'];
+              where(places[(places.indexOf(place) + 1) % places.length]);
+            }}
+          >
+            {place}
+          </Button>
+          <Button
+            icon="swap-vertical"
+            active={sort !== 'Default'}
+            onPress={() => order(sort === 'Default' ? 'A–Z' : sort === 'A–Z' ? 'Most used' : 'Default')}
+          >
+            {sort}
+          </Button>
+        </ScrollView>
         <Label muted size={12}>
           {(group ? groups[group] || [] : items).length} exercises · {videos.length} offline demos
         </Label>
@@ -248,7 +293,8 @@ function Demo({ item }) {
 export function Detail({ navigation: n, route }) {
   const ex = route.params.exercise,
     item = lookup(ex.name) || ex.exerciseDbData || ex.details || {};
-  const [alt, switchDemo] = useState(false);
+  const { prefs } = useOnboarding();
+  const [alt, switchDemo] = useState(!!(item.alternate && prefs.human));
   const { logs } = useWorkoutLog(),
     past = history(logs, ex.name);
   const [stars, toggle] = useFavorites(),

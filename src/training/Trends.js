@@ -33,7 +33,17 @@ export default function Trends({ navigation: n }) {
       value: Math.round(
         sessions.reduce(
           (s, l) =>
-            s + Number(l[{ Volume: 'weightLifted', Reps: 'reps', Minutes: 'durationMin' }[metric]] || 0),
+            s +
+            Number(
+              l[
+                {
+                  Volume: 'weightLifted',
+                  Reps: 'reps',
+                  Minutes: 'durationMin',
+                  Calories: 'caloriesBurned',
+                }[metric]
+              ] || 0,
+            ),
           0,
         ),
       ),
@@ -89,10 +99,10 @@ export default function Trends({ navigation: n }) {
           ))}
         </View>
         <View style={{ ...line, gap: 4 }}>
-          {['Volume', 'Reps', 'Minutes'].map((m) => (
+          {['Volume', 'Reps', 'Minutes', 'Calories'].map((m) => (
             <Button
               key={m}
-              style={{ flex: 1, paddingHorizontal: 2 }}
+              style={{ flexGrow: 1, paddingHorizontal: 4 }}
               active={m === metric}
               onPress={() => change(m)}
             >
@@ -101,6 +111,12 @@ export default function Trends({ navigation: n }) {
           ))}
         </View>
       </View>
+      <Button icon="sparkles-outline" onPress={() => n.navigate('Coach')}>
+        Training review & coaching
+      </Button>
+      <Button icon="calendar-outline" onPress={() => n.navigate('Journal')}>
+        Calendar & measurements
+      </Button>
       <Button icon="body" onPress={() => n.navigate('Recovery')}>
         Muscle recovery & distribution
       </Button>
@@ -163,6 +179,9 @@ export default function Trends({ navigation: n }) {
           </Pressable>
           {expanded === l.id && (
             <>
+              <Button icon="share-outline" onPress={() => n.navigate('ConnectedDevices', { id: l.id })}>
+                Export workout
+              </Button>
               {l.exercisesList?.map((e, i) => (
                 <View key={i}>
                   <Label>{e.name}</Label>

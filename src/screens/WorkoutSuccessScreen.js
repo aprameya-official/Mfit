@@ -32,6 +32,9 @@ export default function Success({ route, navigation: n }) {
         </Label>
       </Reveal>
       <Recap entry={e} />
+      <Button icon="share-outline" onPress={() => n.navigate('ConnectedDevices', { id: e.id })}>
+        Export workout
+      </Button>
       {e.exercisesList.map((x, i) => (
         <Reveal
           key={i}

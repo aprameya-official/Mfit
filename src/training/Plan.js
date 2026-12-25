@@ -1,3 +1,5 @@
+import { useCompanion } from '../services/companion';
+import { nextPlan } from '../utils/companion';
 import React, { useState, useCallback } from 'react';
 import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -9,13 +11,14 @@ import { useLocalKey } from '../context/local';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useWorkoutLog } from '../context/WorkoutLogContext';
 import { useFoodLog } from '../context/FoodLogContext';
-import { dayKey, plan, history } from '../utils/training';
+import { dayKey, history } from '../utils/training';
 import { Page, Label, Button, Row, Reveal, line } from './ui';
 export function Plan({ navigation: n }) {
   const { theme: t } = useTheme(),
     { prefs, updatePrefs } = useOnboarding(),
     { logs, calculateStreak } = useWorkoutLog();
   const { getDailyTotals, getWaterForDate } = useFoodLog();
+  const [selected, choose] = useState(null);
   const key = useLocalKey('session');
   const [draft, setDraft] = useState(null),
     [today, setToday] = useState(dayKey());
@@ -33,13 +36,10 @@ export function Plan({ navigation: n }) {
       };
     }, [key]),
   );
-  const provided = prefs.generatedPlan?.workoutPlan?.filter((d) => d.exercises?.length);
-  const days = provided?.length && !prefs.localPlan ? provided : plan(prefs);
-  const [selected, choose] = useState(null);
-  const last = logs.find(
-    (l) => (!prefs.resetAt || l.id > prefs.resetAt) && days.some((d) => d.title === l.workoutName),
-  );
-  const next = (days.findIndex((d) => d.title === last?.workoutName) + 1) % days.length;
+  useCompanion();
+  const { days, next } = nextPlan(prefs, logs);
+
+  React.useEffect(() => choose(null), [prefs.resetAt, prefs.generatedPlanDate]);
   const index = selected != null && selected < days.length ? selected : next;
   const day = days[index];
   const completed = logs.some((l) => l.date === today && l.workoutName === day.title);

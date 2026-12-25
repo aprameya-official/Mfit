@@ -1,38 +1,181 @@
-import React, { useMemo } from 'react';
-import CustomText from '../components/CustomText';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../theme/colors';
+import React, { useState } from 'react';
+import { View, Linking, Platform } from 'react-native';
+import { Label, Button, Page } from '../training/ui';
+import { useWorkoutLog } from '../context/WorkoutLogContext';
+import { useOnboarding } from '../context/OnboardingContext';
 import { useTheme } from '../context/ThemeContext';
+import { apple } from '../services/companion';
+import { workoutTimes } from '../utils/companion';
+import { exportActivity, postActivity, hasStrava } from '../services/activity';
+import { confirmAction } from '../training/confirm';
+import { useLocalKey } from '../context/local';
+import Storage from '@react-native-async-storage/async-storage';
 
-export default function ConnectedDevicesScreen({ navigation }) {
-    const { theme } = useTheme();
-    const styles = useMemo(() => getStyles(theme), [theme]);
-    return (
-        <View style={styles.container}>
-            <SafeAreaView style={{ flex: 1 }}>
-                <View style={styles.header}>
-                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-                        <Ionicons name="chevron-back" size={22} color={theme.textPrimary} />
-                    </TouchableOpacity>
-                    <CustomText style={styles.headerTitle}>Connected Devices</CustomText>
-                    <View style={{ width: 40 }} />
-                </View>
-                <View style={styles.content}>
-                    <Ionicons name="watch-outline" size={64} color={theme.textTertiary} />
-                    <CustomText style={styles.message}>Device integration coming soon.</CustomText>
-                </View>
-            </SafeAreaView>
+export default function Connections({ navigation: n, route }) {
+  const { logs } = useWorkoutLog(),
+    { prefs, updatePrefs } = useOnboarding(),
+    { theme: t } = useTheme();
+  const [index, choose] = useState(
+    Math.max(
+      0,
+      logs.findIndex((e) => e.id === route.params?.id),
+    ),
+  );
+  const [message, say] = useState(''),
+    [busy, set] = useState(false);
+  const entry = logs[index],
+    prefix = useLocalKey('exports/');
+  async function run(action) {
+    if (!entry || busy) return;
+    set(true);
+    say('');
+    try {
+      const key = prefix + action + '/' + entry.id;
+      if (action !== 'File' && (await Storage.getItem(key))) {
+        say('Already exported to ' + action + '.');
+        return;
+      }
+      if (action === 'File') {
+        await exportActivity(entry);
+        return;
+      }
+      const { start, seconds } = workoutTimes(entry);
+      const ok =
+        action === 'Strava'
+          ? await postActivity(entry)
+          : await apple.saveWorkout(start, seconds, entry.id);
+      if (!ok) {
+        say('Export canceled.');
+        return;
+      }
+      await Storage.setItem(key, 'true');
+      say('Saved to ' + action + '.');
+    } catch {
+      say('Could not confirm the export. Check the destination and permissions before trying again.');
+    } finally {
+      set(false);
+    }
+  }
+  const card = { padding: 16, borderRadius: 20, gap: 12, backgroundColor: t.surface };
+  return (
+    <Page title="Connections" back={() => n.goBack()}>
+      {apple && (
+        <View style={card}>
+          <Label bold size={18}>
+            Workout previews
+          </Label>
+          <Label muted>
+            Show the next session and active set count on this device or your paired watch. Previews can
+            be visible to others.
+          </Label>
+          {['widget', 'watch'].map((k) => (
+            <Button
+              key={k}
+              active={!!prefs[k]}
+              icon={k === 'widget' ? 'grid-outline' : 'watch-outline'}
+              onPress={() => updatePrefs({ [k]: !prefs[k] })}
+            >
+              {(k === 'watch' ? 'Apple Watch' : 'Today widget') + (prefs[k] ? ' · On' : ' · Off')}
+            </Button>
+          ))}
+          <Label muted>
+            Add MFIT Today from your home screen or open MFIT on your paired watch. Watch rest timers run
+            independently.
+          </Label>
         </View>
-    );
+      )}
+      <View style={card}>
+        <Label bold size={18}>
+          Export a workout
+        </Label>
+        {!entry ? (
+          <Label muted>Finish a workout to export it here.</Label>
+        ) : (
+          <>
+            <Label bold>{entry.workoutName}</Label>
+            <Label muted>
+              {entry.date} · {entry.durationMin} min · {entry.totalSets || 0}{' '}
+              {entry.totalSets === 1 ? 'set' : 'sets'}
+            </Label>
+            {logs.length > 1 && (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Button
+                  disabled={busy || !index}
+                  onPress={() => {
+                    choose(index - 1);
+                    say('');
+                  }}
+                >
+                  Newer
+                </Button>
+                <Button
+                  disabled={busy || index === logs.length - 1}
+                  onPress={() => {
+                    choose(index + 1);
+                    say('');
+                  }}
+                >
+                  Older
+                </Button>
+              </View>
+            )}
+            {apple && (
+              <Button
+                disabled={busy}
+                icon="heart"
+                onPress={() =>
+                  confirmAction(
+                    'Save to Apple Health?',
+                    'Write the start time and active duration as strength training.',
+                    [{ text: 'Cancel' }, { text: 'Save', onPress: () => run('Apple Health') }],
+                  )
+                }
+              >
+                Save to Apple Health
+              </Button>
+            )}
+            {hasStrava && (
+              <Button
+                disabled={busy}
+                onPress={() =>
+                  confirmAction(
+                    'Post to Strava?',
+                    'Share start time and duration as weight training with the visibility set in Strava.',
+                    [{ text: 'Cancel' }, { text: 'Authorize', onPress: () => run('Strava') }],
+                  )
+                }
+              >
+                Post to Strava
+              </Button>
+            )}
+            <Button primary disabled={busy} icon="download-outline" onPress={() => run('File')}>
+              Export TCX file
+            </Button>
+            <Label muted>
+              Includes time, duration and logged calories. No GPS or heart rate. Import support varies by
+              service.
+            </Label>
+          </>
+        )}
+        {!!(busy || message) && (
+          <Label accessibilityLiveRegion="polite">{busy ? 'Exporting…' : message}</Label>
+        )}
+      </View>
+      {!hasStrava && (
+        <Button
+          icon="open-outline"
+          onPress={() =>
+            Linking.openURL('https://www.strava.com/upload/manual').catch(() =>
+              say('Could not open Strava.'),
+            )
+          }
+        >
+          Log manually on Strava
+        </Button>
+      )}
+      {Platform.OS === 'ios' && !apple && (
+        <Label muted>Health, Watch and widgets require an MFIT native build.</Label>
+      )}
+    </Page>
+  );
 }
-
-const getStyles = (theme) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.background },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 48 },
-    backBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.glass, borderWidth: 1, borderColor: theme.border, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { color: theme.textPrimary, fontSize: 16, fontWeight: '700' },
-    content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-    message: { color: theme.textSecondary, fontSize: 16, marginTop: 16, textAlign: 'center' }
-});

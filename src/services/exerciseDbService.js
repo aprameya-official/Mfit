@@ -91,10 +91,11 @@ function prescribe(item, sets = 3, reps = 10, rest = 60) {
     rest,
   };
 }
-async function generateFastWorkout(minutes, focus, location, difficulty) {
+async function generateFastWorkout(minutes, focus, location, difficulty, gear = []) {
   if (!focus || !Number.isFinite(minutes) || minutes < 5 || minutes > 120) return null;
   const requested = focus.split(',').map((m) => aliases[m] || m);
   const equipment = {
+    'Custom equipment': Array.isArray(gear) ? gear : [],
     'No equipment': ['bodyweight'],
     'Home Gym': ['bodyweight', 'dumbbell'],
     'Small Gym': ['barbell', 'dumbbell', 'bodyweight', 'bench'],

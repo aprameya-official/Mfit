@@ -1,3 +1,4 @@
+import SocialLogin from '../components/SocialLogin';
 import { useTheme } from '../context/ThemeContext';
 import React, { useState, useMemo } from 'react';
 import CustomText from '../components/CustomText';
@@ -196,21 +197,7 @@ export default function SignUpScreen({ navigation }) {
                             <GreenButton label="CREATE ACCOUNT" onPress={handleSignUp} />
                         )}
 
-                        <View style={styles.separator}>
-                            <View style={styles.line} />
-                            <CustomText style={styles.separatorText}>OR CONTINUE WITH</CustomText>
-                            <View style={styles.line} />
-                        </View>
-
-                        <View style={styles.socialRow}>
-                            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.7}>
-                                <Ionicons name="logo-google" size={24} color={theme.textPrimary} />
-                            </TouchableOpacity>
-                            <View style={{ width: 16 }} />
-                            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.7}>
-                                <Ionicons name="logo-apple" size={24} color={theme.textPrimary} />
-                            </TouchableOpacity>
-                        </View>
+                        <SocialLogin />
                     </View>
 
                     <TouchableOpacity

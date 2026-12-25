@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, TextInput } from 'react-native';
 import Body from 'react-native-body-highlighter';
 import Svg, { Polygon, Line } from 'react-native-svg';
 import { Label, Page, Button, line, Reveal } from './ui';
@@ -48,12 +48,17 @@ export default function Recovery({ navigation: n }) {
     { prefs, updatePrefs } = useOnboarding(),
     { theme: t } = useTheme();
   const [filter, select] = useState('All'),
-    [range, change] = useState(7);
+    [range, change] = useState(7),
+    [period, move] = useState(0),
+    [metric, choose] = useState('Sets');
   const today = dayKey(),
     checks = prefs.recovery?.date === today ? prefs.recovery.values : {};
+  const end = offset(today, -period * range),
+    start = offset(end, 1 - range);
   const groups = Object.entries(regions).map(([name, keys]) => {
     let date = null,
-      count = 0;
+      count = 0,
+      weekly = 0;
     for (const l of logs)
       for (const ex of l.exercisesList || []) {
         const muscles = [ex.muscleGroup, ...(ex.targetMuscles || [])].filter(Boolean);
@@ -61,9 +66,16 @@ export default function Recovery({ navigation: n }) {
         const reps = Array.isArray(ex.sets) ? ex.sets.filter((r) => r.kind !== 'Warm-up').length : 0;
         if (!reps) continue;
         date = date || l.date;
-        if (l.date >= offset(today, 1 - range)) count += reps;
+        if (l.date >= offset(today, -6) && l.date <= today) weekly += reps;
+        if (l.date >= start && l.date <= end)
+          count +=
+            metric === 'Sets'
+              ? reps
+              : ex.sets
+                  .filter((r) => r.kind !== 'Warm-up')
+                  .reduce((sum, r) => sum + Number(r.weight || 0) * Number(r.reps || 0), 0);
       }
-    return { name, count, date, status: checks[name] };
+    return { name, weekly, count: Math.round(count * 10) / 10, date, status: checks[name] };
   });
   const shown = groups.filter((g) => filter === 'All' || states[g.status] === filter);
   const counts = Object.values(splits).map((names) =>
@@ -136,8 +148,34 @@ export default function Recovery({ navigation: n }) {
       </Label>
       <View style={line}>
         {[7, 30, 365].map((r) => (
-          <Button key={r} active={r === range} onPress={() => change(r)}>
+          <Button
+            key={r}
+            active={r === range}
+            onPress={() => {
+              change(r);
+              move(0);
+            }}
+          >
             {r + ' days'}
+          </Button>
+        ))}
+      </View>
+      <View style={line}>
+        <Button icon="chevron-back" label="Earlier period" onPress={() => move(period + 1)} />
+        <Label style={{ flex: 1, textAlign: 'center' }} size={12}>
+          {start} – {end}
+        </Label>
+        <Button
+          icon="chevron-forward"
+          label="Later period"
+          disabled={!period}
+          onPress={() => move(period - 1)}
+        />
+      </View>
+      <View style={line}>
+        {['Sets', 'Volume (kg)'].map((x) => (
+          <Button key={x} active={metric === x} onPress={() => choose(x)}>
+            {x}
           </Button>
         ))}
       </View>
@@ -171,7 +209,7 @@ export default function Recovery({ navigation: n }) {
         </View>
         <Label bold>Legs · {counts[2]}</Label>
       </Reveal>
-      <Label muted>Working sets per muscle. A compound exercise can train more than one muscle.</Label>
+      <Label muted>{metric} per muscle. A compound exercise can train more than one muscle.</Label>
       {groups.map((g) => (
         <View key={g.name} style={{ gap: 6 }}>
           <Label>
@@ -187,6 +225,61 @@ export default function Recovery({ navigation: n }) {
           />
         </View>
       ))}
+      <Label bold size={20}>
+        Weekly muscle targets
+      </Label>
+      <Label muted>
+        Set your own working set goals for the last 7 days. Leave blank to remove a target.
+      </Label>
+      {groups.map((g) => {
+        const goal = prefs.muscleGoals?.[g.name] || '';
+        return (
+          <View key={g.name} style={{ gap: 5 }}>
+            <View style={line}>
+              <Label bold style={{ flex: 1 }}>
+                {g.name}
+              </Label>
+              <Label muted>{g.weekly} /</Label>
+              <TextInput
+                accessibilityLabel={g.name + ' weekly sets'}
+                value={goal}
+                maxLength={3}
+                placeholder="—"
+                placeholderTextColor={t.textSecondary}
+                keyboardType="number-pad"
+                onChangeText={(v) =>
+                  updatePrefs({
+                    muscleGoals: {
+                      ...prefs.muscleGoals,
+                      [g.name]: v.replace(/[^0-9]/g, '').replace(/^0+/, ''),
+                    },
+                  })
+                }
+                style={{
+                  width: 64,
+                  height: 44,
+                  borderRadius: 12,
+                  backgroundColor: t.surface,
+                  color: t.textPrimary,
+                  textAlign: 'center',
+                }}
+              />
+            </View>
+            {!!goal && (
+              <View style={{ height: 5, borderRadius: 5, backgroundColor: t.surface }}>
+                <View
+                  style={{
+                    height: 5,
+                    borderRadius: 5,
+                    backgroundColor: t.primary,
+                    width: Math.min(100, (g.weekly / Number(goal)) * 100) + '%',
+                  }}
+                />
+              </View>
+            )}
+          </View>
+        );
+      })}
     </Page>
   );
 }

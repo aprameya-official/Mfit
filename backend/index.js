@@ -77,3 +77,25 @@ exports.planner = onRequest(
     }
   },
 );
+
+const strava = require('./strava');
+const stravaSecret = defineSecret('STRAVA_CLIENT_SECRET');
+const stravaId = require('firebase-functions/params').defineString('STRAVA_CLIENT_ID');
+exports.strava = onRequest(
+  { secrets: [stravaSecret], maxInstances: 2, timeoutSeconds: 35 },
+  async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('Referrer-Policy', 'no-referrer');
+    if (req.method === 'GET') {
+      const url = strava.callback(req.query);
+      return url ? res.redirect(302, url) : res.sendStatus(400);
+    }
+    if (req.method !== 'POST' || !req.is('application/json') || req.rawBody.length > 1024)
+      return res.sendStatus(400);
+    try {
+      return res.sendStatus(await strava.create(req.body, stravaId.value(), stravaSecret.value()));
+    } catch {
+      return res.sendStatus(502);
+    }
+  },
+);

@@ -14,7 +14,13 @@ function exportPlan(days) {
   });
 }
 function importPlan(str, stamp) {
-  const { mfit, days } = JSON.parse(str);
+  const { mfit, days } = JSON.parse(
+    str
+      .trim()
+      .replace(/^Train with me on MFIT\.[^\n]+\s*/, '')
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, ''),
+  );
   if (mfit !== 1 || !Array.isArray(days) || days.length < 1 || days.length > 7)
     throw Error('Invalid plan');
   return days.map((d, i) => {
@@ -45,7 +51,8 @@ function importPlan(str, stamp) {
           !parseInt(reps)
         )
           throw Error('Invalid exercise');
-        return prescribe(lookup(name), sets, reps, rest);
+        const item = prescribe(lookup(name), sets, reps, rest);
+        return { ...item, reps };
       }),
     };
   });

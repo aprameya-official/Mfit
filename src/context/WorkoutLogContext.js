@@ -1,3 +1,4 @@
+import { mergeWorkouts } from '../utils/mergeLogs';
 import { dayKey } from '../utils/training';
 import { useLocalKey } from './local';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -8,6 +9,7 @@ const WorkoutLogContext = createContext();
 export function WorkoutLogProvider({ children }) {
   const STORAGE_KEY = useLocalKey('@workout_logs');
 
+  const [live, setLive] = useState(null);
   const [logs, setLogs] = useState([]);
 
   // Load logs from AsyncStorage on mount
@@ -48,7 +50,9 @@ export function WorkoutLogProvider({ children }) {
         muscleGroups: entry.muscleGroups || [],
         ...entry,
       };
-      const updated = [newEntry, ...logs.filter((l) => l.id !== newEntry.id)];
+      const updated = logs.some((l) => l.id === newEntry.id)
+        ? logs.map((l) => (l.id === newEntry.id ? newEntry : l))
+        : [newEntry, ...logs];
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       setLogs(updated);
       return newEntry;
@@ -216,7 +220,18 @@ export function WorkoutLogProvider({ children }) {
     <WorkoutLogContext.Provider
       value={{
         logs,
+        live,
+        setLive,
         logWorkout,
+        importGuest: async () => {
+          const raw = await AsyncStorage.getItem('@mfit/local-guest/@workout_logs');
+          const merged = mergeWorkouts(logs, JSON.parse(raw) || []);
+          if (merged.length > logs.length) {
+            await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            setLogs(merged);
+          }
+          return merged.length - logs.length;
+        },
         removeWorkout: (id) => {
           const next = logs.filter((l) => l.id !== id);
           setLogs(next);

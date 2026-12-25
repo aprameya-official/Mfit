@@ -68,7 +68,12 @@ export function OnboardingProvider({ children }) {
       try {
         const local = await AsyncStorage.getItem(STORAGE_KEY);
         if (local) data = JSON.parse(local);
-        else if (uid) data = (await getDoc(doc(db, 'users', uid))).data() || {};
+        else if (uid) {
+          const remote = (await getDoc(doc(db, 'users', uid))).data() || {};
+          // Device visibility must always be chosen locally.
+          const { watch, widget, reminderDays, reminderHour, reminderMinute, ...shared } = remote;
+          data = shared;
+        }
       } catch {
         console.warn('Could not load preferences');
       }
@@ -88,7 +93,8 @@ export function OnboardingProvider({ children }) {
       console.warn('Cannot save preferences'),
     );
     if (uid && auth.currentUser?.uid === uid) {
-      const { onboardingCompleted, reminderHour, reminderMinute, ...data } = prefs;
+      const { watch, widget, reminderDays, onboardingCompleted, reminderHour, reminderMinute, ...data } =
+        prefs;
       setDoc(doc(db, 'users', uid), sanitizeForFirestore(data), { merge: true }).catch(() =>
         console.warn('Cannot sync preferences'),
       );

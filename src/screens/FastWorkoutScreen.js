@@ -12,7 +12,7 @@ const { width } = Dimensions.get('window');
 
 const DURATIONS = ['30 min', '40 min', '50 min', '60 min', 'Custom'];
 const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'];
-const LOCATIONS = ['Large Gym', 'Small Gym', 'Home Gym', 'No equipment'];
+const LOCATIONS = ['Large Gym', 'Small Gym', 'Home Gym', 'No equipment','Custom equipment'];
 
 const MUSCLES = [
     { id: 'chest', label: 'Chest', slug: 'chest', side: 'front' },
@@ -91,6 +91,7 @@ export default function FastWorkoutScreen({ navigation }) {
     const [duration, setDuration] = useState('40 min');
     const [customDuration, setCustomDuration] = useState('45');
     const [difficulty, setDifficulty] = useState('Intermediate');
+    const [gear,setGear]=useState(['bodyweight']);
     const [location, setLocation] = useState('Small Gym');
     
     const [isFullBody, setIsFullBody] = useState(false);
@@ -132,7 +133,7 @@ export default function FastWorkoutScreen({ navigation }) {
         // Use muscle areas
         const focus = isFullBody ? 'full' : selectedMuscles.join(',');
         
-        const workout = await generateFastWorkout(durationMin, focus,location,difficulty);
+        const workout = await generateFastWorkout(durationMin, focus,location,difficulty,gear);
         setIsGenerating(false);
         
         if (workout) {
@@ -221,6 +222,9 @@ export default function FastWorkoutScreen({ navigation }) {
                         ))}
                     </View>
 
+                    {location==='Custom equipment'&&<View style={[styles.gridContainer,{marginBottom:24}]}>
+                    {['bodyweight','dumbbell','bench','barbell','cable','machine','plate','ball','dipBars','pullupBar','ezBar','incline bench'].map(g=><TouchableOpacity key={g} accessibilityRole="checkbox" accessibilityState={{checked:gear.includes(g)}} onPress={()=>setGear(gear.includes(g)?gear.filter(x=>x!==g):[...gear,g])} style={[styles.gridItem,gear.includes(g)&&styles.gridItemActive]}><CustomText style={[styles.gridItemText,gear.includes(g)&&styles.gridItemTextActive]}>{({dipBars:'Dip bars',pullupBar:'Pull-up bar',ezBar:'EZ bar'})[g]||g[0].toUpperCase()+g.slice(1)}</CustomText></TouchableOpacity>)}
+                    </View>}
                     {/* MUSCLE FOCUS (Expands/Scrolls) */}
                     <View style={styles.muscleHeader}>
                         <CustomText style={styles.sectionTitleMuscle}>MUSCLE FOCUS</CustomText>

@@ -1,3 +1,7 @@
+import { useWords } from '../training/language';
+import Rotation from '../training/Rotation';
+import Coach from '../training/Coach';
+import Journal from '../training/Journal';
 import Exchange from '../training/Exchange';
 import Ready from '../training/Ready';
 import Recovery from '../training/Recovery';
@@ -93,6 +97,7 @@ const tabConfig = {
 };
 
 function DashboardTabs() {
+  const tr = useWords();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   return (
@@ -116,10 +121,10 @@ function DashboardTabs() {
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       })}
     >
-      <Tab.Screen name="Home" component={Plan} options={{ title: 'My plan' }} />
-      <Tab.Screen name="Progress" component={Trends} />
-      <Tab.Screen name="Exercises" component={Exercises} />
-      <Tab.Screen name="Account" component={ProfileScreen} options={{ title: 'Profile' }} />
+      <Tab.Screen name="Home" component={Plan} options={{ title: tr('My plan') }} />
+      <Tab.Screen name="Progress" component={Trends} options={{ title: tr('Progress') }} />
+      <Tab.Screen name="Exercises" component={Exercises} options={{ title: tr('Exercises') }} />
+      <Tab.Screen name="Account" component={ProfileScreen} options={{ title: tr('Profile') }} />
     </Tab.Navigator>
   );
 }
@@ -200,6 +205,9 @@ function AppStack() {
     >
       <AppStackNav.Screen name="Dashboard" component={DashboardTabs} />
       <AppStackNav.Screen name="Exchange" component={Exchange} />
+      <AppStackNav.Screen name="Rotation" component={Rotation} />
+      <AppStackNav.Screen name="Coach" component={Coach} />
+      <AppStackNav.Screen name="Journal" component={Journal} />
       <AppStackNav.Screen name="Recovery" component={Recovery} />
       <AppStackNav.Screen name="Targets" component={Targets} />
       <AppStackNav.Screen

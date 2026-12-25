@@ -1183,3 +1183,13 @@ RULES:
     }
     throw lastError || new Error('Failed to analyze physique image');
 }
+
+export async function askCoach(question, summary) {
+    const text = 'Summarize only the supplied training totals and answer a question about them. Current and previous are consecutive 7-day periods. Give no medical, nutrition or injury advice, exercise prescriptions or lifting loads. Use at most 100 words. Return JSON {"answer":"..."}. Data: ' + JSON.stringify(summary) + ' Question: ' + question.slice(0,400);
+    const response = await callPlanner({method:'POST',body:JSON.stringify({contents:[{parts:[{text}]}]})});
+    if (!response.ok) throw Error('Unavailable');
+    const data = await response.json();
+    const result = JSON.parse(data.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''));
+    if (typeof result.answer !== 'string') throw Error('Invalid response');
+    return result.answer.slice(0,1200);
+}

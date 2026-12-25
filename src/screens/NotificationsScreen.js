@@ -1,3 +1,5 @@
+import { replaceSchedule } from '../utils/reminders';
+import { useWords } from '../training/language';
 import React, { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { Page, Label, Button, line } from '../training/ui';
@@ -6,6 +8,8 @@ import Storage from '@react-native-async-storage/async-storage';
 import { useOnboarding } from '../context/OnboardingContext';
 export default function NotificationsScreen({ navigation: n }) {
   const { prefs, updatePrefs } = useOnboarding();
+  const translate = useWords();
+  const [days, choose] = useState(prefs.reminderDays || [2, 3, 4, 5, 6, 7, 1]);
   const key = useLocalKey('reminder');
   const [hour, set] = useState(prefs.reminderHour ?? 8),
     [minute, setMinute] = useState(prefs.reminderMinute ?? 0),
@@ -27,16 +31,16 @@ export default function NotificationsScreen({ navigation: n }) {
             'Allow notifications for MFIT in device settings.',
           );
       }
-      const old = await Storage.getItem(key);
-      if (old) await api.cancelScheduledNotificationAsync(old);
-      if (on) {
-        const id = await api.scheduleNotificationAsync({
-          content: { title: 'MFIT', body: 'Ready to train? Open your next workout.' },
-          trigger: { type: api.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: 'training' },
-        });
-        await Storage.setItem(key, id);
-      } else await Storage.removeItem(key);
-      updatePrefs({ reminderHour: hour, reminderMinute: minute });
+      await replaceSchedule(
+        Storage,
+        key,
+        api,
+        on ? days : [],
+        hour,
+        minute,
+        translate('Ready to train? Open your next workout.'),
+      );
+      updatePrefs({ reminderDays: days, reminderHour: hour, reminderMinute: minute });
       Alert.alert(on ? 'Reminder scheduled' : 'Reminder removed');
       n.goBack();
     } catch {
@@ -51,7 +55,23 @@ export default function NotificationsScreen({ navigation: n }) {
         <Label>Set reminders in the iOS or Android app.</Label>
       ) : (
         <>
-          <Label muted>Daily reminder on this device, in local time</Label>
+          <Label muted>Training days · local device time</Label>
+          <View style={{ ...line, flexWrap: 'wrap', gap: 6 }}>
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, i) => {
+              const day = ((i + 1) % 7) + 1;
+              return (
+                <Button
+                  key={day}
+                  active={days.includes(day)}
+                  onPress={() =>
+                    choose(days.includes(day) ? days.filter((d) => d !== day) : [...days, day])
+                  }
+                >
+                  {label}
+                </Button>
+              );
+            })}
+          </View>
           <Label size={42} bold>
             {String(hour).padStart(2, '0')}:{String(minute).padStart(2, '0')}
           </Label>
@@ -69,7 +89,7 @@ export default function NotificationsScreen({ navigation: n }) {
               <Button label={'Later ' + name} icon="add" onPress={() => fn((v + step) % max)} />
             </View>
           ))}
-          <Button primary disabled={busy} onPress={() => schedule(true)}>
+          <Button primary disabled={busy || !days.length} onPress={() => schedule(true)}>
             Set reminder
           </Button>
           <Button disabled={busy} onPress={() => schedule(false)}>

@@ -13,14 +13,25 @@
       "backgroundColor": "#061619"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aprameya.mfit",
+      "infoPlist": {
+        "NSHealthUpdateUsageDescription": "Save a completed strength workout to Apple Health when you choose to export it."
+      },
+      "entitlements": {
+        "com.apple.developer.healthkit": true,
+        "com.apple.security.application-groups": [
+          "group.com.aprameya.mfit.today"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#051518"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.aprameya.mfit"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -34,7 +45,10 @@
           "photosPermission": "Choose an optional photo for a workout recap.",
           "microphonePermission": false
         }
-      ]
-    ]
+      ],
+      "@bacons/apple-targets",
+      "expo-web-browser"
+    ],
+    "scheme": "mfittraining"
   }
 }
