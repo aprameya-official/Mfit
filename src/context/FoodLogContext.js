@@ -3,7 +3,8 @@ import { useLocalKey } from './local';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { auth } from '../config/firebase';
+import { diaryStorage } from '../nutrition/storage';
+import { amounts } from '../nutrition/model';
 import * as Haptics from 'expo-haptics';
 
 const FoodLogContext = createContext();
@@ -17,109 +18,121 @@ export function FoodLogProvider({ children }) {
   const [waterLogs, setWaterLogs] = useState({}); // { "2026-03-04": 1.5 } -> Liters
   const [weightLogs, setWeightLogs] = useState({}); // { "2026-03-04": 72.5 } -> kg
 
+  const NUTRITION = useLocalKey('nutrition-v1');
+  const storage = React.useMemo(() => diaryStorage(AsyncStorage, NUTRITION), [NUTRITION]);
+  const [options, setOptions] = useState({});
+  const [storageError, fail] = useState(false);
+  const configure = useCallback(
+    (change) =>
+      setOptions((prev) => ({ ...prev, ...(typeof change === 'function' ? change(prev) : change) })),
+    [],
+  );
   const [ready, setReady] = useState(false);
   useEffect(() => {
     (async () => {
       try {
-        const rawFood = await AsyncStorage.getItem(STORAGE_KEY);
-        const rawWater = await AsyncStorage.getItem(WATER_STORAGE_KEY);
-        const rawWeight = await AsyncStorage.getItem(WEIGHT_STORAGE_KEY);
-        if (rawFood) setLogs(JSON.parse(rawFood));
-        if (rawWater) setWaterLogs(JSON.parse(rawWater));
-        if (rawWeight) setWeightLogs(JSON.parse(rawWeight));
+        const [food, water, weights, settings] = await storage.load([
+          STORAGE_KEY,
+          WATER_STORAGE_KEY,
+          WEIGHT_STORAGE_KEY,
+          NUTRITION,
+        ]);
+        setLogs(food);
+        setWaterLogs(water);
+        setWeightLogs(weights);
+        setOptions(settings);
       } catch (e) {
-        console.warn('FoodLogContext: failed to load', e);
+        fail(true);
       } finally {
         setReady(true);
       }
     })();
   }, []);
 
-  const persist = useCallback(async (newLogs) => {
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
-    } catch (e) {
-      console.warn('FoodLogContext: failed to save', e);
+  // Avoid writing back empty state on a failed read. Serialize writes across rapid edits.
+  const queue = React.useRef(Promise.resolve());
+  const modified = React.useRef(false);
+  useEffect(() => {
+    if (!ready || storageError) return;
+    if (!modified.current) {
+      modified.current = true;
+      return;
     }
+    const data = [
+      [STORAGE_KEY, logs],
+      [WATER_STORAGE_KEY, waterLogs],
+      [WEIGHT_STORAGE_KEY, weightLogs],
+      [NUTRITION, options],
+    ];
+    queue.current = queue.current.then(() => storage.save(data)).catch(() => fail(true));
+  }, [ready, logs, waterLogs, weightLogs, options, storageError]);
+  function editFood(date, id, patch) {
+    setLogs((prev) => ({
+      ...prev,
+      [date]: (prev[date] || []).map((f) => (f.id === id ? { ...f, ...patch, id, date } : f)),
+    }));
+  }
+  function removeWeight(date) {
+    setWeightLogs((prev) => {
+      const updated = { ...prev };
+      delete updated[date];
+      return updated;
+    });
+  }
+  const logFood = useCallback((entry) => {
+    const date = entry.date || dayKey(new Date());
+    const newEntry = {
+      ...entry,
+      created: Date.now(),
+      id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+      date,
+      mealSlot: entry.mealSlot || 'snack',
+      name: entry.name || 'Food',
+      calories: entry.calories || 0,
+      protein: entry.protein || 0,
+      carbs: entry.carbs || 0,
+      fat: entry.fat || 0,
+      fiber: entry.fiber || 0,
+      sugar: entry.sugar || 0,
+      sodium: entry.sodium || 0,
+      calcium: entry.calcium || 0,
+      vitaminD: entry.vitaminD || 0,
+      vitaminC: entry.vitaminC || 0,
+      iron: entry.iron || 0,
+      potassium: entry.potassium || 0,
+      magnesium: entry.magnesium || 0,
+      zinc: entry.zinc || 0,
+      servingSize: entry.servingSize || '1 serving',
+      isAISuggested: entry.isAISuggested || false,
+    };
+    setLogs((prev) => {
+      const dayLogs = [...(prev[date] || []), newEntry];
+      const updated = { ...prev, [date]: dayLogs };
+
+      return updated;
+    });
+    return newEntry;
   }, []);
 
-  const persistWater = useCallback(async (newWaterLogs) => {
-    try {
-      await AsyncStorage.setItem(WATER_STORAGE_KEY, JSON.stringify(newWaterLogs));
-    } catch (e) {
-      console.warn('FoodLogContext: failed to save water logs', e);
-    }
+  const logWater = useCallback((amountLiters = 0.25, date = dayKey(new Date())) => {
+    setWaterLogs((prev) => {
+      const currentAmount = prev[date] || 0;
+      const updatedAmount = Math.max(0, Math.round((currentAmount + amountLiters) * 1000) / 1000);
+      const updated = { ...prev, [date]: updatedAmount };
+
+      return updated;
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }, []);
 
-  const persistWeight = useCallback(async (newWeightLogs) => {
-    try {
-      await AsyncStorage.setItem(WEIGHT_STORAGE_KEY, JSON.stringify(newWeightLogs));
-    } catch (e) {
-      console.warn('FoodLogContext: failed to save weight logs', e);
-    }
+  const logWeight = useCallback((kg, date = dayKey(new Date())) => {
+    setWeightLogs((prev) => {
+      const updated = { ...prev, [date]: kg };
+
+      return updated;
+    });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, []);
-
-  const logFood = useCallback(
-    (entry) => {
-      const date = entry.date || dayKey(new Date());
-      const newEntry = {
-        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
-        date,
-        mealSlot: entry.mealSlot || 'snack',
-        name: entry.name || 'Food',
-        calories: entry.calories || 0,
-        protein: entry.protein || 0,
-        carbs: entry.carbs || 0,
-        fat: entry.fat || 0,
-        fiber: entry.fiber || 0,
-        sugar: entry.sugar || 0,
-        sodium: entry.sodium || 0,
-        calcium: entry.calcium || 0,
-        vitaminD: entry.vitaminD || 0,
-        vitaminC: entry.vitaminC || 0,
-        iron: entry.iron || 0,
-        potassium: entry.potassium || 0,
-        magnesium: entry.magnesium || 0,
-        zinc: entry.zinc || 0,
-        servingSize: entry.servingSize || '1 serving',
-        isAISuggested: entry.isAISuggested || false,
-      };
-      setLogs((prev) => {
-        const dayLogs = [...(prev[date] || []), newEntry];
-        const updated = { ...prev, [date]: dayLogs };
-        persist(updated);
-        return updated;
-      });
-      return newEntry;
-    },
-    [persist],
-  );
-
-  const logWater = useCallback(
-    (amountLiters = 0.25, date = dayKey(new Date())) => {
-      setWaterLogs((prev) => {
-        const currentAmount = prev[date] || 0;
-        const updatedAmount = currentAmount + amountLiters;
-        const updated = { ...prev, [date]: updatedAmount };
-        persistWater(updated);
-        return updated;
-      });
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    },
-    [persistWater],
-  );
-
-  const logWeight = useCallback(
-    (kg, date = dayKey(new Date())) => {
-      setWeightLogs((prev) => {
-        const updated = { ...prev, [date]: kg };
-        persistWeight(updated);
-        return updated;
-      });
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    },
-    [persistWeight],
-  );
 
   const getWeightForDate = useCallback(
     (date) => {
@@ -145,53 +158,47 @@ export function FoodLogProvider({ children }) {
     [getWeightHistory],
   );
 
-  const removeFood = useCallback(
-    (id, date) => {
-      setLogs((prev) => {
-        const dayLogs = (prev[date] || []).filter((f) => f.id !== id);
-        const updated = { ...prev, [date]: dayLogs };
-        persist(updated);
-        return updated;
-      });
-    },
-    [persist],
-  );
+  const removeFood = useCallback((id, date) => {
+    setLogs((prev) => {
+      const dayLogs = (prev[date] || []).filter((f) => f.id !== id);
+      const updated = { ...prev, [date]: dayLogs };
 
-  const swapFood = useCallback(
-    (id, date, newEntry) => {
-      setLogs((prev) => {
-        const dayLogs = (prev[date] || []).map((f) => {
-          if (f.id === id) {
-            return {
-              ...f,
-              name: newEntry.name,
-              calories: newEntry.calories,
-              protein: newEntry.protein || 0,
-              carbs: newEntry.carbs || 0,
-              fat: newEntry.fat || 0,
-              fiber: newEntry.fiber || 0,
-              sugar: newEntry.sugar || 0,
-              sodium: newEntry.sodium || 0,
-              calcium: newEntry.calcium || 0,
-              vitaminD: newEntry.vitaminD || 0,
-              vitaminC: newEntry.vitaminC || 0,
-              iron: newEntry.iron || 0,
-              potassium: newEntry.potassium || 0,
-              magnesium: newEntry.magnesium || 0,
-              zinc: newEntry.zinc || 0,
-              servingSize: newEntry.servingSize || f.servingSize,
-              isAISuggested: false,
-            };
-          }
-          return f;
-        });
-        const updated = { ...prev, [date]: dayLogs };
-        persist(updated);
-        return updated;
+      return updated;
+    });
+  }, []);
+
+  const swapFood = useCallback((id, date, newEntry) => {
+    setLogs((prev) => {
+      const dayLogs = (prev[date] || []).map((f) => {
+        if (f.id === id) {
+          return {
+            ...f,
+            name: newEntry.name,
+            calories: newEntry.calories,
+            protein: newEntry.protein || 0,
+            carbs: newEntry.carbs || 0,
+            fat: newEntry.fat || 0,
+            fiber: newEntry.fiber || 0,
+            sugar: newEntry.sugar || 0,
+            sodium: newEntry.sodium || 0,
+            calcium: newEntry.calcium || 0,
+            vitaminD: newEntry.vitaminD || 0,
+            vitaminC: newEntry.vitaminC || 0,
+            iron: newEntry.iron || 0,
+            potassium: newEntry.potassium || 0,
+            magnesium: newEntry.magnesium || 0,
+            zinc: newEntry.zinc || 0,
+            servingSize: newEntry.servingSize || f.servingSize,
+            isAISuggested: false,
+          };
+        }
+        return f;
       });
-    },
-    [persist],
-  );
+      const updated = { ...prev, [date]: dayLogs };
+
+      return updated;
+    });
+  }, []);
 
   const getFoodForDate = useCallback(
     (date) => {
@@ -207,51 +214,21 @@ export function FoodLogProvider({ children }) {
     [waterLogs],
   );
 
-  const getDailyTotals = useCallback(
-    (date) => {
-      const dayLogs = logs[date] || [];
-      return dayLogs.reduce(
-        (acc, f) => ({
-          calories: acc.calories + (f.calories || 0),
-          protein: acc.protein + (f.protein || 0),
-          carbs: acc.carbs + (f.carbs || 0),
-          fat: acc.fat + (f.fat || 0),
-          fiber: acc.fiber + (f.fiber || 0),
-          sugar: acc.sugar + (f.sugar || 0),
-          sodium: acc.sodium + (f.sodium || 0),
-          calcium: acc.calcium + (f.calcium || 0),
-          vitaminD: acc.vitaminD + (f.vitaminD || 0),
-          vitaminC: acc.vitaminC + (f.vitaminC || 0),
-          iron: acc.iron + (f.iron || 0),
-          potassium: acc.potassium + (f.potassium || 0),
-          magnesium: acc.magnesium + (f.magnesium || 0),
-          zinc: acc.zinc + (f.zinc || 0),
-        }),
-        {
-          calories: 0,
-          protein: 0,
-          carbs: 0,
-          fat: 0,
-          fiber: 0,
-          sugar: 0,
-          sodium: 0,
-          calcium: 0,
-          vitaminD: 0,
-          vitaminC: 0,
-          iron: 0,
-          potassium: 0,
-          magnesium: 0,
-          zinc: 0,
-        },
-      );
-    },
-    [logs],
-  );
-
+  const getDailyTotals = useCallback((date) => amounts(logs[date] || []), [logs]);
   return (
     <FoodLogContext.Provider
       value={{
         logs,
+        options,
+        configure,
+        editFood,
+        removeWeight,
+        storageError,
+        mergeLocal: (copy) => {
+          setLogs((prev) => require('../nutrition/model').mergeDiary({ logs: prev }, copy).logs);
+          setWaterLogs((prev) => ({ ...copy.waterLogs, ...prev }));
+          setWeightLogs((prev) => ({ ...copy.weightLogs, ...prev }));
+        },
         waterLogs,
         weightLogs,
         logFood,

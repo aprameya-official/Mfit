@@ -11,7 +11,7 @@ Object.assign(process.env, {
   GEMINI_API_KEY: 'test-only',
   GEMINI_MODEL: 'test-model',
 });
-const { planner } = require('../backend');
+const { planner, challengeStats } = require('../backend');
 const { createRequire } = require('node:module');
 const backend = createRequire(require.resolve('../backend'));
 const admin = backend('firebase-admin/auth').getAuth();
@@ -119,6 +119,16 @@ async function run() {
   } finally {
     global.fetch = request;
   }
+  const context = {
+    auth: { uid: a.localId, token: { email_verified: true } },
+    data: { group: 'club1' },
+  };
+  await assert.rejects(challengeStats.run({ ...context, auth: null }), /Verify/);
+  await db.doc(path).set({ challengeIds: ['club1', 'club1_' + new Date().toISOString().slice(0, 10)] });
+  await db.doc('users/' + b.localId).set({ challengeIds: ['club1'] });
+  await assert.rejects(challengeStats.run({ ...context, data: { group: 'club3' } }), /Join/);
+  assert.deepEqual(await challengeStats.run(context), { members: 2, checkins: 1 });
+  console.log('PASS aggregate challenge counts and membership checks');
   console.log('PASS planner CORS, token validation, verified email, body, mock provider and quota');
 }
 run()

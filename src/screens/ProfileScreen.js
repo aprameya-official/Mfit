@@ -24,6 +24,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useOnboarding } from '../context/OnboardingContext';
+import { useFoodLog } from '../context/FoodLogContext';
 import { useWorkoutLog } from '../context/WorkoutLogContext';
 
 export default function ProfileScreen({ navigation }) {
@@ -49,7 +50,9 @@ export default function ProfileScreen({ navigation }) {
   ).size;
   const totalWorkouts = logs.length;
 
-  const userName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
+  const { options } = useFoodLog();
+  const userName =
+    options.profile?.nickname || currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
   const email = currentUser?.email || 'Saved on this device';
 
   const [verified, verify] = useState(currentUser?.emailVerified);
@@ -242,9 +245,9 @@ export default function ProfileScreen({ navigation }) {
             />
             <MenuItem
               icon="restaurant-outline"
-              label="Nutrition"
+              label="Nutrition settings"
               color={theme.primary}
-              onPress={() => navigation.navigate('Diet')}
+              onPress={() => navigation.navigate('FoodSettings')}
               theme={theme}
             />
             <MenuItem

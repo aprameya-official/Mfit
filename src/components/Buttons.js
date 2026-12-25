@@ -95,9 +95,7 @@ export function CircularProgress({ size = 120, strokeWidth = 10, progress = 0.75
                             strokeDasharray={circumference}
                             strokeDashoffset={strokeDashoffset}
                             strokeLinecap="round"
-                            rotation="-90"
-                            originX={size / 2}
-                            originY={size / 2}
+                            transform={`rotate(-90 ${size / 2} ${size / 2})`}
                         />
                     )}
                 </Svg>

@@ -1,3 +1,12 @@
+import ActivityKit
+
+@available(iOS 16.2, *)
+struct MFITFoodAttributes: ActivityAttributes {
+  struct ContentState: Codable, Hashable {
+    var title: String
+    var detail: String
+  }
+}
 import ExpoModulesCore
 import HealthKit
 import WatchConnectivity
@@ -51,6 +60,81 @@ public class MfitCompanionModule: Module {
       }
       self.relay.publish(["plan": watch])
     }.runOnQueue(.main)
+
+    AsyncFunction("liveNutrition") { (title: String, detail: String, start: Bool, promise: Promise) in
+      guard #available(iOS 16.2, *) else {
+        promise.reject("LIVE", "Live Activities require iOS 16.2 or later.")
+        return
+      }
+      Task {
+        let existing = Activity<MFITFoodAttributes>.activities
+        if title.isEmpty {
+          for activity in existing { await activity.end(nil, dismissalPolicy: .immediate) }
+          promise.resolve(false)
+          return
+        }
+        let state = MFITFoodAttributes.ContentState(title: title, detail: detail)
+        let content = ActivityContent(state: state, staleDate: Calendar.current.nextDate(after: Date(), matching: DateComponents(hour: 0), matchingPolicy: .nextTime))
+        if let activity = existing.first {
+          await activity.update(content)
+          promise.resolve(true)
+        } else if start && ActivityAuthorizationInfo().areActivitiesEnabled {
+          do {
+            _ = try Activity.request(attributes: MFITFoodAttributes(), content: content, pushType: nil)
+            promise.resolve(true)
+          } catch { promise.reject("LIVE", "Could not start Live Activity.") }
+        } else { promise.resolve(false) }
+      }
+    }.runOnQueue(.main)
+
+    AsyncFunction("publishFood") { (text: String) in
+      let suite = UserDefaults(suiteName: "group." + (Bundle.main.bundleIdentifier ?? "") + ".today")
+      if suite?.string(forKey: "nutrition") != text {
+        suite?.set(text, forKey: "nutrition")
+        WidgetCenter.shared.reloadTimelines(ofKind: "MfitFood")
+      }
+    }.runOnQueue(.main)
+
+    AsyncFunction("requestActivity") { (promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(),
+            let steps = HKQuantityType.quantityType(forIdentifier: .stepCount),
+            let energy = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned) else {
+        promise.reject("HEALTH", "Health data unavailable.")
+        return
+      }
+      self.health.requestAuthorization(toShare: [], read: [steps, energy]) { ok, error in
+        if ok && error == nil { promise.resolve(true) }
+        else { promise.reject("HEALTH", "Could not request activity access.") }
+      }
+    }.runOnQueue(.main)
+
+    AsyncFunction("dailyHealth") { (from: Double, to: Double, promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(), from < to, to - from <= 90000000 else {
+        promise.reject("HEALTH", "Invalid activity window.")
+        return
+      }
+      let predicate = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: from / 1000),
+        end: Date(timeIntervalSince1970: to / 1000), options: .strictStartDate)
+      let group = DispatchGroup()
+      var values: [String: Double] = [:]
+      let fields: [(HKQuantityTypeIdentifier, HKUnit, String)] = [
+        (.stepCount, .count(), "steps"), (.activeEnergyBurned, .kilocalorie(), "energy")
+      ]
+      for (identifier, unit, key) in fields {
+        guard let type = HKQuantityType.quantityType(forIdentifier: identifier) else { continue }
+        group.enter()
+        let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate,
+                                      options: .cumulativeSum) { _, result, _ in
+          let number = result?.sumQuantity()?.doubleValue(for: unit)
+          DispatchQueue.main.async {
+            if let number = number { values[key] = number.rounded() }
+            group.leave()
+          }
+        }
+        self.health.execute(query)
+      }
+      group.notify(queue: .main) { promise.resolve(values) }
+    }
 
     AsyncFunction("healthStatus") { () -> String in
       guard HKHealthStore.isHealthDataAvailable() else { return "unavailable" }

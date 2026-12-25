@@ -1,3 +1,4 @@
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { Platform } from 'react-native';
 import { connectAuthEmulator, getAuth, getReactNativePersistence, initializeAuth } from 'firebase/auth';
@@ -34,5 +35,6 @@ if (local && !existing) {
   const host = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
   connectAuthEmulator(auth, 'http://' + host + ':9099', { disableWarnings: true });
   connectFirestoreEmulator(db, host, 8089);
+  connectFunctionsEmulator(getFunctions(app), host, 5001);
 }
 export { app, auth, storage, db };

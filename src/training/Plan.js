@@ -284,7 +284,7 @@ export function Plan({ navigation: n }) {
         <Label style={{ flex: 1 }} bold size={19}>
           Today
         </Label>
-        <Button onPress={() => n.navigate('Diet')}>Nutrition</Button>
+        <Button onPress={() => n.navigate('Fuel')}>Nutrition</Button>
       </View>
       <View style={line}>
         {[

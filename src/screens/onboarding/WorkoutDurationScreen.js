@@ -17,7 +17,7 @@ export default function WorkoutDurationScreen({ navigation }) {
   const { completeOnboarding } = useAuth();
   const pick = (val) => {
     updatePrefs({ workoutDuration: val });
-    navigation.navigate('Ready');
+    navigation.navigate('OnboardingNutrition', { onboarding: true });
   };
 
   return (

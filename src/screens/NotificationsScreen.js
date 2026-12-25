@@ -1,3 +1,4 @@
+import { useFoodLog } from '../context/FoodLogContext';
 import { replaceSchedule, reminderCalendar } from '../utils/reminders';
 import { useWords } from '../training/language';
 import React, { useState } from 'react';
@@ -6,23 +7,35 @@ import { Page, Label, Button, line } from '../training/ui';
 import { useLocalKey } from '../context/local';
 import Storage from '@react-native-async-storage/async-storage';
 import { useOnboarding } from '../context/OnboardingContext';
-export default function NotificationsScreen({ navigation: n, onFinish }) {
-  const { prefs, updatePrefs } = useOnboarding();
+export default function NotificationsScreen({ navigation: n, route, onFinish }) {
+  const nutrition = route?.params?.nutrition;
+  const user = useOnboarding();
+  const { options, configure } = useFoodLog();
+  const prefs = nutrition ? options.reminders || {} : user.prefs;
+  const updatePrefs = nutrition ? (reminders) => configure({ reminders }) : user.updatePrefs;
   const translate = useWords();
   const [days, choose] = useState(prefs.reminderDays || [2, 3, 4, 5, 6, 7, 1]);
-  const key = useLocalKey('reminder');
+  const key = useLocalKey(nutrition ? 'mealReminder' : 'reminder');
   const [hour, set] = useState(prefs.reminderHour ?? 8),
     [minute, setMinute] = useState(prefs.reminderMinute ?? 0),
     [busy, wait] = useState(false);
   const [status, report] = useState('');
   function download() {
     try {
-      const file = new Blob([reminderCalendar(days, hour, minute)], {
-        type: 'text/calendar;charset=utf-8',
-      });
+      const file = new Blob(
+        [
+          reminderCalendar(days, hour, minute)
+            .replace('UID:training-', nutrition ? 'UID:meals-' : 'UID:training-')
+            .replace('MFIT workout', nutrition ? 'MFIT meal log' : 'MFIT workout')
+            .replace('Time to train', nutrition ? 'Log your meals' : 'Time to train'),
+        ],
+        {
+          type: 'text/calendar;charset=utf-8',
+        },
+      );
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
-      a.download = 'MFIT-training.ics';
+      a.download = nutrition ? 'MFIT-meals.ics' : 'MFIT-training.ics';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 3000);
       updatePrefs({ reminderDays: days, reminderHour: hour, reminderMinute: minute });
@@ -55,7 +68,9 @@ export default function NotificationsScreen({ navigation: n, onFinish }) {
         on ? days : [],
         hour,
         minute,
-        translate('Ready to train? Open your next workout.'),
+        nutrition
+          ? 'Check in and log your meals.'
+          : translate('Ready to train? Open your next workout.'),
       );
       updatePrefs({ reminderDays: days, reminderHour: hour, reminderMinute: minute });
       Alert.alert(on ? 'Reminder scheduled' : 'Reminder removed');
@@ -68,14 +83,14 @@ export default function NotificationsScreen({ navigation: n, onFinish }) {
     }
   }
   return (
-    <Page title="Workout reminders" back={() => n.goBack()}>
+    <Page title={nutrition ? 'Tracking reminders' : 'Workout reminders'} back={() => n.goBack()}>
       {Platform.OS === 'web' && (
         <Label muted>
           Choose your weekly schedule and import it into your calendar. Manage alerts and changes in your
           calendar app.
         </Label>
       )}
-      <Label muted>Training days · local device time</Label>
+      <Label muted>Reminder days · local device time</Label>
       <View style={{ ...line, flexWrap: 'wrap', gap: 6 }}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, i) => {
           const day = ((i + 1) % 7) + 1;

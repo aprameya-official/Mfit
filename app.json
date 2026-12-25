@@ -16,7 +16,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.aprameya.mfit",
       "infoPlist": {
-        "NSHealthUpdateUsageDescription": "Save a completed strength workout to Apple Health when you choose to export it."
+        "NSHealthUpdateUsageDescription": "Save a completed strength workout to Apple Health when you choose to export it.",
+        "NSHealthShareUsageDescription": "Show your steps and active energy in your nutrition dashboard when you choose to connect.",
+        "NSSupportsLiveActivities": true
       },
       "entitlements": {
         "com.apple.developer.healthkit": true,
@@ -31,10 +33,7 @@
         "backgroundColor": "#051518"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.aprameya.mfit",
-      "blockedPermissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "package": "com.aprameya.mfit"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -46,7 +45,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Choose a photo for a workout recap or preview it for optional analysis.",
-          "microphonePermission": false
+          "microphonePermission": "Dictate meals when you tap Voice log."
         }
       ],
       "@bacons/apple-targets",
@@ -55,8 +54,15 @@
         "expo-camera",
         {
           "cameraPermission": "Take a photo of a meal or your progress for optional analysis.",
-          "microphonePermission": false,
+          "microphonePermission": "Dictate meals when you tap Voice log.",
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Dictate meals when you tap Voice log.",
+          "speechRecognitionPermission": "Convert your spoken meal description to editable text."
         }
       ]
     ],

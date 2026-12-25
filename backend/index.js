@@ -116,3 +116,21 @@ exports.strava = onRequest(
     }
   },
 );
+
+// Read only aggregate participation. No member profiles or food logs leave the server.
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+exports.challengeStats = onCall({ maxInstances: 3 }, async ({ auth, data }) => {
+  if (!auth?.token.email_verified) throw new HttpsError('unauthenticated', 'Verify your account first.');
+  if (typeof data?.group !== 'string' || !/^(club[0-4]|[a-f0-9-]{36})$/i.test(data.group))
+    throw new HttpsError('invalid-argument', 'Invalid group');
+  const db = getFirestore(),
+    profile = await db.doc('users/' + auth.uid).get();
+  if (!profile.get('challengeIds')?.includes(data.group))
+    throw new HttpsError('permission-denied', 'Join before requesting counts.');
+  const counts = await Promise.all(
+    [data.group, data.group + '_' + new Date().toISOString().slice(0, 10)].map((key) =>
+      db.collection('users').where('challengeIds', 'array-contains', key).count().get(),
+    ),
+  );
+  return { members: counts[0].data().count, checkins: counts[1].data().count };
+});

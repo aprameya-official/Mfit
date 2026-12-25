@@ -71,7 +71,16 @@ export function OnboardingProvider({ children }) {
         else if (uid) {
           const remote = (await getDoc(doc(db, 'users', uid))).data() || {};
           // Device visibility must always be chosen locally.
-          const { watch, widget, reminderDays, reminderHour, reminderMinute, ...shared } = remote;
+          const {
+            diaryCopy,
+            challengeIds,
+            watch,
+            widget,
+            reminderDays,
+            reminderHour,
+            reminderMinute,
+            ...shared
+          } = remote;
           data = shared;
         }
       } catch {

@@ -1,3 +1,9 @@
+import Diary from '../nutrition/Diary';
+import { FoodProgress, Milestones } from '../nutrition/Progress';
+import { FoodSettings, Groups } from '../nutrition/Settings';
+import { NutritionSetup } from '../nutrition/Setup';
+import { FoodDetail, LogFood } from '../nutrition/Food';
+import Scan from '../nutrition/Scan';
 import { useWords } from '../training/language';
 import Rotation from '../training/Rotation';
 import Coach from '../training/Coach';
@@ -7,7 +13,7 @@ import ConfirmDetails from '../training/ConfirmDetails';
 import Ready from '../training/Ready';
 import Recovery from '../training/Recovery';
 import { Exercises, Detail } from '../training/Exercises';
-import Targets from '../training/Targets';
+
 import { Plan, Settings } from '../training/Plan';
 import { Library, Program, Routine } from '../training/Library';
 import Trends from '../training/Trends';
@@ -94,7 +100,7 @@ const tabConfig = {
   Exercises: { icon: 'barbell', iconOutline: 'barbell-outline' },
   Account: { icon: 'person', iconOutline: 'person-outline' },
   Progress: { icon: 'stats-chart', iconOutline: 'stats-chart-outline' },
-  Diet: { icon: 'restaurant', iconOutline: 'restaurant-outline' },
+  Fuel: { icon: 'restaurant', iconOutline: 'restaurant-outline' },
 };
 
 function DashboardTabs() {
@@ -128,6 +134,7 @@ function DashboardTabs() {
       })}
     >
       <Tab.Screen name="Home" component={Plan} options={{ title: tr('My plan') }} />
+      <Tab.Screen name="Fuel" component={Diary} options={{ title: tr('Nutrition') }} />
       <Tab.Screen name="Progress" component={Trends} options={{ title: tr('Progress') }} />
       <Tab.Screen name="Exercises" component={Exercises} options={{ title: tr('Exercises') }} />
       <Tab.Screen name="Account" component={ProfileScreen} options={{ title: tr('Profile') }} />
@@ -192,6 +199,7 @@ function OnboardingStack() {
       <OnboardingStackNav.Screen name="OnboardingPrediction" component={PredictionScreen} />
       <OnboardingStackNav.Screen name="OnboardingWorkoutDays" component={WorkoutDaysScreen} />
       <OnboardingStackNav.Screen name="OnboardingDuration" component={WorkoutDurationScreen} />
+      <OnboardingStackNav.Screen name="OnboardingNutrition" component={NutritionSetup} />
       <OnboardingStackNav.Screen name="Ready" component={Ready} />
       <OnboardingStackNav.Screen name="OnboardingPlanType" component={PlanTypeScreen} />
       <OnboardingStackNav.Screen name="OnboardingSocialProof" component={SocialProofScreen} />
@@ -225,10 +233,19 @@ function AppStack() {
       <AppStackNav.Screen name="Coach" component={Coach} />
       <AppStackNav.Screen name="Journal" component={Journal} />
       <AppStackNav.Screen name="Recovery" component={Recovery} />
-      <AppStackNav.Screen name="Targets" component={Targets} />
+      <AppStackNav.Screen name="Targets" component={NutritionSetup} />
+      <AppStackNav.Screen name="FuelSetup" component={NutritionSetup} />
+      <AppStackNav.Screen name="FoodProgress" component={FoodProgress} />
+      <AppStackNav.Screen name="Milestones" component={Milestones} />
+      <AppStackNav.Screen name="FoodSettings" component={FoodSettings} />
+      <AppStackNav.Screen name="Groups" component={Groups} />
+      <AppStackNav.Screen name="LogFood" component={LogFood} />
+      <AppStackNav.Screen name="FoodDetail" component={FoodDetail} />
+      <AppStackNav.Screen name="MealScan" component={Scan} />
+      <AppStackNav.Screen name="Diet" component={Diary} />
       <AppStackNav.Screen name="Workout" component={Library} options={{ headerShown: false }} />
       <AppStackNav.Screen
-        name="Diet"
+        name="MealPlan"
         component={NutritionPlanScreen}
         options={{ headerShown: true, title: 'Nutrition' }}
       />

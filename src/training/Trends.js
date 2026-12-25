@@ -67,6 +67,9 @@ export default function Trends({ navigation: n }) {
       }
     >
       <Week n={n} />
+      <Button icon="nutrition-outline" onPress={() => n.navigate('FoodProgress')}>
+        Nutrition & weight
+      </Button>
       <View style={line}>
         {[
           [logs.length, 'Workouts', 'barbell-outline', t.primary],
