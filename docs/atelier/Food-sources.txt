@@ -1,0 +1,61 @@
+MFIT food catalog · USDA FoodData Central
+
+13,120 distinct named foods from the U.S. Department of Agriculture, Agricultural Research Service.
+5,431 Survey foods from the Food and Nutrient Database for Dietary Studies 2021–2023, October 2024 release.
+7,689 Standard Reference Legacy foods, April 2018 release.
+
+All values are per 100 g. Energy is in kcal (USDA nutrient 1008).
+Protein (1003), carbohydrate by difference (1005) and total lipid (1004) are in grams.
+These are reference values. Recipes, products and measured portions can vary.
+The category field preserves the Survey WWEIA or SR Legacy food category.
+Open https://fdc.nal.usda.gov/food-details/ID/nutrients with the food's fdcId in place of ID.
+
+From 13,225 source records, 1 lacked complete energy and macro information and 104 repeated normalized names.
+Matching ignores case, commas and repeated spaces. Survey values take priority over SR Legacy for matching names.
+Preparation and formulation qualifiers are preserved. NS and NFS in source names are displayed as unspecified.
+MFIT's original library and locally entered meals are separate from these counts.
+
+USDA publishes FoodData Central data in the public domain under CC0 1.0 Universal.
+https://fdc.nal.usda.gov/api-guide/
+https://creativecommons.org/publicdomain/zero/1.0/
+https://fdc.nal.usda.gov/download-datasets/
+https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_json_2024-10-31.zip
+https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+
+Indian Nutrient Databank (INDB)
+https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-
+1,014 prepared dishes with an INDB reference code. Values are per 100 g. Where available, a typical portion is estimated from the ratio of serving energy to energy per 100 g, rounded to the nearest gram. Actual recipes and serving weights vary.
+
+Indian Nutrition Data
+https://github.com/prabhubng/indian-nutrition-data
+620 ingredient entries with Indian composition table identifiers, per 100 g. Hindi and scientific names are searchable where included in the source. Check the rights for the underlying Indian data before commercial distribution.
+
+MFIT
+110 original prototype records. Quantities follow the reference serving displayed in the app.
+Entries can refer to variants, preparations or serving sizes of the same food. Search results use representative ingredient and dish photographs. Images do not identify specific products or guarantee exact ingredients.
+
+Indian street food • MFIT recipe models
+98 additional dishes calculated from illustrative ingredient and serving weights using the composition records above. The street-food filter also includes 87 existing entries. Estimates vary with preparation, moisture, size and frying oil. Open “How this is estimated” for each new recipe. Images are generated illustrations.
+
+Packaged products • Open Food Facts contributors and PackSense India
+https://world.openfoodfacts.org/
+https://huggingface.co/datasets/PackSense/packsense-india
+https://huggingface.co/datasets/openfoodfacts/product-database
+The separate file Packaged-foods-India.json contains the adapted database of 7,027 products sold in India. It uses the PackSense 2026-12-03 snapshot, filtered for valid barcodes, explicit mass or volume basis, available macronutrients and plausibility. Product names, sizes and values are community supplied. Check the current manufacturer's label. No product is endorsed by MFIT.
+Database and adaptations under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+Individual database contents https://opendatacommons.org/licenses/dbcl/1-0/
+Images © Open Food Facts contributors. Creative Commons Attribution-ShareAlike per Open Food Facts. See https://world.openfoodfacts.org/terms-of-use and Package-sources.json for each barcode and source image. To see product details and contributors append the barcode to https://world.openfoodfacts.org/product/
+
+Original pack photos are stored unchanged in Packages. Each SVG in Pack-cutouts uses a clipping path over its barcode-linked JPEG. Package previews retain the Open Food Facts image license. See Package-sources.json for original image URLs. Trademarks belong to their respective owners.
+
+Food photographs are unmodified Wikimedia Commons thumbnails. See Photo-credits.html and Food-photo-sources.json for authors, source pages and individual licenses.
+
+The offline preview contains 21989 foods. 13240 entries use 865 real food photographs. Related preparations may share a reference. The subject is shown on the portion screen and in the gallery.
+
+2532 of 7027 packaged products have transparent front views. These use 2529 distinct photo files. Some different sizes of the same product share source imagery.
+
+There are 5861 original package photos. Open the original on the portion screen to inspect a label or a photo with surroundings. Some originals show the back of a product or an obstructed view.
+
+6217 entries have no verified preview, including 4495 packaged products and 1722 other foods. Their nutrition records remain searchable. Add a photo for the current session on the portion screen.
+
+Food-image-audit.csv lists the displayed asset, photo subject or review flag and rendering check for every entry. Checks cover image decoding, paths, source bytes and transparent corners. They cannot guarantee exact preparation, brand, variant, size or edge quality. Confirm portions and nutrition on the product label.
