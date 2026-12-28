@@ -130,5 +130,10 @@ test('all live previews are distinct, synthetic and explicitly bound to a single
   }
   assert.equal(videos.length, Object.keys(require('../src/data/athlete')).length);
   assert.equal(lookup('Leg Press').track, 'choreographed');
-  assert.equal(lookup('Sledgehammer Swings').video, undefined);
+  assert.equal(videos.length, catalog.length);
+  assert.match(lookup('Sledgehammer Swings').video, /0902-Sledgehammer-Swings/);
+  for (const item of catalog) {
+    assert.ok(item.instructions.length, item.name);
+    assert.ok(fs.existsSync(item.poster), item.name);
+  }
 });

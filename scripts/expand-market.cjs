@@ -29,7 +29,8 @@ function validURL(value) {
       !u.port &&
       !u.username &&
       !u.password &&
-      u.pathname !== '/' &&
+      (u.pathname !== '/' ||
+        (u.hostname === 'stevesmart.shop' && /^\?sm_product=starter-\d+$/.test(u.search))) &&
       value.length < 1200 &&
       !/[<>"\s]/.test(value) &&
       !/[?&](token|key|auth|signature)=/i.test(value)

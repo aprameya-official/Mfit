@@ -284,3 +284,20 @@ test('local search cache isolates countries and protects the result list from mu
   assert.ok(marketSearch('Torre di San Marino', 8, 'SM').length);
   assert.equal(marketSearch('Torre di San Marino', 8, 'JP').length, 0);
 });
+
+test('regional packs retain a 100 g basis and scale all four label values independently', () => {
+  const matches = marketSearch('Haricot Mungo Bio', 16, 'MQ');
+  assert.equal(matches.length, 1);
+  const item = matches[0];
+  assert.match(item.image, /^https:\/\//);
+  assert.equal(labelFor(item, 'FR'), undefined);
+  const food = labelFor(item, 'MQ');
+  assert.deepEqual(food.servings, [{ label: 'Full pack', amount: 500 }]);
+  const half = measuredFood(food, 0.5);
+  assert.deepEqual([half.amount, half.calories, half.protein, half.carbs, half.fat], [50, 157, 10, 22, 1.2]);
+  for (const quantity of ['500 ml', '4 x 500g', '3 pieces', '0g']) {
+    assert.deepEqual(labelFor({ ...item, quantity }, 'MQ').servings, []);
+  }
+  assert.equal(labelFor({ ...item, quantity: '0.5 kg' }, 'MQ').servings[0].amount, 500);
+  assert.equal(labelFor(marketSearch('Biltong', 1, 'NA')[0], 'NA'), undefined);
+});

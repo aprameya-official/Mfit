@@ -38,6 +38,18 @@ const fallbackNames = {
   'Squats on Multipress': 'Smith Machine Squat',
   'Leg Curls (standing)': 'Standing Leg Curl',
 };
+const movementCues = {
+  Iron_Cross: [
+    'Stand with a light dumbbell in each hand and arms out to the sides.',
+    'Bring your arms forward as you lower into a squat.',
+    'Stand and open your arms to the sides again.',
+  ],
+  Side_Jackknife: [
+    'Lie on one side with legs stacked and the lower arm supporting you.',
+    'Bring your upper shoulder and legs toward each other in a side crunch.',
+    'Lower slowly, then repeat on the other side.',
+  ],
+};
 const byName = new Map();
 for (const e of [...demos, ...reference]) {
   const key = normalize(e.name);
@@ -58,7 +70,8 @@ for (const e of [...demos, ...reference]) {
     equipment: e.equipment || 'other',
     instructions: e.instructions.length
       ? e.instructions
-      : text.get(normalize(fallbackNames[e.name] || e.name))?.instructions ||
+      : movementCues[e.id] ||
+        text.get(normalize(fallbackNames[e.name] || e.name))?.instructions ||
         (e.name === 'Shrugs on Multipress'
           ? [
               'Watch the shoulder movement in the demonstration.',

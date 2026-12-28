@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Page, Button, Label, line, Reveal, useMotion } from '../training/ui';
 import Sheet from '../training/Sheet';
 import { dayKey, offset } from '../utils/training';
-import { unit, title, num } from './model';
+import { unit, title, num, round } from './model';
 import { Card, Field, Link, Ring, dateLabel, useDiary, share } from './ui';
 import { apple } from '../services/companion';
 const tiles = [
@@ -480,7 +480,7 @@ export default function Diary({ navigation: n, route }) {
             <Label muted size={12}>{[f.brand && !f.name.includes(f.brand) ? displayText(f.brand) : null, f.amount && f.amountUnit ? f.amount+' '+f.amountUnit : (f.quantity || 1)+' × '+(f.servingSize || 'serving'), f.estimated || f.aiEstimate ? 'Estimate' : null].filter(Boolean).join(' · ')}</Label>
             <Label bold>{Math.round(f.calories)} kcal</Label>
             <Label muted size={12}>
-              P {Math.round(f.protein)}g C {Math.round(f.carbs)}g F {Math.round(f.fat)}g
+              P {round(f.protein)}g C {round(f.carbs)}g F {round(f.fat)}g
             </Label>
           </Card>
         ))}

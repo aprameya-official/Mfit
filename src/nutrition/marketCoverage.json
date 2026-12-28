@@ -45,8 +45,8 @@
    "https://apps.apple.com/af/app/wolt-delivery-food-and-more/id943905271",
    "https://apps.apple.com/af/app/keeta-food-delivery/id1662451643"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 12,
+  "images": 1,
   "matched": 0
  },
  "AG": {
@@ -63,8 +63,8 @@
    "https://apps.apple.com/ag/app/zomato-food-delivery-dining/id434613896",
    "https://apps.apple.com/ag/app/quickcart-food-grocery/id1571030784"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 38,
+  "images": 38,
   "matched": 0
  },
  "AI": {
@@ -187,8 +187,8 @@
  },
  "AW": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 202,
+  "images": 202,
   "matched": 0
  },
  "AX": {
@@ -242,8 +242,8 @@
    "https://apps.apple.com/bb/app/hungerstation-food-delivery/id596011949",
    "https://apps.apple.com/bb/app/ifood-pedir-delivery-em-casa/id483017239"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 42,
+  "images": 42,
   "matched": 0
  },
  "BD": {
@@ -274,8 +274,8 @@
    "https://apps.apple.com/bf/app/talabat-food-grocery-more/id451001072",
    "https://apps.apple.com/bf/app/bolt-food/id1451492388"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 6,
+  "images": 6,
   "matched": 0
  },
  "BG": {
@@ -331,8 +331,8 @@
  },
  "BL": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 128,
+  "images": 128,
   "matched": 0
  },
  "BM": {
@@ -348,8 +348,8 @@
    "https://apps.apple.com/bm/app/ifood-pedir-delivery-em-casa/id483017239",
    "https://apps.apple.com/bm/app/limi-groceries-food-rides/id6819492630"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 11,
+  "images": 11,
   "matched": 0
  },
  "BN": {
@@ -362,8 +362,8 @@
    "https://apps.apple.com/bn/app/kfc-kz-order-food-online/id1633047938",
    "https://apps.apple.com/bn/app/uber-eats-food-groceries/id1058959277"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 131,
+  "images": 131,
   "matched": 0
  },
  "BO": {
@@ -386,8 +386,8 @@
  },
  "BQ": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 13,
+  "images": 13,
   "matched": 0
  },
  "BR": {
@@ -440,8 +440,8 @@
    "https://apps.apple.com/bt/app/oven-story-pizza-order-online/id1245163201",
    "https://apps.apple.com/bt/app/snoonu-food-delivery-shopping/id1457458384"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 9,
+  "images": 9,
   "matched": 0
  },
  "BV": {
@@ -487,8 +487,8 @@
    "https://apps.apple.com/bz/app/dominos-pizza-delivery-uk-roi/id426415753",
    "https://apps.apple.com/bz/app/foodpanda-food-groceries/id758103884"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 25,
+  "images": 25,
   "matched": 0
  },
  "CA": {
@@ -529,14 +529,14 @@
    "https://apps.apple.com/cd/app/piki-food-drinks-groceries/id1494331554",
    "https://apps.apple.com/cd/app/grocery-cart-price-tracker/id6827165332"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 36,
+  "images": 36,
   "matched": 0
  },
  "CF": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 10,
+  "images": 10,
   "matched": 0
  },
  "CG": {
@@ -587,8 +587,8 @@
  },
  "CK": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "CL": {
@@ -617,14 +617,14 @@
    "https://apps.apple.com/cm/app/asapchop-food-delivery/id6743794182",
    "https://apps.apple.com/cm/app/keeta-food-delivery/id1662451643"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 5,
+  "images": 5,
   "matched": 0
  },
  "CN": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 7,
+  "images": 7,
   "matched": 0
  },
  "CO": {
@@ -861,8 +861,8 @@
  },
  "EH": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 15,
+  "images": 15,
   "matched": 0
  },
  "ER": {
@@ -886,8 +886,8 @@
  },
  "ET": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 23,
+  "images": 23,
   "matched": 0
  },
  "FI": {
@@ -944,8 +944,8 @@
  },
  "FO": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 114,
+  "images": 98,
   "matched": 0
  },
  "FR": {
@@ -1020,14 +1020,14 @@
  },
  "GF": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 21,
+  "images": 17,
   "matched": 0
  },
  "GG": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 16,
+  "images": 16,
   "matched": 0
  },
  "GH": {
@@ -1056,8 +1056,8 @@
  },
  "GL": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 200,
+  "images": 200,
   "matched": 0
  },
  "GM": {
@@ -1078,20 +1078,20 @@
  },
  "GN": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 14,
+  "images": 14,
   "matched": 0
  },
  "GP": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 10,
+  "images": 10,
   "matched": 0
  },
  "GQ": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 22,
+  "images": 22,
   "matched": 0
  },
  "GR": {
@@ -1135,8 +1135,8 @@
  },
  "GU": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 2,
+  "images": 2,
   "matched": 0
  },
  "GW": {
@@ -1150,8 +1150,8 @@
    "https://apps.apple.com/gw/app/zomato-food-delivery-dining/id434613896",
    "https://apps.apple.com/gw/app/yemeksepeti-food-grocery/id373034841"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "GY": {
@@ -1166,8 +1166,8 @@
    "https://apps.apple.com/gy/app/instacart-groceries-food/id545599256",
    "https://apps.apple.com/gy/app/deliveroo-food-shopping/id1001501844"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 27,
+  "images": 27,
   "matched": 0
  },
  "HK": {
@@ -1218,8 +1218,8 @@
  },
  "HT": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 132,
+  "images": 132,
   "matched": 0
  },
  "HU": {
@@ -1325,14 +1325,14 @@
    "https://apps.apple.com/iq/app/hungerstation-food-delivery/id596011949",
    "https://apps.apple.com/iq/app/keeta-food-delivery/id1662451643"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 14,
+  "images": 14,
   "matched": 0
  },
  "IR": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 107,
+  "images": 103,
   "matched": 0
  },
  "IS": {
@@ -1388,8 +1388,8 @@
    "https://apps.apple.com/jm/app/island-run-food-delivery/id6742345415",
    "https://apps.apple.com/jm/app/pedidosya-food-delivery/id490099807"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 24,
+  "images": 24,
   "matched": 0
  },
  "JO": {
@@ -1444,9 +1444,9 @@
    "https://apps.apple.com/kg/app/rostics-takeaway-delivery/id1074266177",
    "https://apps.apple.com/kg/app/kfc-kyrgyzstan/id6738392184"
   ],
-  "products": 0,
-  "images": 0,
-  "matched": 0
+  "products": 81,
+  "images": 75,
+  "matched": 3
  },
  "KH": {
   "apps": [
@@ -1484,8 +1484,8 @@
    "https://apps.apple.com/kn/app/uber-eats-food-groceries/id1058959277",
    "https://apps.apple.com/kn/app/doordash-food-delivery/id719972451"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 115,
+  "images": 115,
   "matched": 0
  },
  "KP": {
@@ -1595,8 +1595,8 @@
    "https://apps.apple.com/lc/app/kfc-morocco-kfc-maroc/id6526470160",
    "https://apps.apple.com/lc/app/uber-eats-food-groceries/id1058959277"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 2,
+  "images": 2,
   "matched": 0
  },
  "LI": {
@@ -1709,8 +1709,8 @@
    "https://apps.apple.com/ly/app/keeta-food-delivery/id1662451643",
    "https://apps.apple.com/ly/app/yemeksepeti-food-grocery/id373034841"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "MA": {
@@ -1734,8 +1734,8 @@
  },
  "MC": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 40,
+  "images": 40,
   "matched": 0
  },
  "MD": {
@@ -1769,8 +1769,8 @@
  },
  "MF": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 6,
+  "images": 6,
   "matched": 0
  },
  "MG": {
@@ -1785,8 +1785,8 @@
    "https://apps.apple.com/mg/app/rostics-takeaway-delivery/id1074266177",
    "https://apps.apple.com/mg/app/wolt-delivery-food-and-more/id943905271"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 36,
+  "images": 36,
   "matched": 0
  },
  "MH": {
@@ -1824,8 +1824,8 @@
    "https://apps.apple.com/ml/app/eatsure-food-delivery/id808796222",
    "https://apps.apple.com/ml/app/breadfast-groceries-and-more/id1288436997"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 8,
+  "images": 8,
   "matched": 0
  },
  "MM": {
@@ -1858,8 +1858,8 @@
    "https://apps.apple.com/mn/app/baemin-food-delivery/id378084485",
    "https://apps.apple.com/mn/app/coupang-eats-food-delivery/id1445504255"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 6,
+  "images": 6,
   "matched": 0
  },
  "MO": {
@@ -1867,21 +1867,21 @@
    "https://apps.apple.com/mo/app/pizza-hut-hk-macau/id393514825",
    "https://apps.apple.com/mo/app/kfc-hk-macau/id1580884918"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 25,
+  "images": 25,
   "matched": 0
  },
  "MP": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 9,
+  "images": 9,
   "matched": 0
  },
  "MQ": {
   "apps": [],
-  "products": 0,
-  "images": 0,
-  "matched": 0
+  "products": 15,
+  "images": 15,
+  "matched": 8
  },
  "MR": {
   "apps": [
@@ -1984,8 +1984,8 @@
    "https://apps.apple.com/mw/app/wolt-delivery-food-and-more/id943905271",
    "https://apps.apple.com/mw/app/just-eat-food-and-shops/id566347057"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "MX": {
@@ -2026,8 +2026,8 @@
    "https://apps.apple.com/mz/app/mr-d-groceries-takeaway/id1031141698",
    "https://apps.apple.com/mz/app/kfc-kz-order-food-online/id1633047938"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 35,
+  "images": 35,
   "matched": 0
  },
  "NA": {
@@ -2039,8 +2039,8 @@
    "https://apps.apple.com/na/app/mr-d-groceries-takeaway/id1031141698",
    "https://apps.apple.com/na/app/talabat-food-grocery-more/id451001072"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 57,
+  "images": 57,
   "matched": 0
  },
  "NC": {
@@ -2063,8 +2063,8 @@
    "https://apps.apple.com/ne/app/doordash-food-delivery/id719972451",
    "https://apps.apple.com/ne/app/rostics-takeaway-delivery/id1074266177"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 16,
+  "images": 16,
   "matched": 0
  },
  "NF": {
@@ -2154,8 +2154,8 @@
    "https://apps.apple.com/np/app/pokhara-food-delivery/id1487359029",
    "https://apps.apple.com/np/app/snapit-food-grocery-delivery/id6830445065"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 26,
+  "images": 26,
   "matched": 0
  },
  "NR": {
@@ -2169,8 +2169,8 @@
    "https://apps.apple.com/nr/app/pizza-tashir/id1268450905",
    "https://apps.apple.com/nr/app/baemin-food-delivery/id378084485"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 20,
+  "images": 20,
   "matched": 0
  },
  "NU": {
@@ -2343,8 +2343,8 @@
  },
  "PS": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 19,
+  "images": 19,
   "matched": 0
  },
  "PT": {
@@ -2507,8 +2507,8 @@
    "https://apps.apple.com/sb/app/dodo-pizza-delivery/id894649641",
    "https://apps.apple.com/sb/app/doordash-food-delivery/id719972451"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 4,
+  "images": 4,
   "matched": 0
  },
  "SC": {
@@ -2629,8 +2629,8 @@
    "https://apps.apple.com/sl/app/foodpanda-food-groceries/id758103884",
    "https://apps.apple.com/sl/app/eatsure-food-delivery/id808796222"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 6,
+  "images": 6,
   "matched": 0
  },
  "SM": {
@@ -2676,14 +2676,14 @@
    "https://apps.apple.com/sr/app/kfc-kz-order-food-online/id1633047938",
    "https://apps.apple.com/sr/app/zomato-food-delivery-dining/id434613896"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 52,
+  "images": 52,
   "matched": 0
  },
  "SS": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 16,
+  "images": 16,
   "matched": 0
  },
  "ST": {
@@ -2699,8 +2699,8 @@
    "https://apps.apple.com/st/app/the-chefz-gathering-delivery/id1139450244",
    "https://apps.apple.com/st/app/mr-mandoob-anything-delivery/id1459929199"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 8,
+  "images": 8,
   "matched": 0
  },
  "SV": {
@@ -2726,8 +2726,8 @@
  },
  "SY": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 4,
+  "images": 4,
   "matched": 0
  },
  "SZ": {
@@ -2785,8 +2785,8 @@
    "https://apps.apple.com/td/app/foodpanda-food-groceries/id758103884",
    "https://apps.apple.com/td/app/kooul-food-delivery/id6502602776"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 5,
+  "images": 5,
   "matched": 0
  },
  "TF": {
@@ -2810,8 +2810,8 @@
    "https://apps.apple.com/th/app/foodpanda-food-groceries/id758103884",
    "https://apps.apple.com/th/app/burger-king-thailand/id1440299482"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 112,
+  "images": 14,
   "matched": 0
  },
  "TJ": {
@@ -2823,8 +2823,8 @@
    "https://apps.apple.com/tj/app/kfc-iceland/id1247536346",
    "https://apps.apple.com/tj/app/zaza-food-grocery-delivery/id6769776804"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 40,
+  "images": 40,
   "matched": 0
  },
  "TK": {
@@ -2866,8 +2866,8 @@
    "https://apps.apple.com/tn/app/mas3oud-delivery/id6762390676",
    "https://apps.apple.com/tn/app/wolt-delivery-food-and-more/id943905271"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 13,
+  "images": 13,
   "matched": 0
  },
  "TO": {
@@ -2914,8 +2914,8 @@
    "https://apps.apple.com/tt/app/popeyes-hungary/id6749309122",
    "https://apps.apple.com/tt/app/rappi-food-delivery-more/id984044296"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 5,
+  "images": 5,
   "matched": 0
  },
  "TV": {
@@ -2951,8 +2951,8 @@
    "https://apps.apple.com/tz/app/maua-icecream-delivery-app/id1519447008",
    "https://apps.apple.com/tz/app/mr-d-groceries-takeaway/id1031141698"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 43,
+  "images": 43,
   "matched": 0
  },
  "UA": {
@@ -3038,8 +3038,8 @@
    "https://apps.apple.com/uz/app/yandex-eats-food-delivery/id1078986931",
    "https://apps.apple.com/uz/app/dodo-pizza-delivery/id894649641"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 105,
+  "images": 97,
   "matched": 0
  },
  "VA": {
@@ -3076,8 +3076,8 @@
    "https://apps.apple.com/ve/app/pizza-y-punto/id6806690307",
    "https://apps.apple.com/ve/app/ifood-pedir-delivery-em-casa/id483017239"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 23,
+  "images": 23,
   "matched": 0
  },
  "VG": {
@@ -3095,8 +3095,8 @@
  },
  "VI": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 19,
+  "images": 19,
   "matched": 0
  },
  "VN": {
@@ -3207,8 +3207,8 @@
    "https://apps.apple.com/zm/app/zomato-food-delivery-dining/id434613896",
    "https://apps.apple.com/zm/app/pizza-inn-zambia/id1627462650"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 12,
+  "images": 12,
   "matched": 0
  },
  "ZW": {

@@ -129,6 +129,16 @@ function searchDirectory(input, limit, region) {
   }
   return rows;
 }
+// Only accept a complete measured pack in the same dimension as the panel.
+// Counts and multipacks need an explicit total. Never assume g and ml are equivalent.
+function packServing(quantity, unit) {
+  const match = /^([0-9]+(?:[.,][0-9]+)?)\s*(kg|g|l|ml)$/i.exec(String(quantity || '').trim());
+  if (!match) return;
+  const measure = match[2].toLowerCase();
+  if ((measure.endsWith('g') ? 'g' : 'ml') !== unit) return;
+  const amount = Number(match[1].replace(',', '.')) * (['kg', 'l'].includes(measure) ? 1000 : 1);
+  if (amount > 0 && amount <= 10000) return { label: 'Full pack', amount };
+}
 function labelFor(product, region, offer = {}) {
   if (!product || offer?.mismatch || product.needsReview) return;
   if (product.marketId && regionsById.get(product.marketId) !== region) return;
@@ -164,7 +174,11 @@ function labelFor(product, region, offer = {}) {
       barcode: code,
       source: offer?.facts ? 'Product label' : raw.source,
     });
-    if (food) return { ...food, ...reference };
+    if (food) {
+      const pack = packServing(product.quantity, food.unit);
+      if (pack && !food.servings.some((s) => s.label === pack.label)) food.servings.push(pack);
+      return { ...food, ...reference };
+    }
   }
   const local = region === 'IN' && code && require('./catalog').byBarcode(code);
   if (local && !local.needsReview) return displayFood(local);
