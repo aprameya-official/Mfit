@@ -3,6 +3,7 @@ const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret, defineString } = require('firebase-functions/params');
+const { lookupFood, FoodLookupError, takeAIQuota } = require('./foodSearch');
 initializeApp();
 const key = defineSecret('GEMINI_API_KEY');
 const model = defineString('GEMINI_MODEL', { default: 'gemini-3.5-flash-lite' });
@@ -37,6 +38,22 @@ exports.planner = onRequest(
     }
     if (!user.email_verified) return res.sendStatus(403);
     if (!req.is('application/json') || req.rawBody.length > 5_000_000) return res.sendStatus(413);
+    if (req.body?.action === 'foodSearch') {
+      if (req.rawBody.length > 2048) return res.sendStatus(413);
+      try {
+        return res.json(
+          await lookupFood(getFirestore(), user.uid, req.body, {
+            key: key.value(),
+            model: model.value(),
+          }),
+        );
+      } catch (error) {
+        if (error instanceof FoodLookupError) {
+          return res.status(error.status).json({ reason: error.message });
+        }
+        return res.sendStatus(502);
+      }
+    }
     const parts = req.body?.contents?.[0]?.parts;
     if (
       !Array.isArray(parts) ||
@@ -50,16 +67,7 @@ exports.planner = onRequest(
     )
       return res.sendStatus(400);
     try {
-      const db = getFirestore(),
-        day = new Date().toISOString().slice(0, 10);
-      const ref = db.collection('plannerUsage').doc(user.uid);
-      const ok = await db.runTransaction(async (tx) => {
-        const usage = (await tx.get(ref)).data();
-        const count = usage?.day === day ? usage.count : 0;
-        if (count >= 40) return false;
-        tx.set(ref, { day, count: count + 1 });
-        return true;
-      });
+      const ok = await takeAIQuota(getFirestore(), user.uid);
       if (!ok) return res.sendStatus(429);
       const body = {
         contents: [

@@ -1,3 +1,4 @@
+import FoodPhoto, { hasFoodPhoto } from './FoodPhoto';
 import { useWords } from '../training/language';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState, useEffect, useRef } from 'react';
@@ -459,9 +460,9 @@ export default function Diary({ navigation: n, route }) {
             style={{ width: options.grid ? '48%' : '100%', padding: 14, gap: 5 }}
             onPress={() => nav('FoodDetail', { item: f, edit: true })}
           >
-            {f.photo && (
-              <Image
-                source={{ uri: f.photo }}
+            {hasFoodPhoto(f) && (
+              <FoodPhoto
+                item={f}
                 style={{ height: 102, width: '100%', borderRadius: 14 }}
               />
             )}
@@ -475,6 +476,7 @@ export default function Diary({ navigation: n, route }) {
                 </Label>
               )}
             </View>
+            <Label muted size={12}>{[f.brand && !f.name.includes(f.brand) ? f.brand : null, f.amount && f.amountUnit ? f.amount+' '+f.amountUnit : (f.quantity || 1)+' × '+(f.servingSize || 'serving'), f.estimated || f.aiEstimate ? 'Estimate' : null].filter(Boolean).join(' · ')}</Label>
             <Label bold>{Math.round(f.calories)} kcal</Label>
             <Label muted size={12}>
               P {Math.round(f.protein)}g C {Math.round(f.carbs)}g F {Math.round(f.fat)}g

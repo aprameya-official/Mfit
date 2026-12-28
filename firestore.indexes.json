@@ -1,4 +1,15 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "foodLookupCache",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "foodLookupCache",
+      "fieldPath": "pending",
+      "indexes": []
+    }
+  ]
 }

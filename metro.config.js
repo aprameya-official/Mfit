@@ -9,4 +9,20 @@ config.resolver.resolveRequest = (context, name, platform) => {
   return (resolve || context.resolveRequest)(context, name, platform);
 };
 
+// Metro can request the entire photo catalog for three platforms in the same tick.
+// Bound concurrent cache file handles, including on warm multi-platform exports.
+const slots = Array.from({ length: 128 }, () => Promise.resolve());
+let nextSlot = 0;
+function enqueue(operation) {
+  const slot = nextSlot++ % slots.length;
+  const result = slots[slot].then(operation);
+  slots[slot] = result.then(() => {}, () => {});
+  return result;
+}
+config.cacheStores = config.cacheStores.map((store) => ({
+  get: (key) => enqueue(() => store.get(key)),
+  set: (key, value) => enqueue(() => store.set(key, value)),
+  clear: () => store.clear(),
+}));
+
 module.exports = config;

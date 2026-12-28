@@ -55,6 +55,12 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/users/$(request.auth.uid)/memberships/$(id))));
       allow create, update: if isAuthenticated() && validTotals(id);
     }
+    // Only the authenticated planner populates and reads lookup data. The account owner
+    // may erase the private cache during account deletion, never supply shared results.
+    match /foodLookupCache/{uid} {
+      allow delete: if isOwner(uid);
+    }
+    match /foodLookupLimits/{scope} { allow read, write: if false; }
     match /plannerUsage/{uid} { allow read, write: if false; }
   }
 }

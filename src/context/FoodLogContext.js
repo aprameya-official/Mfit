@@ -171,26 +171,7 @@ export function FoodLogProvider({ children }) {
     setLogs((prev) => {
       const dayLogs = (prev[date] || []).map((f) => {
         if (f.id === id) {
-          return {
-            ...f,
-            name: newEntry.name,
-            calories: newEntry.calories,
-            protein: newEntry.protein || 0,
-            carbs: newEntry.carbs || 0,
-            fat: newEntry.fat || 0,
-            fiber: newEntry.fiber || 0,
-            sugar: newEntry.sugar || 0,
-            sodium: newEntry.sodium || 0,
-            calcium: newEntry.calcium || 0,
-            vitaminD: newEntry.vitaminD || 0,
-            vitaminC: newEntry.vitaminC || 0,
-            iron: newEntry.iron || 0,
-            potassium: newEntry.potassium || 0,
-            magnesium: newEntry.magnesium || 0,
-            zinc: newEntry.zinc || 0,
-            servingSize: newEntry.servingSize || f.servingSize,
-            isAISuggested: false,
-          };
+          return { ...newEntry, id, date, created: f.created, mealSlot: newEntry.mealSlot || f.mealSlot, time: newEntry.time || f.time };
         }
         return f;
       });

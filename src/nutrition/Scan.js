@@ -8,6 +8,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Label, Page, Reveal, line, useMotion, native } from '../training/ui';
 import { Card, Tabs, Field, useDiary } from './ui';
 import { fromCode } from './model';
+import { FIELDS, gtin } from '../../backend/product';
+import { cacheFood, findCachedFood } from './foodCache';
+import { byBarcode } from './catalog';
+import { useLocalKey } from '../context/local';
+import * as Crypto from 'expo-crypto';
 import { useFoodAI } from './recognition';
 import { estimateMeal } from '../services/geminiService';
 import { compactPhoto } from './Food';
@@ -95,6 +100,9 @@ const tips = [
 ];
 export default function Scan({ navigation: n, route }) {
   const ai = useFoodAI();
+  const namespace = useLocalKey('lookupFoods');
+  const active = useRef(null);
+  React.useEffect(() => () => active.current?.abort(), []);
   const { options, configure, t } = useDiary(),
     focused = useIsFocused(),
     camera = useRef(null),
@@ -118,7 +126,7 @@ export default function Scan({ navigation: n, route }) {
     scanning.current = false;
   }
   function open(item) {
-    n.replace('FoodDetail', { date, item });
+    n.replace('FoodDetail', { date, item, mealSlot: route.params?.mealSlot });
   }
   async function start() {
     try {
@@ -130,32 +138,41 @@ export default function Scan({ navigation: n, route }) {
       fail('Camera unavailable.');
     }
   }
-  async function read(value) {
-    if (scanning.current || !/^\d{8,14}$/.test(value)) return;
+  async function read(raw) {
+    if (scanning.current) return;
+    const value = String(raw).replace(/[ -]/g, '');
+    if (!gtin(value)) return fail('Check the digits or photograph the nutrition panel.');
     scanning.current = true;
     type(value);
     enable(false);
     lock(true);
     fail('');
-    const controller = new AbortController(),
-      timer = setTimeout(() => controller.abort(), 12000);
+    const controller = new AbortController();
+    active.current = controller;
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const res = await fetch(
-        'https://world.openfoodfacts.org/api/v2/product/' +
-          value +
-          '.json?fields=product_name,brands,nutriments',
-        {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'MFIT/1.0 (github.com/aprameya-official/Mfit)' },
-        },
-      );
-      if (!res.ok) throw Error();
-      const product = fromCode((await res.json()).product);
-      if (n.isFocused()) open({ ...product, barcode: value });
+      let item = (await findCachedFood(namespace, value)) || byBarcode(value);
+      if (!item) {
+        const res = await fetch(
+          'https://world.openfoodfacts.org/api/v2/product/' + value + '.json?fields=' + FIELDS,
+          {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'MFIT/1.0 (github.com/aprameya-official/Mfit)' },
+          },
+        );
+        if (!res.ok) throw Error('No product');
+        const { product } = await res.json();
+        if (String(product?.code).padStart(14, '0') !== value.padStart(14, '0'))
+          throw Error('Wrong barcode');
+        item = fromCode(product, true);
+        await cacheFood(namespace, item, value);
+      }
+      if (n.isFocused() && !controller.signal.aborted) open(item);
     } catch {
-      fail('Product not found or network unavailable. Enter the label manually.');
+      fail('No complete match. Scan the nutrition label or enter the values on the pack.');
     } finally {
       clearTimeout(timer);
+      active.current = null;
       lock(false);
       scanning.current = false;
     }
@@ -185,13 +202,30 @@ export default function Scan({ navigation: n, route }) {
         base64: true,
       });
       if (jpg.base64.length > 4500000) throw Error();
+      const label = mode === 'Food label';
+      const scanKey =
+        'scan:' +
+        (label ? 'label:' : 'meal:') +
+        (await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, jpg.base64));
+      const previous = await findCachedFood(namespace, scanKey);
+      if (previous) {
+        const { barcode: previousCode, ...reused } = previous;
+        if (label && gtin(code)) reused.barcode = code;
+        if (n.isFocused()) open({ ...reused, photo });
+        return;
+      }
       const data = await estimateMeal(
         mode === 'Food label'
           ? 'Read the nutrition label for one serving.'
           : 'Estimate this meal and its ingredients.',
         jpg.base64,
+        label ? 'label' : 'photo',
       );
-      if (n.isFocused()) open({ ...data, photo });
+      const result = { ...data, scanKey };
+      // Bind a fallback label to the barcode only when the user confirms Add.
+      await cacheFood(namespace, result);
+      if (label && gtin(code)) result.barcode = code;
+      if (n.isFocused()) open({ ...result, photo });
     } catch {
       fail('No food details returned. Try a clearer photo or enter values manually.');
     } finally {
@@ -271,6 +305,7 @@ export default function Scan({ navigation: n, route }) {
       trailing={
         <Button
           icon="help-circle-outline"
+          disabled={busy}
           label="Scanner tips"
           onPress={() => {
             reset();
@@ -285,6 +320,7 @@ export default function Scan({ navigation: n, route }) {
         select={(v) => {
           if (!busy) {
             reset();
+            type('');
             select(v);
           }
         }}
@@ -336,11 +372,11 @@ export default function Scan({ navigation: n, route }) {
       {barcode ? (
         <>
           <Field label="Product barcode" value={code} onChange={type} />
-          <Button primary disabled={busy || !/^\d{8,14}$/.test(code)} onPress={() => read(code)}>
+          <Button primary disabled={busy || !code.trim()} onPress={() => read(code)}>
             Look up product
           </Button>
           <Label muted onPress={() => Linking.openURL('https://world.openfoodfacts.org/')}>
-            Scanned codes are sent to Open Food Facts · ODbL ↗
+            Unknown codes are checked on Open Food Facts · ODbL ↗
           </Label>
         </>
       ) : (
@@ -373,7 +409,22 @@ export default function Scan({ navigation: n, route }) {
       )}
 
       {!!error && <Label color={t.error}>{error}</Label>}
-      <Button disabled={busy} onPress={() => (uri ? analyze(false) : open({ barcode: code }))}>
+      {!!error && barcode && (
+        <Button
+          icon="document-text-outline"
+          onPress={() => {
+            reset();
+            select('Food label');
+            start();
+          }}
+        >
+          Read the nutrition label
+        </Button>
+      )}
+      <Button
+        disabled={busy}
+        onPress={() => (uri ? analyze(false) : open(gtin(code) ? { barcode: code } : {}))}
+      >
         Enter manually
       </Button>
     </Page>

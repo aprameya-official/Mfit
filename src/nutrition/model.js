@@ -227,7 +227,16 @@ function ingredientList(query, library) {
   }
   return list;
 }
-function fromCode(product) {
+function fromCode(product, strict = false) {
+  if (strict) {
+    const { productFood } = require('../../backend/product');
+    const { toSearchFood } = require('./searchModel');
+    const code = String(product?.code || '');
+    const result = code && productFood(product, { code });
+    const item = result && toSearchFood(result);
+    if (!item) throw Error('No complete product label');
+    return item;
+  }
   const n = product?.nutriments;
   if (!product?.product_name || !n || !Number.isFinite(n['energy-kcal_100g']))
     throw Error('No complete listing');
