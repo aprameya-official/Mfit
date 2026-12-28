@@ -50,12 +50,12 @@ Original pack photos are stored unchanged in Packages. Each SVG in Pack-cutouts 
 
 Food photographs are unmodified Wikimedia Commons thumbnails. See Photo-credits.html and Food-photo-sources.json for authors, source pages and individual licenses.
 
-The offline preview contains 21989 foods. 13240 entries use 865 real food photographs. Related preparations may share a reference. The subject is shown on the portion screen and in the gallery.
+The offline preview contains 21989 foods. 13397 entries use 1064 real food photographs. Related preparations may share a reference. The subject is shown on the portion screen and in the gallery.
 
-2532 of 7027 packaged products have transparent front views. These use 2529 distinct photo files. Some different sizes of the same product share source imagery.
+2719 of 7027 packaged products have transparent front views. These use 2716 distinct photo files. Some different sizes of the same product share source imagery.
 
 There are 5861 original package photos. Open the original on the portion screen to inspect a label or a photo with surroundings. Some originals show the back of a product or an obstructed view.
 
-6217 entries have no verified preview, including 4495 packaged products and 1722 other foods. Their nutrition records remain searchable. Add a photo for the current session on the portion screen.
+5873 entries have no verified preview, including 4308 packaged products and 1565 other foods. Their nutrition records remain searchable. Add a photo for the current session on the portion screen.
 
 Food-image-audit.csv lists the displayed asset, photo subject or review flag and rendering check for every entry. Checks cover image decoding, paths, source bytes and transparent corners. They cannot guarantee exact preparation, brand, variant, size or edge quality. Confirm portions and nutrition on the product label.
