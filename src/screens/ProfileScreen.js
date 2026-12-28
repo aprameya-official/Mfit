@@ -333,13 +333,6 @@ export default function ProfileScreen({ navigation }) {
               theme={theme}
             />
             <MenuItem
-              icon="videocam-outline"
-              label={'Prefer human demos · ' + (prefs.human ? 'On' : 'Off')}
-              color={theme.primary}
-              onPress={() => updatePrefs({ human: !prefs.human })}
-              theme={theme}
-            />
-            <MenuItem
               icon="barbell-outline"
               label={'Lifting units · ' + (prefs.lb ? 'lb' : 'kg')}
               color={theme.primary}

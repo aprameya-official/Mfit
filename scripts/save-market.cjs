@@ -11,6 +11,11 @@ async function save() {
   try {
     const db = getFirestore(app);
     const pages = snapshot();
+    const inventory = await db.collection('mfitCatalog').select().limit(513).get();
+    console.log(
+      'Catalog budget',
+      require('./market-budget.cjs').planPublication(pages, inventory.docs),
+    );
     const manifest = pages.pop();
     const refs = (group) => group.map((row) => db.collection('mfitCatalog').doc(row.id));
     async function publish(group) {

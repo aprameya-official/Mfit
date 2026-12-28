@@ -66,7 +66,20 @@ function regionalFoods(region) {
   }
   return ranked[region];
 }
+// Cache only public directory results, bounded and scoped to the selected market.
+const frequent = new Map();
 function marketSearch(input, limit = 8, region = 'IN') {
+  const cacheable = limit <= 32 && input.length <= 120;
+  if (!cacheable) return searchDirectory(input, limit, region);
+  const id = JSON.stringify([region, limit, normalize(input)]);
+  let rows = frequent.get(id);
+  if (rows) frequent.delete(id);
+  else rows = searchDirectory(input, limit, region);
+  frequent.set(id, rows);
+  if (frequent.size > 96) frequent.delete(frequent.keys().next().value);
+  return rows.slice();
+}
+function searchDirectory(input, limit, region) {
   const { seller, text } = marketQuery(input, region);
   const barcode = barcodeKey(text);
   if (!seller && text && text.length < 3 && /^[a-z0-9]+$/i.test(text)) return [];

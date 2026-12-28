@@ -233,3 +233,54 @@ test('regional menu matching rejects a different variant, market or incomplete f
   details.nutrient_facts.nutrient.shift();
   assert.equal(label(tile, details), undefined);
 });
+
+test('market storage groups true equivalents while retaining country-specific photos and labels', () => {
+  const { groupMarkets } = require('../scripts/market-groups.cjs');
+  const first = {
+    name: 'Test food 100g',
+    quantity: '100 g',
+    barcode: '8904004400731',
+    label: { calories: 411 },
+    image: 'a',
+  };
+  const second = { ...first, label: { calories: 433 }, image: 'b' };
+  const { world, shared } = groupMarkets({
+    IN: [first],
+    US: [second],
+    GB: [{ ...first, variant: 'chilli' }],
+    CA: [{ ...first, quantity: '200g' }],
+  });
+  assert.equal(shared.length, 1);
+  assert.equal(world.length, 2);
+  assert.deepEqual(
+    shared[0].markets.map((x) => [x.country, x.image, x.label.calories]),
+    [
+      ['IN', 'a', 411],
+      ['US', 'b', 433],
+    ],
+  );
+  const saved = groupMarkets(require('../src/nutrition/worldMarket.json'));
+  for (const group of saved.shared) {
+    const { markets, ...common } = group;
+    for (const { country, ...fields } of markets) {
+      const match = require('../src/nutrition/worldMarket.json')[country].find(
+        (r) => r.url === fields.url,
+      );
+      assert.deepEqual(JSON.parse(JSON.stringify({ ...common, ...fields })), match);
+    }
+  }
+});
+test('publication reserves capacity, refuses excess versions, and remains idempotent', () => {
+  const { planPublication } = require('../scripts/market-budget.cjs');
+  const inventory = Array.from({ length: 5 }, (_, i) => ({ id: 'manifest-' + i }));
+  assert.equal(planPublication([{ id: 'manifest-4', payload: '{}' }], inventory).writes, 0);
+  assert.throws(() => planPublication([{ id: 'manifest-5', payload: '{}' }], inventory), /sixth/);
+  assert.throws(() => planPublication([{ id: 'world', payload: 'x'.repeat(524289) }], []), /page/);
+});
+test('local search cache isolates countries and protects the result list from mutations', () => {
+  const rows = marketSearch('Torre di San Marino', 8, 'SM');
+  assert.ok(rows.length);
+  rows.pop();
+  assert.ok(marketSearch('Torre di San Marino', 8, 'SM').length);
+  assert.equal(marketSearch('Torre di San Marino', 8, 'JP').length, 0);
+});

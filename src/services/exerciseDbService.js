@@ -1,4 +1,5 @@
-// Embedded videos are preferred. Additional text-only exercises stay searchable.
+// Only synthetic demonstrations with an explicit exercise identity are eligible.
+const athlete = require('../data/athlete');
 const reference = require('../data/exercises.json');
 const demos = [...require('../data/demos'), ...require('../data/wger')];
 const aliases = {
@@ -41,13 +42,17 @@ const byName = new Map();
 for (const e of [...demos, ...reference]) {
   const key = normalize(e.name);
   if (byName.has(key)) {
-    if (e.video != null) byName.get(key).alternate = e;
     continue;
   }
   const muscle = e.primaryMuscles[0] || 'other',
     target = aliases[muscle] || muscle;
   const entry = {
     ...e,
+    ...athlete[e.id],
+    ...(athlete[e.id] && {
+      credit: 'MFIT · Écorché, Z-Anatomy and BodyParts3D',
+      source: 'https://github.com/Charleeh/ecorche',
+    }),
     target,
     bodyPart: groups[target] || target,
     equipment: e.equipment || 'other',
@@ -119,7 +124,9 @@ async function generateFastWorkout(minutes, focus, location, difficulty, gear = 
   const count = Math.max(1, Math.round(minutes / 6));
   while (selected.length < count && options.length) {
     const unused = options.filter((e) => !selected.some((s) => s.target === e.target));
-    const pool = unused.length ? unused : options;
+    const candidates = unused.length ? unused : options;
+    const choreographed = candidates.filter((e) => e.track === 'choreographed');
+    const pool = choreographed.length ? choreographed : candidates;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     selected.push(pick);
     options.splice(options.indexOf(pick), 1);

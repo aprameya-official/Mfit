@@ -7,9 +7,7 @@ function snapshot() {
     stores,
     BigBasket,
     Hyperpure,
-    world: Object.entries(require('../src/nutrition/worldMarket.json')).flatMap(([country, rows]) =>
-      rows.map((item) => ({ ...item, country })),
-    ),
+    ...require('./market-groups.cjs').groupMarkets(require('../src/nutrition/worldMarket.json')),
     coverage: require('../src/nutrition/marketCoverage.json'),
     directory: require('../src/nutrition/localShops'),
     labels: require('../src/nutrition/catalogData.json')
@@ -30,10 +28,12 @@ function snapshot() {
     }
   }
   const payload = JSON.stringify({
-    version: 3,
+    version: 4,
     source:
       'Open Food Facts (ODbL), official regional menus and product labels, commerce listings. Stock requires a live check.',
     format: {
+      shared:
+        'Combine common fields with each entry in markets. Country, page, image and nutrition remain local. Listings do not imply stock.',
       stores: ['shop', 'name', 'page', 'image?', 'region? (default IN)'],
       BigBasket: ['slug', 'productId'],
       Hyperpure: ['slug', 'path'],

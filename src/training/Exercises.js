@@ -82,7 +82,8 @@ export function Exercises({ navigation: n }) {
     [q, only, level, favorites, mode, stars, sort, frequent, place],
   );
   const groups = {};
-  for (const e of items) for (const field of new Set(e[key].split(', '))) (groups[field] ??= []).push(e);
+  for (const e of items)
+    for (const field of new Set(e[key].split(', '))) (groups[field] ??= []).push(e);
   const grid = !!group || !!q || favorites || mode === 'Cardio';
   return (
     <Page
@@ -158,7 +159,11 @@ export function Exercises({ navigation: n }) {
             </Button>
           ))}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 7 }}
+        >
           <Button
             icon={only ? 'videocam' : 'videocam-outline'}
             active={only}
@@ -342,20 +347,16 @@ function Demo({ item }) {
   }, [speed, player]);
   return (
     <View style={{ gap: 9 }}>
-      <View style={{ overflow: 'hidden', backgroundColor: '#000', borderRadius: 20 }}>
+      <View style={{ overflow: 'hidden', backgroundColor: '#101f26', borderRadius: 20 }}>
         {failed ? (
-          <Image
-            source={item.poster}
-            resizeMode="contain"
-            style={{ width: '100%', aspectRatio: 1.45 }}
-          />
+          <Image source={item.poster} resizeMode="contain" style={{ width: '100%', aspectRatio: 1 }} />
         ) : (
           <VideoView
             player={player}
             contentFit="contain"
             nativeControls={false}
             playsInline
-            style={{ width: '100%', aspectRatio: 1.45 }}
+            style={{ width: '100%', aspectRatio: 1 }}
           />
         )}
       </View>
@@ -368,32 +369,24 @@ function Demo({ item }) {
           </Button>
           <Button onPress={() => rate(speed === 1 ? 0.5 : 1)}>{speed + '×'}</Button>
           <Label muted size={11}>
-            {item.credit ? 'Human demo' : 'AI animation'}
+            {item.track === 'estimated' ? 'Estimated 3D' : '3D motion'}
           </Label>
         </View>
       )}
-      {item.credit && (
-        <View style={{ gap: 4 }}>
-          <Label muted size={11} onPress={() => Linking.openURL(item.source)}>
-            Video by {item.credit} via wger · source ↗
-          </Label>
-          <Label
-            muted
-            size={11}
-            onPress={() => Linking.openURL('https://creativecommons.org/licenses/by-sa/4.0/')}
-          >
-            Resized and muted · CC BY-SA 4.0 ↗
-          </Label>
-        </View>
+      {item.track === 'estimated' && (
+        <Label muted size={12}>
+          Estimated movement. Use the written instructions to check technique.
+        </Label>
       )}
+      <Label muted size={11} onPress={() => Linking.openURL('https://github.com/Charleeh/ecorche')}>
+        MFIT · Adapted Écorché, BodyParts3D &amp; Z-Anatomy · CC BY-SA 4.0 ↗
+      </Label>
     </View>
   );
 }
 export function Detail({ navigation: n, route }) {
   const ex = route.params.exercise,
     item = lookup(ex.name) || ex.exerciseDbData || ex.details || {};
-  const { prefs } = useOnboarding();
-  const [alt, switchDemo] = useState(!!(item.alternate && prefs.human));
   const { logs } = useWorkoutLog(),
     past = history(logs, ex.name);
   const [stars, toggle] = useFavorites(),
@@ -499,12 +492,7 @@ export function Detail({ navigation: n, route }) {
               ))}
             </Sheet>
           )}
-          {item.video != null && <Demo key={String(alt)} item={alt ? item.alternate : item} />}
-          {item.alternate && (
-            <Button onPress={() => switchDemo(!alt)}>
-              {alt ? 'Show animation' : 'Show human demo'}
-            </Button>
-          )}
+          {item.video != null && item.track && <Demo key={item.id} item={item} />}
           <Label bold size={23}>
             {ex.name}
           </Label>

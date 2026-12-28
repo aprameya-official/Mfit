@@ -46,7 +46,7 @@ Run `node docs/atelier/verify-photos.cjs` and `npm test` for catalog, serving, p
 
 - Personalize my plan includes an editable age, height and weight review and a day-by-day preview. The weight ruler stores kilograms and can display pounds.
 - Tap the workout title to switch between My plan, Custom workouts and Fast workout. My plan rotates through training days. Adjust your schedule, equipment and focus, choose a program or make an independent routine. Use the menu to export plan text. Import it under saved routines.
-- Exercises opens with the full library of 1,081 movements. Select Videos only for the 215 exercises with bundled demos. Typed custom plans can include movements without videos. All six built-in programs and the local training plan use movements with bundled demonstrations.
+- Exercises opens with the full library of 1,081 movements. Select Videos only for the 691 exercises with bundled 3D demos. Typed custom plans can include movements without videos. All six built-in programs and the local training plan use movements with bundled demonstrations.
 - Workout drafts persist on this device. Back leaves a resumable draft. The trash icon discards it. Logged weights are normalized to kg. Timed movements and warm-ups contribute no load volume.
 - Recovery is a daily self-report. The muscle chart displays logged set counts, not medical measurements. The finish sheet lets you review completed sets, edit duration or calories and choose an optional photo. Photos only appear in the recap and stay out of workout logs. Native sharing supports image cards. Web sharing sends text.
 - Local reminders support selected weekdays. On web, download an iCalendar schedule, import it and manage it in your calendar app. Rest voice alerts run in the foreground. The language selector covers common menus and rest alerts in English, Spanish and Hindi. Full exercise instructions and secondary screens remain in English.
@@ -91,6 +91,6 @@ Run `npx expo install --check`, `npm test`, and `npx expo export --platform ios 
 
 ## Asset credits
 
-- 143 synthetic MP4 demonstrations from [Workout Free Videos v2.2.0](https://github.com/namnq/workout-free-videos/tree/v2.2.0), CC0. The license is in assets/demos/LICENSE.
-- Additional human clips via [wger](https://wger.de/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The wg-prefixed videos and thumbnails are adaptations, resized, muted and transcoded, distributed under the same license. See src/data/wger.js for author and source URLs. Instructions from wger have formatting removed and retain their stated CC license. License IDs 1, 2, 3 indicate CC BY-SA 3.0, CC BY-SA 4.0 and CC0 respectively. Each exercise also shows attribution in the app.
+- MFIT synthetic athlete clips and cropped previews use a customized MakeHuman rig and a modified Écorché atlas. The renders are CC BY-SA 4.0. See [atlas attribution](docs/atelier/Atlas-attribution.md). The app uses explicit ID bindings in src/data/athlete.js. Estimated tracks are approximations and have not been professionally validated.
+- Written cues via [wger](https://wger.de/). Instructions from wger have formatting removed and retain their stated CC license. License IDs 1, 2, 3 indicate CC BY-SA 3.0, CC BY-SA 4.0 and CC0 respectively. Each exercise also shows attribution in the app.
 - Additional written data only from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), Unlicense. Its third-party images are not used.

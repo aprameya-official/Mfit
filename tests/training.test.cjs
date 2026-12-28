@@ -82,7 +82,10 @@ test('warm-ups, skipped sets, time and working volume', () => {
     exercises: [
       { name: 'Press', rows },
       { name: 'Skip', rows: [] },
-      { name: 'Hold', rows: [{ kind: 'Normal', timed: true, completed: true, reps: '30', weight: '' }] },
+      {
+        name: 'Hold',
+        rows: [{ kind: 'Normal', timed: true, completed: true, reps: '30', weight: '' }],
+      },
     ],
   };
   const result = summary(session);
@@ -112,4 +115,20 @@ test('transfer only routine data and reject invalid plans', () => {
   assert.equal(importPlan(code, 42).length, 5);
   assert.throws(() => importPlan('{"mfit":1,"days":[]}', 42));
   assert.throws(() => importPlan(code.replace('Dumbbell Goblet Squat', 'unknown'), 42));
+});
+
+test('all live previews are distinct, synthetic and explicitly bound to a single exercise', () => {
+  const { createHash } = require('node:crypto');
+  const seen = new Set();
+  for (const item of videos) {
+    assert.match(item.video, /atelier[/\\]Motion[/\\]/);
+    assert.ok(['choreographed', 'estimated'].includes(item.track));
+    assert.ok(!item.alternate);
+    const hash = createHash('sha256').update(fs.readFileSync(item.video)).digest('hex');
+    assert.ok(!seen.has(hash), item.name);
+    seen.add(hash);
+  }
+  assert.equal(videos.length, Object.keys(require('../src/data/athlete')).length);
+  assert.equal(lookup('Leg Press').track, 'choreographed');
+  assert.equal(lookup('Sledgehammer Swings').video, undefined);
 });
