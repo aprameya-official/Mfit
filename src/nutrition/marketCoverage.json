@@ -867,8 +867,8 @@
  },
  "ER": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 9,
+  "images": 9,
   "matched": 0
  },
  "ES": {
@@ -938,8 +938,8 @@
    "https://apps.apple.com/fm/app/foodpanda-food-groceries/id758103884",
    "https://apps.apple.com/fm/app/toyou-food-grocery-delivery/id1196302015"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 142,
+  "images": 142,
   "matched": 0
  },
  "FO": {
@@ -1092,7 +1092,7 @@
   "apps": [],
   "products": 22,
   "images": 22,
-  "matched": 0
+  "matched": 5
  },
  "GR": {
   "apps": [
@@ -1446,7 +1446,7 @@
   ],
   "products": 81,
   "images": 75,
-  "matched": 3
+  "matched": 8
  },
  "KH": {
   "apps": [
@@ -1791,8 +1791,8 @@
  },
  "MH": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 108,
+  "images": 108,
   "matched": 0
  },
  "MK": {
@@ -1879,9 +1879,9 @@
  },
  "MQ": {
   "apps": [],
-  "products": 15,
-  "images": 15,
-  "matched": 8
+  "products": 170,
+  "images": 170,
+  "matched": 163
  },
  "MR": {
   "apps": [
@@ -2331,8 +2331,8 @@
  },
  "PN": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 2,
+  "images": 2,
   "matched": 0
  },
  "PR": {
@@ -2379,8 +2379,8 @@
    "https://apps.apple.com/pw/app/pizza-inn-kenya/id1633395570",
    "https://apps.apple.com/pw/app/rostics-takeaway-delivery/id1074266177"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "PY": {
@@ -2536,8 +2536,8 @@
  },
  "SD": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 10,
+  "images": 10,
   "matched": 0
  },
  "SE": {
@@ -2566,8 +2566,8 @@
  },
  "SH": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 4,
+  "images": 4,
   "matched": 0
  },
  "SI": {
@@ -2592,8 +2592,8 @@
  },
  "SJ": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 4,
+  "images": 4,
   "matched": 0
  },
  "SK": {
@@ -2748,8 +2748,8 @@
    "https://apps.apple.com/sz/app/doordash-food-delivery/id719972451",
    "https://apps.apple.com/sz/app/deliveroo-food-shopping/id1001501844"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 23,
+  "images": 23,
   "matched": 0
  },
  "TC": {
@@ -2835,8 +2835,8 @@
  },
  "TL": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 92,
+  "images": 92,
   "matched": 0
  },
  "TM": {
@@ -3165,8 +3165,8 @@
    "https://apps.apple.com/ye/app/mcdelivery-su/id1421649508",
    "https://apps.apple.com/ye/app/mcdonalds-japan/id413618155"
   ],
-  "products": 0,
-  "images": 0,
+  "products": 73,
+  "images": 73,
   "matched": 0
  },
  "YT": {

@@ -100,7 +100,7 @@ export default function Market({ blank, results, scan, search, select, manual, r
                   }}
                   style={({ pressed }) => ({ width: 142, gap: 6, opacity: pressed ? 0.65 : 1 })}
                 >
-                  {!item.sourceImage && (
+                  {(!item.sourceImage || item.marketId) && (
                     <ProductPhoto item={item} style={{ width: 142, height: 128, borderRadius: 24 }} />
                   )}
                   <Label numberOfLines={3} bold size={14}>
@@ -127,7 +127,7 @@ export default function Market({ blank, results, scan, search, select, manual, r
       {product && (
         <Sheet title="Food details" close={() => pick(null)}>
           <View style={{ alignItems: 'center' }}>
-            {!product.sourceImage && (
+            {(!product.sourceImage || product.marketId) && (
               <ProductPhoto key={product.url + product.name} item={product} size={180} />
             )}
           </View>

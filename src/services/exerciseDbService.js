@@ -51,7 +51,8 @@ const movementCues = {
   ],
 };
 const byName = new Map();
-for (const e of [...demos, ...reference]) {
+const variants = require('../data/variants.json');
+for (const e of [...demos, ...reference, ...variants]) {
   const key = normalize(e.name);
   if (byName.has(key)) {
     continue;

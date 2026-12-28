@@ -9,7 +9,7 @@ export default function ProductPhoto({ item, size = 86, style }) {
   const [src, set] = useState(item.image);
   const [failed, fail] = useState(false);
   const [retry, again] = useState(false);
-  const key = 'mfit:retail:' + item.url + '|' + item.name;
+  const key = 'mfit:retail:' + (item.marketId || item.url) + '|' + item.name;
   useEffect(() => {
     let current = true;
     if ((src && !failed) || retry) return;
@@ -45,7 +45,9 @@ export default function ProductPhoto({ item, size = 86, style }) {
     return () => {
       current = false;
     };
-  }, [failed, src, retry, item.url]);
+  }, [failed, src, retry, key]);
+  // A withheld source URL is only an origin constraint, never a display fallback.
+  if (item.sourceImage && !item.image && (!src || failed)) return null;
   return (
     <View
       style={[

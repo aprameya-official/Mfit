@@ -301,3 +301,30 @@ test('regional packs retain a 100 g basis and scale all four label values indepe
   assert.equal(labelFor({ ...item, quantity: '0.5 kg' }, 'MQ').servings[0].amount, 500);
   assert.equal(labelFor(marketSearch('Biltong', 1, 'NA')[0], 'NA'), undefined);
 });
+
+test('only the reviewed five pinned manifests can accept a successor without pruning', () => {
+  const { planPublication } = require('../scripts/market-budget.cjs');
+  const reviewed = require('../scripts/reviewed-catalog.json').map((id) => ({ id }));
+  const next = { id: 'manifest-next', payload: '{}' };
+  assert.equal(planPublication([next], reviewed).writes, 1);
+  assert.throws(() => planPublication([next], reviewed.concat({ id: 'manifest-new' })), /Review/);
+  assert.equal(planPublication([next], reviewed.concat(next)).writes, 0);
+});
+
+test('a held listing can recover a new photo only through its own indexed URL and origin', async () => {
+  const { resolvePhoto, trusted } = require('../src/nutrition/retailPhoto');
+  const { photoKey } = require('../src/nutrition/photoKey');
+  const original = 'https://images.example.org/pack-1.jpg';
+  const newer = 'https://images.example.org/updated-1.jpg';
+  const item = {
+    name: 'Example 125 g',
+    marketId: 'recovered-product-1',
+    sourceImage: original,
+    url: 'https://shop.example.org/item/1',
+  };
+  const request = async () => ({ ok: true, json: async () => ({ [photoKey(item)]: newer }) });
+  assert.equal(trusted(item, original), false);
+  assert.equal(trusted(item, 'https://wrong.example.org/updated-1.jpg'), false);
+  assert.equal(await resolvePhoto(item, request), newer);
+  assert.equal(await resolvePhoto({ ...item, marketId: 'different-size' }, request), undefined);
+});

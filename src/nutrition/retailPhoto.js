@@ -123,10 +123,11 @@ const extra = {
 function trusted(item, uri) {
   try {
     const u = new URL(uri);
-    if (item.marketId && item.image) {
+    if (item.marketId && (item.image || item.sourceImage)) {
       return (
         u.protocol === 'https:' &&
-        u.origin === new URL(item.image).origin &&
+        uri !== item.sourceImage &&
+        u.origin === new URL(item.image || item.sourceImage).origin &&
         !u.username &&
         !u.password &&
         !/placeholder|default[_-]image|logo\.|not-found/i.test(u.pathname)

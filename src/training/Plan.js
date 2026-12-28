@@ -1,3 +1,4 @@
+import { round } from '../nutrition/model';
 import Kip from '../components/Kip';
 import { Ring } from '../nutrition/ui';
 import Mode from './Mode';
@@ -219,7 +220,7 @@ export function Plan({ navigation: n }) {
         <View style={{...line,justifyContent:'space-between'}}><Label bold size={19}>Daily check-in</Label><Button icon="body-outline" onPress={()=>n.navigate('Recovery')}>Recovery</Button></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Nutrition overview" onPress={()=>n.navigate('Fuel')} style={{...line,backgroundColor:t.surface,borderRadius:25,padding:16}}>
         <View style={{flex:1,gap:9}}><Label bold size={21}>{Math.round(totals.calories)} kcal</Label>
-        <View style={{...line,flexWrap:'wrap'}}>{['protein','carbs','fat'].map(name=><View key={name}><Label bold size={15}>{Math.round(totals[name]||0)} g</Label><Label size={12} muted>{name[0].toUpperCase()+name.slice(1)}</Label></View>)}</View></View>
+        <View style={{...line,flexWrap:'wrap'}}>{['protein','carbs','fat'].map(name=><View key={name}><Label bold size={15}>{round(totals[name]||0)} g</Label><Label size={12} muted>{name[0].toUpperCase()+name.slice(1)}</Label></View>)}</View></View>
         <Kip pose={10} size={76}/></Pressable>
       </Reveal>
       <Reveal key={index} style={{ gap: 7 }}>

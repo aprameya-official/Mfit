@@ -1,0 +1,2284 @@
+[
+  {
+    "id": "mfit-alternating-dumbbell-front-raise",
+    "name": "Alternating Dumbbell Front Raise",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights straight ahead to shoulder height.",
+      "Lower one arm before lifting the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-front-raise",
+    "name": "Seated Alternating Front Raise",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Raise the weights straight ahead to shoulder height.",
+      "Alternate arms while keeping the torso still."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-front-raise-with-isometric-hold",
+    "name": "Dumbbell Front Raise with Isometric Hold",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights straight ahead to shoulder height.",
+      "Keep the left arm raised while the right arm lowers and lifts. Switch sides."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-front-raise-to-press",
+    "name": "Dumbbell Front Raise to Press",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights straight ahead to shoulder height.",
+      "Bend the elbows, press overhead, then reverse in order."
+    ]
+  },
+  {
+    "id": "mfit-banded-front-raise",
+    "name": "Banded Front Raise",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand on the middle of the band. Raise the weights straight ahead to shoulder height.",
+      "Control the return without letting the band snap back."
+    ]
+  },
+  {
+    "id": "mfit-seated-front-raise-with-bent-elbows",
+    "name": "Seated Front Raise with Bent Elbows",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Keep the elbows bent as the upper arms rise.",
+      "Bring the elbows down without swinging."
+    ]
+  },
+  {
+    "id": "mfit-alternating-dumbbell-lateral-raise",
+    "name": "Alternating Dumbbell Lateral Raise",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights out to the sides to shoulder height.",
+      "Lower one arm before lifting the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-lateral-raise",
+    "name": "Seated Alternating Lateral Raise",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Raise the weights out to the sides to shoulder height.",
+      "Alternate arms while keeping the torso still."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-lateral-raise-with-isometric-hold",
+    "name": "Dumbbell Lateral Raise with Isometric Hold",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights out to the sides to shoulder height.",
+      "Keep the left arm raised while the right arm lowers and lifts. Switch sides."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-lateral-raise-to-press",
+    "name": "Dumbbell Lateral Raise to Press",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights out to the sides to shoulder height.",
+      "Bend the elbows, press overhead, then reverse in order."
+    ]
+  },
+  {
+    "id": "mfit-banded-lateral-raise",
+    "name": "Banded Lateral Raise",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand on the middle of the band. Raise the weights out to the sides to shoulder height.",
+      "Control the return without letting the band snap back."
+    ]
+  },
+  {
+    "id": "mfit-seated-lateral-raise-with-bent-elbows",
+    "name": "Seated Lateral Raise with Bent Elbows",
+    "primaryMuscles": [
+      "side delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Keep the elbows bent as the upper arms rise.",
+      "Bring the elbows down without swinging."
+    ]
+  },
+  {
+    "id": "mfit-alternating-dumbbell-scaption-raise",
+    "name": "Alternating Dumbbell Scaption Raise",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights on a diagonal in front of your body to shoulder height.",
+      "Lower one arm before lifting the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-scaption-raise",
+    "name": "Seated Alternating Scaption Raise",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Raise the weights on a diagonal in front of your body to shoulder height.",
+      "Alternate arms while keeping the torso still."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-scaption-raise-with-isometric-hold",
+    "name": "Dumbbell Scaption Raise with Isometric Hold",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights on a diagonal in front of your body to shoulder height.",
+      "Keep the left arm raised while the right arm lowers and lifts. Switch sides."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-scaption-raise-to-press",
+    "name": "Dumbbell Scaption Raise to Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise the weights on a diagonal in front of your body to shoulder height.",
+      "Bend the elbows, press overhead, then reverse in order."
+    ]
+  },
+  {
+    "id": "mfit-banded-scaption-raise",
+    "name": "Banded Scaption Raise",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand on the middle of the band. Raise the weights on a diagonal in front of your body to shoulder height.",
+      "Control the return without letting the band snap back."
+    ]
+  },
+  {
+    "id": "mfit-seated-scaption-raise-with-bent-elbows",
+    "name": "Seated Scaption Raise with Bent Elbows",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Keep the elbows bent as the upper arms rise.",
+      "Bring the elbows down without swinging."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-hammer-curl",
+    "name": "Seated Alternating Hammer Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl with palms facing each other.",
+      "Lower fully before changing sides."
+    ]
+  },
+  {
+    "id": "mfit-hammer-curl-with-opposite-arm-hold",
+    "name": "Hammer Curl with Opposite Arm Hold",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl with palms facing each other.",
+      "Hold one elbow at a right angle while the other arm curls. Swap sides."
+    ]
+  },
+  {
+    "id": "mfit-seated-hammer-curl-to-shoulder-press",
+    "name": "Seated Hammer Curl to Shoulder Press",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl with palms facing each other.",
+      "Turn the elbows out, press overhead and reverse slowly."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-hammer-curl-1-half-reps",
+    "name": "Dumbbell Hammer Curl 1½ Reps",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl with palms facing each other.",
+      "Lower halfway, curl again, then lower fully."
+    ]
+  },
+  {
+    "id": "mfit-banded-hammer-curl",
+    "name": "Banded Hammer Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Anchor the band under both feet. Curl with palms facing each other.",
+      "Ease the band back down."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-wide-curl",
+    "name": "Seated Alternating Wide Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl outward with elbows near your sides.",
+      "Lower fully before changing sides."
+    ]
+  },
+  {
+    "id": "mfit-wide-curl-with-opposite-arm-hold",
+    "name": "Wide Curl with Opposite Arm Hold",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl outward with elbows near your sides.",
+      "Hold one elbow at a right angle while the other arm curls. Swap sides."
+    ]
+  },
+  {
+    "id": "mfit-seated-wide-curl-to-shoulder-press",
+    "name": "Seated Wide Curl to Shoulder Press",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl outward with elbows near your sides.",
+      "Turn the elbows out, press overhead and reverse slowly."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-wide-curl-1-half-reps",
+    "name": "Dumbbell Wide Curl 1½ Reps",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl outward with elbows near your sides.",
+      "Lower halfway, curl again, then lower fully."
+    ]
+  },
+  {
+    "id": "mfit-banded-wide-curl",
+    "name": "Banded Wide Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Anchor the band under both feet. Curl outward with elbows near your sides.",
+      "Ease the band back down."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-cross-body-curl",
+    "name": "Seated Alternating Cross-Body Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl toward the opposite shoulder.",
+      "Lower fully before changing sides."
+    ]
+  },
+  {
+    "id": "mfit-cross-body-curl-with-opposite-arm-hold",
+    "name": "Cross-Body Curl with Opposite Arm Hold",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl toward the opposite shoulder.",
+      "Hold one elbow at a right angle while the other arm curls. Swap sides."
+    ]
+  },
+  {
+    "id": "mfit-seated-cross-body-curl-to-shoulder-press",
+    "name": "Seated Cross-Body Curl to Shoulder Press",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Curl toward the opposite shoulder.",
+      "Turn the elbows out, press overhead and reverse slowly."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-cross-body-curl-1-half-reps",
+    "name": "Dumbbell Cross-Body Curl 1½ Reps",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Curl toward the opposite shoulder.",
+      "Lower halfway, curl again, then lower fully."
+    ]
+  },
+  {
+    "id": "mfit-banded-cross-body-curl",
+    "name": "Banded Cross-Body Curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Anchor the band under both feet. Curl toward the opposite shoulder.",
+      "Ease the band back down."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-neutral-grip-dumbbell-press",
+    "name": "Seated Alternating Neutral-Grip Dumbbell Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with the elbows facing forward.",
+      "Move one arm at a time and avoid arching."
+    ]
+  },
+  {
+    "id": "mfit-neutral-grip-press-with-overhead-hold",
+    "name": "Neutral-Grip Press with Overhead Hold",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Press the weights from shoulder level with the elbows facing forward.",
+      "Keep one arm overhead while the other presses. Change sides."
+    ]
+  },
+  {
+    "id": "mfit-alternating-neutral-grip-band-press",
+    "name": "Alternating Neutral-Grip Band Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand evenly on the band. Press the ends from shoulder level with the elbows facing forward.",
+      "Lower one arm before pressing the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-neutral-grip-press-1-half-reps",
+    "name": "Seated Neutral-Grip Press 1½ Reps",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with the elbows facing forward.",
+      "Lower halfway, press again, then return to the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-wide-grip-dumbbell-press",
+    "name": "Seated Alternating Wide-Grip Dumbbell Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with elbows out to the sides.",
+      "Move one arm at a time and avoid arching."
+    ]
+  },
+  {
+    "id": "mfit-wide-grip-press-with-overhead-hold",
+    "name": "Wide-Grip Press with Overhead Hold",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Press the weights from shoulder level with elbows out to the sides.",
+      "Keep one arm overhead while the other presses. Change sides."
+    ]
+  },
+  {
+    "id": "mfit-alternating-wide-grip-band-press",
+    "name": "Alternating Wide-Grip Band Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand evenly on the band. Press the ends from shoulder level with elbows out to the sides.",
+      "Lower one arm before pressing the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-wide-grip-press-1-half-reps",
+    "name": "Seated Wide-Grip Press 1½ Reps",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with elbows out to the sides.",
+      "Lower halfway, press again, then return to the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-seated-alternating-scapular-plane-dumbbell-press",
+    "name": "Seated Alternating Scapular Plane Dumbbell Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with elbows just forward of your shoulders.",
+      "Move one arm at a time and avoid arching."
+    ]
+  },
+  {
+    "id": "mfit-scapular-plane-press-with-overhead-hold",
+    "name": "Scapular Plane Press with Overhead Hold",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Press the weights from shoulder level with elbows just forward of your shoulders.",
+      "Keep one arm overhead while the other presses. Change sides."
+    ]
+  },
+  {
+    "id": "mfit-alternating-scapular-plane-band-press",
+    "name": "Alternating Scapular Plane Band Press",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bands",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Stand evenly on the band. Press the ends from shoulder level with elbows just forward of your shoulders.",
+      "Lower one arm before pressing the other."
+    ]
+  },
+  {
+    "id": "mfit-seated-scapular-plane-press-1-half-reps",
+    "name": "Seated Scapular Plane Press 1½ Reps",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Press the weights from shoulder level with elbows just forward of your shoulders.",
+      "Lower halfway, press again, then return to the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-standing-y-sweep",
+    "name": "Standing Y Sweep",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Sweep the arms into a Y shape.",
+      "Keep the neck relaxed as you return."
+    ]
+  },
+  {
+    "id": "mfit-hip-hinge-y-raise",
+    "name": "Hip Hinge Y Raise",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Lift the arms into a Y shape in line with the torso.",
+      "Lower the arms beneath the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-standing-t-sweep",
+    "name": "Standing T Sweep",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Sweep the arms into a T shape.",
+      "Keep the neck relaxed as you return."
+    ]
+  },
+  {
+    "id": "mfit-hip-hinge-t-raise",
+    "name": "Hip Hinge T Raise",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Lift the arms into a T shape in line with the torso.",
+      "Lower the arms beneath the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-standing-i-sweep",
+    "name": "Standing I Sweep",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Sweep the arms into a I shape.",
+      "Keep the neck relaxed as you return."
+    ]
+  },
+  {
+    "id": "mfit-hip-hinge-i-raise",
+    "name": "Hip Hinge I Raise",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Lift the arms into a I shape in line with the torso.",
+      "Lower the arms beneath the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-standing-w-sweep",
+    "name": "Standing W Sweep",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Sweep the arms into a W shape.",
+      "Keep the neck relaxed as you return."
+    ]
+  },
+  {
+    "id": "mfit-hip-hinge-w-raise",
+    "name": "Hip Hinge W Raise",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Lift the arms into a W shape in line with the torso.",
+      "Lower the arms beneath the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-alternating-dumbbell-triceps-kickback",
+    "name": "Alternating Dumbbell Triceps Kickback",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Keep the upper arms still and extend one elbow behind you.",
+      "Bend it again and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-double-dumbbell-kickback",
+    "name": "Double Dumbbell Kickback",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Hold both upper arms beside your torso.",
+      "Extend both elbows, pause and return."
+    ]
+  },
+  {
+    "id": "mfit-alternating-overhead-dumbbell-extension",
+    "name": "Alternating Overhead Dumbbell Extension",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Keep the upper arms overhead.",
+      "Extend one elbow, lower under control and switch."
+    ]
+  },
+  {
+    "id": "mfit-seated-two-dumbbell-overhead-extension",
+    "name": "Seated Two-Dumbbell Overhead Extension",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell, bench",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Sit upright with both feet planted.",
+      "Hold a dumbbell in each hand above you.",
+      "Bend both elbows behind the head and press back up."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-suitcase-march",
+    "name": "Dumbbell Suitcase March",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Hold one weight by your side and march in place.",
+      "Keep shoulders level and repeat with the other hand."
+    ]
+  },
+  {
+    "id": "mfit-front-rack-dumbbell-march",
+    "name": "Front Rack Dumbbell March",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Hold the weights near your shoulders and march in place.",
+      "Keep the torso tall."
+    ]
+  },
+  {
+    "id": "mfit-overhead-dumbbell-march",
+    "name": "Overhead Dumbbell March",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Hold the weights overhead and take alternating steps in place.",
+      "Keep a steady torso."
+    ]
+  },
+  {
+    "id": "mfit-offset-dumbbell-march",
+    "name": "Offset Dumbbell March",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Hold one weight at the shoulder and one at your side.",
+      "March without leaning. Switch the weights between sets."
+    ]
+  },
+  {
+    "id": "mfit-alternating-forward-punch",
+    "name": "Alternating Forward Punch",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Start with fists near the shoulders.",
+      "Reach forward with one arm, pull back and alternate."
+    ]
+  },
+  {
+    "id": "mfit-alternating-diagonal-punch",
+    "name": "Alternating Diagonal Punch",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Start with fists near the shoulders.",
+      "Reach diagonal with one arm, pull back and alternate."
+    ]
+  },
+  {
+    "id": "mfit-alternating-overhead-punch",
+    "name": "Alternating Overhead Punch",
+    "primaryMuscles": [
+      "front delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Start with fists near the shoulders.",
+      "Reach overhead with one arm, pull back and alternate."
+    ]
+  },
+  {
+    "id": "mfit-shoulder-external-rotation-at-sides",
+    "name": "Shoulder External Rotation at Sides",
+    "primaryMuscles": [
+      "rotator cuff"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Keep elbows beside the ribs and bent at right angles.",
+      "Swing the forearms outward, then bring them forward again."
+    ]
+  },
+  {
+    "id": "mfit-standing-goalpost-rotation",
+    "name": "Standing Goalpost Rotation",
+    "primaryMuscles": [
+      "rotator cuff"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Raise elbows to shoulder height with forearms forward.",
+      "Rotate the forearms upward and return comfortably."
+    ]
+  },
+  {
+    "id": "mfit-standing-snow-angel",
+    "name": "Standing Snow Angel",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Sweep both arms out to the sides and up overhead.",
+      "Slowly reverse the arc."
+    ]
+  },
+  {
+    "id": "mfit-chest-hug-and-open",
+    "name": "Chest Hug and Open",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your feet comfortably apart.",
+      "Reach both arms wide and wrap them across the chest.",
+      "Reopen gently."
+    ]
+  },
+  {
+    "id": "mfit-bent-over-alternating-high-row",
+    "name": "Bent-Over Alternating High Row",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Draw one elbow up and out.",
+      "Lower before repeating on the opposite side."
+    ]
+  },
+  {
+    "id": "mfit-dumbbell-skier-swing",
+    "name": "Dumbbell Skier Swing",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Move both arms back alongside your hips with soft elbows.",
+      "Return beneath the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-hip-hinge-w-to-t",
+    "name": "Hip Hinge W to T",
+    "primaryMuscles": [
+      "rear delts"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hinge from the hips and keep your spine long.",
+      "Raise bent arms into a W.",
+      "Reach sideways into a T and bend the elbows again."
+    ]
+  },
+  {
+    "id": "mfit-squat-to-knee-drive",
+    "name": "Squat to Knee Drive",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Sit back with your feet apart.",
+      "Stand and drive one knee up.",
+      "Lower the foot and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-squat-with-side-leg-lift",
+    "name": "Squat with Side Leg Lift",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "abductors",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Lower into a squat.",
+      "Stand tall and lift one leg out to the side.",
+      "Return to center and alternate."
+    ]
+  },
+  {
+    "id": "mfit-squat-to-overhead-reach",
+    "name": "Squat to Overhead Reach",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Reach forward as you sit down.",
+      "Straighten the legs and reach overhead.",
+      "Repeat with both feet grounded."
+    ]
+  },
+  {
+    "id": "mfit-prisoner-squat",
+    "name": "Prisoner Squat",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Bring your hands beside your ears.",
+      "Keep your elbows wide and sit back.",
+      "Drive through both feet to stand."
+    ]
+  },
+  {
+    "id": "mfit-bodyweight-sumo-squat",
+    "name": "Bodyweight Sumo Squat",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand wide and angle the toes outward.",
+      "Lower between your feet as the knees track over your toes.",
+      "Stand back up."
+    ]
+  },
+  {
+    "id": "mfit-reverse-lunge-to-knee-drive",
+    "name": "Reverse Lunge to Knee Drive",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Step one foot back and lower your hips.",
+      "Push through the front foot and bring the back knee forward.",
+      "Repeat on the other side."
+    ]
+  },
+  {
+    "id": "mfit-curtsy-lunge-to-side-leg-lift",
+    "name": "Curtsy Lunge to Side Leg Lift",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "abductors",
+      "quadriceps"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Step diagonally behind your standing leg.",
+      "Bend both knees to a comfortable depth.",
+      "Stand and sweep the back leg out to the side before switching."
+    ]
+  },
+  {
+    "id": "mfit-crescent-lunge",
+    "name": "Crescent Lunge",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "intermediate",
+    "instructions": [
+      "Step back into a long stance with the rear heel raised.",
+      "Bend the front knee and lift both arms.",
+      "Return and change sides."
+    ]
+  },
+  {
+    "id": "mfit-alternating-lateral-lunge",
+    "name": "Alternating Lateral Lunge",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Step out wide.",
+      "Shift your hips toward the bent knee and keep the opposite leg long.",
+      "Push back to center and alternate."
+    ]
+  },
+  {
+    "id": "mfit-skater-squat",
+    "name": "Skater Squat",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "advanced",
+    "instructions": [
+      "Balance on one foot and bend the free knee.",
+      "Sit back while reaching both arms forward.",
+      "Rise on the planted foot and repeat on the other side."
+    ]
+  },
+  {
+    "id": "mfit-warrior-iii",
+    "name": "Warrior III",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "intermediate",
+    "instructions": [
+      "Tip forward over one leg.",
+      "Reach the arms forward as the other leg extends back.",
+      "Return upright and change sides."
+    ]
+  },
+  {
+    "id": "mfit-airplane-balance",
+    "name": "Airplane Balance",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "abductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Spread the arms at shoulder height.",
+      "Hinge on one leg with the other extending behind you.",
+      "Return slowly and repeat on the other side."
+    ]
+  },
+  {
+    "id": "mfit-chair-pose",
+    "name": "Chair Pose",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Reach up with both hands.",
+      "Sit your hips back while keeping the arms beside the ears.",
+      "Pause before standing."
+    ]
+  },
+  {
+    "id": "mfit-half-forward-fold",
+    "name": "Half Forward Fold",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "lower back"
+    ],
+    "equipment": "bodyweight",
+    "category": "stretching",
+    "level": "beginner",
+    "instructions": [
+      "Soften both knees.",
+      "Hinge until your back is almost parallel to the floor.",
+      "Slide your hands toward your shins and lengthen your spine."
+    ]
+  },
+  {
+    "id": "mfit-standing-forward-fold",
+    "name": "Standing Forward Fold",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "lower back"
+    ],
+    "equipment": "bodyweight",
+    "category": "stretching",
+    "level": "beginner",
+    "instructions": [
+      "Keep a soft bend in your knees.",
+      "Fold from the hips and let the arms hang toward the floor.",
+      "Return slowly."
+    ]
+  },
+  {
+    "id": "mfit-kickstand-hip-hinge",
+    "name": "Kickstand Hip Hinge",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stagger your feet with the rear heel raised.",
+      "Keep most of your weight forward and hinge at the hips.",
+      "Stand tall and repeat on the other side."
+    ]
+  },
+  {
+    "id": "mfit-single-leg-romanian-deadlift-to-knee-drive",
+    "name": "Single-Leg Romanian Deadlift to Knee Drive",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "advanced",
+    "instructions": [
+      "Balance on one leg with the other knee raised.",
+      "Hinge forward and extend the raised leg behind you.",
+      "Stand and bring the knee up again before changing sides."
+    ]
+  },
+  {
+    "id": "mfit-standing-hip-abduction",
+    "name": "Standing Hip Abduction",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Extend both arms for balance.",
+      "Lift one straight leg out to the side without leaning.",
+      "Lower slowly and change legs."
+    ]
+  },
+  {
+    "id": "mfit-standing-hip-adduction",
+    "name": "Standing Hip Adduction",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [
+      "abductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Raise one leg out to the side.",
+      "Sweep it across the front of the standing leg.",
+      "Return with control and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-open-the-gate",
+    "name": "Open the Gate",
+    "primaryMuscles": [
+      "hip flexors"
+    ],
+    "secondaryMuscles": [
+      "abductors",
+      "adductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Balance on one foot.",
+      "Lift the opposite knee and open it out to the side.",
+      "Bring it forward and lower before switching sides."
+    ]
+  },
+  {
+    "id": "mfit-front-to-back-leg-swing",
+    "name": "Front to Back Leg Swing",
+    "primaryMuscles": [
+      "hip flexors"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Hold both arms wide and soften the supporting knee.",
+      "Swing the other leg forward and back in a comfortable range.",
+      "Repeat on the other leg."
+    ]
+  },
+  {
+    "id": "mfit-standing-cross-crunch",
+    "name": "Standing Cross Crunch",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "hip flexors",
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Stand with your hands near your ears.",
+      "Bring one knee up toward the opposite elbow.",
+      "Stand tall before changing sides."
+    ]
+  },
+  {
+    "id": "mfit-standing-knee-to-chest-march",
+    "name": "Standing Knee to Chest March",
+    "primaryMuscles": [
+      "hip flexors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Stand tall and raise one bent leg.",
+      "Bring both hands toward the lifted shin.",
+      "Release the leg and repeat on the other side."
+    ]
+  },
+  {
+    "id": "mfit-step-jack",
+    "name": "Step Jack",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "shoulders",
+      "calves"
+    ],
+    "equipment": "bodyweight",
+    "category": "cardio",
+    "level": "beginner",
+    "instructions": [
+      "Step one foot out while sweeping your arms overhead.",
+      "Bring it back as you lower your arms.",
+      "Alternate sides while keeping one foot down."
+    ]
+  },
+  {
+    "id": "mfit-low-impact-seal-jack",
+    "name": "Low-Impact Seal Jack",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "cardio",
+    "level": "beginner",
+    "instructions": [
+      "Start with both arms in front at chest height.",
+      "Step to the side as you open your arms.",
+      "Bring the hands and feet together and alternate."
+    ]
+  },
+  {
+    "id": "mfit-dead-bug-heel-taps",
+    "name": "Dead Bug Heel Taps",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Lie on your back with hips and knees bent.",
+      "Lower one heel toward the floor while keeping the other knee still.",
+      "Bring it back and alternate."
+    ]
+  },
+  {
+    "id": "mfit-dead-bug-arm-lowering",
+    "name": "Dead Bug Arm Lowering",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Raise your arms and bend both legs to a right angle.",
+      "Lower one arm overhead while the legs stay still.",
+      "Return and repeat with the other arm."
+    ]
+  },
+  {
+    "id": "mfit-dead-bug-leg-extensions",
+    "name": "Dead Bug Leg Extensions",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Point both arms up with your knees bent.",
+      "Extend one leg just above the floor.",
+      "Pull the knee back in and switch legs."
+    ]
+  },
+  {
+    "id": "mfit-dead-bug-pullover",
+    "name": "Dead Bug Pullover",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Hold both bent legs above the hips.",
+      "Move both arms overhead without lifting the lower back.",
+      "Bring them back over the shoulders."
+    ]
+  },
+  {
+    "id": "mfit-double-heel-tap",
+    "name": "Double Heel Tap",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Start on your back with bent knees raised.",
+      "Lower both heels together toward the floor.",
+      "Bring both knees back over the hips."
+    ]
+  },
+  {
+    "id": "mfit-supine-march",
+    "name": "Supine March",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Bend both knees and plant your feet.",
+      "Raise one leg until the shin is parallel to the floor.",
+      "Lower it before raising the other leg."
+    ]
+  },
+  {
+    "id": "mfit-supine-heel-slide",
+    "name": "Supine Heel Slide",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Start with knees bent and feet down.",
+      "Slide one heel away until the leg is straight.",
+      "Slide it back and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-supine-bent-knee-fallout",
+    "name": "Supine Bent Knee Fallout",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Lie with knees bent and feet supported.",
+      "Open one knee gently while the other stays upright.",
+      "Draw it back and alternate."
+    ]
+  },
+  {
+    "id": "mfit-single-straight-leg-raise",
+    "name": "Single Straight Leg Raise",
+    "primaryMuscles": [
+      "hip flexors"
+    ],
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Lie with one knee bent and the other leg long.",
+      "Raise the straight leg without rolling the hips.",
+      "Lower it and change sides."
+    ]
+  },
+  {
+    "id": "mfit-supine-hamstring-floss",
+    "name": "Supine Hamstring Floss",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Bring one thigh toward your chest.",
+      "Straighten the knee gently and bend it again.",
+      "Switch legs after a few controlled repetitions."
+    ]
+  },
+  {
+    "id": "mfit-hollow-body-tuck",
+    "name": "Hollow Body Tuck",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Lift your shoulders and tuck both knees.",
+      "Reach overhead and lengthen the legs together.",
+      "Draw back into the tuck."
+    ]
+  },
+  {
+    "id": "mfit-alternating-straight-leg-lowering",
+    "name": "Alternating Straight Leg Lowering",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Lie back with both legs raised.",
+      "Lower one straight leg as the other stays vertical.",
+      "Raise it and alternate sides."
+    ]
+  },
+  {
+    "id": "mfit-pilates-single-leg-stretch",
+    "name": "Pilates Single Leg Stretch",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Lift your shoulders and draw both knees in.",
+      "Reach toward one shin while extending the other leg.",
+      "Switch the legs smoothly."
+    ]
+  },
+  {
+    "id": "mfit-supine-leg-circles",
+    "name": "Supine Leg Circles",
+    "primaryMuscles": [
+      "hip flexors"
+    ],
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "intermediate",
+    "instructions": [
+      "Extend one leg upward and keep the other grounded.",
+      "Trace a small circle while keeping the pelvis still.",
+      "Reverse the circle and switch legs."
+    ]
+  },
+  {
+    "id": "mfit-glute-bridge-march",
+    "name": "Glute Bridge March",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Raise the hips with both feet planted.",
+      "Lift one knee without letting the pelvis drop.",
+      "Set the foot down and alternate."
+    ]
+  },
+  {
+    "id": "mfit-frog-pump",
+    "name": "Frog Pump",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "adductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Bring the soles of the feet together and let the knees open.",
+      "Drive through the feet to lift the hips.",
+      "Lower with control."
+    ]
+  },
+  {
+    "id": "mfit-long-lever-glute-bridge",
+    "name": "Long Lever Glute Bridge",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Place both heels farther from your hips than in a regular bridge.",
+      "Press through the heels to lift your hips.",
+      "Return to the floor slowly."
+    ]
+  },
+  {
+    "id": "mfit-bridge-with-knee-extension",
+    "name": "Bridge with Knee Extension",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Hold your hips up with knees bent.",
+      "Straighten one knee without dropping the hips.",
+      "Replant the foot and alternate."
+    ]
+  },
+  {
+    "id": "mfit-glute-bridge-hamstring-walkout",
+    "name": "Glute Bridge Hamstring Walkout",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "advanced",
+    "instructions": [
+      "Lift your hips into a bridge.",
+      "Take short alternating heel steps away from your hips.",
+      "Walk back while keeping your hips raised."
+    ]
+  },
+  {
+    "id": "mfit-bird-dog",
+    "name": "Bird Dog",
+    "primaryMuscles": [
+      "lower back"
+    ],
+    "secondaryMuscles": [
+      "abdominals",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Begin on hands and knees.",
+      "Extend one leg and the opposite arm in line with the trunk.",
+      "Return them together and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-bird-dog-crunch",
+    "name": "Bird Dog Crunch",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "lower back",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Extend an opposite arm and leg on all fours.",
+      "Bring the extended elbow and knee underneath you.",
+      "Reach out again before switching sides."
+    ]
+  },
+  {
+    "id": "mfit-quadruped-arm-reach",
+    "name": "Quadruped Arm Reach",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Start on all fours.",
+      "Slide one arm forward to shoulder height.",
+      "Replace the hand before switching sides."
+    ]
+  },
+  {
+    "id": "mfit-quadruped-straight-leg-extension",
+    "name": "Quadruped Straight Leg Extension",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Support your weight on both hands and knees.",
+      "Straighten one leg behind you until it lines up with the hips.",
+      "Lower the knee and alternate."
+    ]
+  },
+  {
+    "id": "mfit-fire-hydrant",
+    "name": "Fire Hydrant",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "beginner",
+    "instructions": [
+      "Start with your hands under your shoulders.",
+      "Open one bent knee out to the side without turning your trunk.",
+      "Lower slowly and alternate."
+    ]
+  },
+  {
+    "id": "mfit-donkey-kick-to-fire-hydrant",
+    "name": "Donkey Kick to Fire Hydrant",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "abductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "On all fours, push one heel upward with your knee bent.",
+      "Bring it back and lift the bent leg to the side.",
+      "Repeat on the opposite leg."
+    ]
+  },
+  {
+    "id": "mfit-high-plank-shoulder-tap",
+    "name": "High Plank Shoulder Tap",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "obliques",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Set both hands below your shoulders and brace.",
+      "Touch one hand toward the opposite shoulder without twisting.",
+      "Replace the hand and alternate."
+    ]
+  },
+  {
+    "id": "mfit-plank-arm-reach",
+    "name": "Plank Arm Reach",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Begin in a high plank.",
+      "Extend one arm past your head while keeping your hips level.",
+      "Return to support and alternate."
+    ]
+  },
+  {
+    "id": "mfit-plank-leg-lift",
+    "name": "Plank Leg Lift",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Hold a high plank.",
+      "Lift one straight leg just above hip height.",
+      "Set the foot back down and alternate."
+    ]
+  },
+  {
+    "id": "mfit-high-plank-bird-dog",
+    "name": "High Plank Bird Dog",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "obliques",
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "advanced",
+    "instructions": [
+      "Start in a steady high plank.",
+      "Reach forward with one arm as the opposite leg lifts.",
+      "Restore both supports before switching."
+    ]
+  },
+  {
+    "id": "mfit-plank-toe-taps",
+    "name": "Plank Toe Taps",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "abductors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Start with both feet close in a high plank.",
+      "Tap one foot to the side and return.",
+      "Alternate without rocking your hips."
+    ]
+  },
+  {
+    "id": "mfit-cross-body-mountain-climber",
+    "name": "Cross-Body Mountain Climber",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "abdominals",
+      "hip flexors"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Brace in a high plank.",
+      "Bring one knee underneath toward the opposite elbow.",
+      "Extend it back and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-spider-plank",
+    "name": "Spider Plank",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "hip flexors",
+      "abdominals"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Start in a high plank.",
+      "Bring the knee around the outside of the torso toward the same elbow.",
+      "Extend the leg back and switch sides."
+    ]
+  },
+  {
+    "id": "mfit-plank-walkout-with-hands",
+    "name": "Plank Walkout with Hands",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "advanced",
+    "instructions": [
+      "Brace in a high plank.",
+      "Walk the hands forward in small steps.",
+      "Walk them back under your shoulders."
+    ]
+  },
+  {
+    "id": "mfit-plank-to-downward-dog",
+    "name": "Plank to Downward Dog",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders",
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "intermediate",
+    "instructions": [
+      "Start with shoulders over hands.",
+      "Press your hips up and back as the chest moves toward the thighs.",
+      "Shift forward into plank."
+    ]
+  },
+  {
+    "id": "mfit-three-legged-downward-dog",
+    "name": "Three-Legged Downward Dog",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "intermediate",
+    "instructions": [
+      "Begin in downward dog.",
+      "Extend one leg up behind you while keeping the hips level.",
+      "Lower slowly and repeat with the other leg."
+    ]
+  },
+  {
+    "id": "mfit-downward-dog-heel-pedals",
+    "name": "Downward Dog Heel Pedals",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "category": "mobility",
+    "level": "beginner",
+    "instructions": [
+      "Start with your hips lifted in downward dog.",
+      "Bend one knee and ease the other heel down.",
+      "Alternate slowly."
+    ]
+  },
+  {
+    "id": "mfit-bear-plank-knee-hover",
+    "name": "Bear Plank Knee Hover",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "category": "strength",
+    "level": "intermediate",
+    "instructions": [
+      "Start on hands and knees with toes tucked.",
+      "Press through hands and toes until your knees hover.",
+      "Pause before lowering."
+    ]
+  }
+]

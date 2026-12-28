@@ -137,3 +137,15 @@ test('all live previews are distinct, synthetic and explicitly bound to a single
     assert.ok(fs.existsSync(item.poster), item.name);
   }
 });
+
+test('the complete design library is available by exercise name and ID', () => {
+  const movements = require('../docs/atelier/Movements.json');
+  const path = require('node:path');
+  assert.equal(catalog.length, movements.length);
+  for (const move of movements) {
+    const item = lookup(move.name);
+    assert.equal(item?.id, move.id, move.name);
+    assert.equal(path.basename(item.video), path.basename(move.file), move.name);
+  }
+  assert.equal(lookup('Seated Hip Adduction').target, 'adductors');
+});

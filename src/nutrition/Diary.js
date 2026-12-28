@@ -162,7 +162,7 @@ export default function Diary({ navigation: n, route }) {
   function tile([k, color, icon]) {
     const goal = d.targets[k],
       left = !consumed && goal,
-      v = Math.round(left ? Math.abs(goal - d.total[k]) : d.total[k]);
+      v = round(left ? Math.abs(goal - d.total[k]) : d.total[k]);
     return (
       <Card
         key={k}
@@ -562,7 +562,7 @@ export default function Diary({ navigation: n, route }) {
               </Label>
               {tiles.map(([k]) => (
                 <Label key={k}>
-                  {title(k)} · {Math.round(d.total[k])} {unit(k)} {targets[k] ? ' / ' + targets[k] : ''}
+                  {title(k)} · {round(d.total[k])} {unit(k)} {targets[k] ? ' / ' + targets[k] : ''}
                 </Label>
               ))}
               <Label muted>
