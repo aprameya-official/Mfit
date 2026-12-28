@@ -22,7 +22,7 @@ const getStyles = (theme) =>
   StyleSheet.create({
     btn: {
       minHeight: 56,
-      borderRadius: 17,
+      borderRadius: 28,
       alignItems: 'center',
       justifyContent: 'center',
     },

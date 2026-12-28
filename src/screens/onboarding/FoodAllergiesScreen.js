@@ -7,18 +7,18 @@ import OnboardingLayout from '../../components/OnboardingLayout';
 import GreenButton from '../../components/GreenButton';
 import { useOnboarding } from '../../context/OnboardingContext';
 
-const GREEN = '#7BFF00';
+const GREEN = '#77E5C6';
 
 const allergyOptions = [
-    { label: 'None', value: 'none', image: 'https://plus.unsplash.com/premium_photo-1728412897938-d70e9c5becd7?w=900&auto=format&fit=crop' }, // clean plate/healthy
-    { label: 'Gluten / Wheat', value: 'gluten', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=200&auto=format&fit=crop' },
-    { label: 'Dairy', value: 'dairy', image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?q=80&w=200&auto=format&fit=crop' },
-    { label: 'Peanuts', value: 'peanuts', image: 'https://images.unsplash.com/photo-1575399872095-9363bf262e64?w=900&auto=format&fit=crop' },
-    { label: 'Eggs', value: 'eggs', image: 'https://images.unsplash.com/photo-1587486913049-53fc88980cfc?q=80&w=200&auto=format&fit=crop' },
-    { label: 'Seafood', value: 'seafood', image: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?q=80&w=200&auto=format&fit=crop' },
-    { label: 'Soy', value: 'soy', image: 'https://images.unsplash.com/photo-1728931340275-430196814dc5?q=80&w=774&auto=format&fit=crop' },
-    { label: 'Shellfish', value: 'shellfish', image: 'https://images.unsplash.com/photo-1676756788376-cfa566749ab1?q=80&w=870&auto=format&fit=crop' },
-    { label: 'Sesame', value: 'sesame', image: 'https://plus.unsplash.com/premium_photo-1674654419404-667fcdd0fe13?q=80&w=1740&auto=format&fit=crop' },
+    { label: 'None', value: 'none', image: require('../../../docs/atelier/Onboarding-icons/shield.webp') }, // clean plate/healthy
+    { label: 'Gluten / Wheat', value: 'gluten', image: require('../../../docs/atelier/Onboarding-icons/toast.webp') },
+    { label: 'Dairy', value: 'dairy', image: require('../../../docs/atelier/Onboarding-icons/dairy.webp') },
+    { label: 'Peanuts', value: 'peanuts', image: require('../../../docs/atelier/Onboarding-icons/peanuts.webp') },
+    { label: 'Eggs', value: 'eggs', image: require('../../../docs/atelier/Onboarding-icons/eggs.webp') },
+    { label: 'Seafood', value: 'seafood', image: require('../../../docs/atelier/Onboarding-icons/salmon.webp') },
+    { label: 'Soy', value: 'soy', image: require('../../../docs/atelier/Onboarding-icons/dal.webp') },
+    { label: 'Shellfish', value: 'shellfish', image: require('../../../docs/atelier/Onboarding-icons/shrimp.webp') },
+    { label: 'Sesame', value: 'sesame', image: require('../../../docs/atelier/Onboarding-icons/masala.webp') },
 ];
 
 export default function FoodAllergiesScreen({ navigation, route }) {
@@ -83,7 +83,7 @@ export default function FoodAllergiesScreen({ navigation, route }) {
                             activeOpacity={0.7}
                         >
                             <View style={[styles.imageWrapper, isSelected && styles.imageWrapperSelected]}>
-                                <Image source={{ uri: option.image }} style={styles.thumbnail} />
+                                <Image source={option.image} style={styles.thumbnail} />
                             </View>
                             <CustomText style={styles.cardLabel}>{option.label}</CustomText>
 

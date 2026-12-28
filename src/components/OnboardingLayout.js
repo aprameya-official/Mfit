@@ -1,3 +1,4 @@
+import Kip from './Kip';
 import { Reveal } from '../training/ui';
 import { useAuth } from '../context/AuthContext';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ImageBackground } from 'react-native';
@@ -104,6 +105,8 @@ export default function OnboardingLayout({
       )}
 
       {/* Title */}
+      <View style={{flexDirection:"row",alignItems:"center"}}>
+      <View style={{flex:1}}>
       {title ? (
         <CustomText
           style={[
@@ -120,6 +123,9 @@ export default function OnboardingLayout({
       ) : null}
       {subtitle ? <CustomText style={styles.subtitle}>{subtitle}</CustomText> : null}
 
+      </View>
+      {!!step && <Kip pose={[0,1,14,9,7,4,6,5,8,15,10,22,11,17,19,20,12][step]??0} size={78}/>}
+      </View>
       {/* Main Content */}
       <Reveal style={styles.content}>{children}</Reveal>
 
@@ -158,6 +164,7 @@ export default function OnboardingLayout({
       ]}
     >
       <StatusBar barStyle={theme.statusBarStyle} backgroundColor={BG_DYNAMIC} />
+      <LinearGradient pointerEvents="none" colors={[theme.isDarkMode?'#104145':'#A7E9DC',theme.background]} style={{position:'absolute',top:0,left:0,right:0,height:250}}/>
       {renderContent()}
     </View>
   );

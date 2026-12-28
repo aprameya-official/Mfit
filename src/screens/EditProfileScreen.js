@@ -1,3 +1,4 @@
+import CountryField from '../components/CountryField';
 import React, { useState, useMemo } from 'react';
 import CustomText from '../components/CustomText';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityIndicator, ScrollView } from 'react-native';
@@ -139,20 +140,7 @@ export default function EditProfileScreen({ navigation }) {
                         </View>
                     </View>
 
-                    <View style={styles.inputGroup}>
-                        <CustomText style={styles.label}>COUNTRY</CustomText>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="globe-outline" size={20} color={theme.textTertiary} />
-                            <TextInput
-                                style={styles.input}
-                                value={country}
-                                onChangeText={setCountry}
-                                placeholder="e.g. United States"
-                                placeholderTextColor={theme.textTertiary}
-                            />
-                        </View>
-                    </View>
-
+                    <CountryField value={country} onChange={setCountry}/>
                     <View style={styles.inputGroup}>
                         <CustomText style={styles.label}>AGE (YEARS)</CustomText>
                         <View style={styles.inputWrapper}>

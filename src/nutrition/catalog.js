@@ -1,4 +1,4 @@
-const rows = require('./catalogData.json');
+const rows = [...require('./catalogData.json'), ...require('./indiaMenu.json')];
 const { nutrients, round } = require('./model');
 const { nutrition } = require('../../backend/product');
 const servingLabels = require('./indianPortions.json');
@@ -26,6 +26,7 @@ const catalog = rows.map((row, catalogId) => {
   if (row.pack) servings.push({ label: 'Full pack', amount: row.pack });
   const item = {
     ...row,
+    ...(row.barcode||row.source?.startsWith("McDonald")?{market:"IN"}:{}),
     ...per100,
     per100,
     catalogId,

@@ -5,6 +5,7 @@ import CustomText from '../components/CustomText';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+const illustrated={'walk-outline':require('../../docs/atelier/Onboarding-icons/rank0.webp'),'bicycle-outline':require('../../docs/atelier/Onboarding-icons/rank1.webp'),'barbell-outline':require('../../docs/atelier/Onboarding-icons/rank2.webp'),'trophy-outline':require('../../docs/atelier/Onboarding-icons/rank3.webp'),'male-outline':require('../../docs/atelier/Onboarding-icons/male.webp'),'female-outline':require('../../docs/atelier/Onboarding-icons/female.webp'),'male-female-outline':require('../../docs/atelier/Onboarding-icons/both.webp'),'calendar-number-outline':require('../../docs/atelier/Onboarding-icons/calendar.webp'),'calendar-outline':require('../../docs/atelier/Onboarding-icons/habit.webp'),'calendar-clear-outline':require('../../docs/atelier/Onboarding-icons/timer.webp')};
 export default function OptionCard({
   title,
   subtitle,
@@ -26,7 +27,7 @@ export default function OptionCard({
       <View style={styles.leftRow}>
         {icon && (
           <View style={styles.iconWrap}>
-            <Ionicons name={icon} size={22} color={theme.primary} />
+            {illustrated[icon]?<Image source={illustrated[icon]} style={{width:38,height:38}} resizeMode="contain"/>:<Ionicons name={icon} size={22} color={theme.primary} />}
           </View>
         )}
         <View style={[styles.textWrap, icon && { marginLeft: 16 }]}>

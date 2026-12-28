@@ -1,15 +1,16 @@
 const { initializeApp } = require('firebase-admin/app');
+const { getAppCheck } = require('firebase-admin/app-check');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret, defineString } = require('firebase-functions/params');
-const { lookupFood, FoodLookupError, takeAIQuota } = require('./foodSearch');
+const { lookupFood, lookupScan, FoodLookupError, takeAIQuota } = require('./foodSearch');
 initializeApp();
 const key = defineSecret('GEMINI_API_KEY');
 const model = defineString('GEMINI_MODEL', { default: 'gemini-3.5-flash-lite' });
 const origins = defineString('MFIT_WEB_ORIGINS', { default: '' });
 exports.planner = onRequest(
-  { secrets: [key], maxInstances: 3, timeoutSeconds: 65 },
+  { region: 'asia-south1', secrets: [key], maxInstances: 3, timeoutSeconds: 65 },
   async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const origin = req.get('Origin');
@@ -23,26 +24,30 @@ exports.planner = onRequest(
     ) {
       res.vary('Origin');
       res.set('Access-Control-Allow-Origin', origin);
-      res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Firebase-AppCheck');
       res.set('Access-Control-Allow-Methods', 'POST');
       if (req.method === 'OPTIONS') return res.sendStatus(204);
     }
     if (req.method !== 'POST') return res.sendStatus(405);
     const jwt = req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
-    if (!jwt) return res.sendStatus(401);
+    const token=req.get('X-Firebase-AppCheck');
+    if (!jwt || !token) return res.sendStatus(401);
     let user;
     try {
+      await getAppCheck().verifyToken(token);
       user = await getAuth().verifyIdToken(jwt, true);
     } catch {
       return res.sendStatus(401);
     }
     if (!user.email_verified) return res.sendStatus(403);
     if (!req.is('application/json') || req.rawBody.length > 5_000_000) return res.sendStatus(413);
-    if (req.body?.action === 'foodSearch') {
-      if (req.rawBody.length > 2048) return res.sendStatus(413);
+    if (req.body?.action === 'foodSearch' || req.body?.action === 'foodScan') {
+      const scan=req.body.action==='foodScan';
+      if (!scan && req.rawBody.length > 2048) return res.sendStatus(413);
+      const lookup=scan ? lookupScan : lookupFood;
       try {
         return res.json(
-          await lookupFood(getFirestore(), user.uid, req.body, {
+          await lookup(getFirestore(), user.uid, req.body, {
             key: key.value(),
             model: model.value(),
           }),

@@ -1,3 +1,7 @@
+import {countryCode} from '../utils/region';
+import {displayFood} from './dedupe';
+import Market from './Market';
+import {marketQuery,marketSearch,combineResults} from './marketIndex';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { View, Pressable, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,7 +59,8 @@ const base = primary.map((f) => ({ ...f, ...raw[f.catalogId] }));
 const library = [...primary, ...catalog.filter((f) => f.source !== 'MFIT')];
 
 function useLibrary() {
-  const { logs, options } = useDiary();
+  const { logs, options, prefs } = useDiary();
+ const region=countryCode(prefs.country);
   const key = useLocalKey('customFoods');
   const namespace = useLocalKey('lookupFoods');
   const [loaded, load] = useState(null);
@@ -88,13 +93,15 @@ function useLibrary() {
       .flatMap((d) => [...logs[d]].reverse())
       .slice(0, 80)
       .map(keepPhoto);
+    const nearby=(item)=>!item.market||item.market===region;
+    const stock=region==='IN'?library:library.filter(f=>!f.barcode&&!f.source?.startsWith('McDonald'));
     return {
-      All: [...recent, ...custom, ...(options.saved || []), ...(local?.found || []), ...library],
+      All: [...recent.filter(nearby), ...custom, ...(options.saved || []), ...(local?.found || []).filter(nearby), ...stock],
       'My foods': custom,
       'My meals': options.meals || [],
       'Saved foods': options.saved || [],
     };
-  }, [key, loaded, logs, options]);
+  }, [key, loaded, logs, options,region]);
 }
 const defaultSlot = () => {
   const h = new Date().getHours();
@@ -133,7 +140,8 @@ export function LogFood({ navigation: n, route }) {
   const online = aiAvailable();
   const adult = !prefs.age || Number(prefs.age) >= 18;
   const canAI = adult && (online || ai.available);
-  const parsed = useMemo(() => queryParts(q), [q]);
+  const region=countryCode(prefs.country)||"ZZ";
+  const parsed = useMemo(() => queryParts(section==='All' && marketQuery(q,region).seller ? marketQuery(q,region).text : q), [q,section,region]);
   const code = /^[\d\s-]+$/.test(parsed.term);
   const items = useMemo(() => {
     if (section === 'Suggested') return suggestions;
@@ -144,11 +152,19 @@ export function LogFood({ navigation: n, route }) {
     return lib[section] || lib.All;
   }, [section, category, suggestions, lib]);
   const local = useMemo(() => findFoods(items, parsed.term, limit), [items, parsed, limit]);
-  const results = useMemo(
-    () =>
-      remote?.foods.length ? findFoods([...remote.foods, ...local.items], '', limit).items : local.items,
-    [remote, local, limit],
-  );
+  const directoryOnly=section==='All'&&!!marketQuery(q,region).seller&&!parsed.term;
+  const [productLimit,expand] = useState(8);
+  const [settled,settle] = useState('');
+  useEffect(()=>{
+    expand(8);
+    const timer=setTimeout(()=>settle(q),220);
+    return ()=>clearTimeout(timer);
+  },[q,region]);
+  const products=useMemo(()=>section==='All'&&category==='All'&&settled===q
+    ? marketSearch(marketQuery(q,region).seller?q:parsed.term,productLimit+1,region)
+    : [],[section,category,q,settled,parsed,region,productLimit]);
+  const {shelf,list:results}=useMemo(()=>combineResults(products.slice(0,productLimit),
+    directoryOnly?[]:[...(remote?.foods||[]),...local.items],region),[remote,local,products,region,directoryOnly,productLimit]);
   const canSearch = section === 'All' && category === 'All' && !!parsed.term && !local.exact;
   useEffect(() => {
     reset('');
@@ -182,16 +198,16 @@ export function LogFood({ navigation: n, route }) {
         : section === 'My foods' && food.key
           ? 'foods'
           : undefined;
-    const item = keepPhoto(food);
+    const item = displayFood(keepPhoto(food));
     delete item.mealSlot;
     open(suggested ? { ...item, isAISuggested: true, source: 'AI estimate', estimated: true } : item, {
       kind,
       requested: parsed.amount ? parsed : undefined,
-      searchTerm: remote?.foods.includes(food) ? parsed.term : undefined,
+      searchTerm: remote?.foods.some(f=>identity(f)===identity(food)) ? parsed.term : undefined,
     });
   }
-  async function search(useAI) {
-    if (request.current || !canSearch || !n.isFocused()) return;
+  async function search(useAI, exactCode) {
+    if (request.current || (!canSearch&&!exactCode) || !n.isFocused()) return;
     const controller = new AbortController();
     request.current = controller;
     fail('');
@@ -206,13 +222,19 @@ export function LogFood({ navigation: n, route }) {
     }, 45000);
     try {
       const response = await lookupFood({
-        query: parsed.term,
+        query: exactCode||parsed.term,
         country: prefs.country,
         namespace,
         allowAI: useAI && canAI,
         signal: controller.signal,
       });
       if (controller.signal.aborted || !response) return;
+      if(exactCode){
+        const exact=response.foods.find(f=>f.barcode?.padStart(14,'0')===exactCode.padStart(14,'0')&&!f.needsReview);
+        if(exact&&n.isFocused())return selectFood(exact);
+        fail('No verified match. Scan the nutrition label or enter the values on the pack.');
+        return;
+      }
       setRemote(response);
       if (response.cacheFailed) fail('This result could not be saved for offline use.');
       else if (!response.foods.length && !(canAI && response.reason === 'needs_consent'))
@@ -263,7 +285,7 @@ export function LogFood({ navigation: n, route }) {
   const scan = (mode) => n.navigate('MealScan', { date, mealSlot, mode });
   return (
     <Page
-      title={swapId ? 'Replace food' : 'Log food'}
+      title={swapId ? 'Replace food' : 'Food search'}
       back={() => n.goBack()}
       trailing={
         !swapId && (
@@ -287,16 +309,6 @@ export function LogFood({ navigation: n, route }) {
         )
       }
     >
-      <Tabs
-        scroll
-        items={[...(suggestions.length ? ['Suggested'] : []), ...Object.keys(lib)]}
-        active={section}
-        select={(v) => {
-          choose(v);
-          filter('All');
-          reset('');
-        }}
-      />
       <View style={line}>
         <Field
           placeholder="Dish, brand or barcode"
@@ -308,6 +320,17 @@ export function LogFood({ navigation: n, route }) {
         />
         {!!q && <Button label="Clear search" icon="close" onPress={() => reset('')} />}
       </View>
+      <Tabs
+        scroll
+        items={[...(suggestions.length ? ['Suggested'] : []), ...Object.keys(lib)]}
+        active={section}
+        select={(v) => {
+          choose(v);
+          filter('All');
+          reset('');
+        }}
+      />
+      {section==='All' && category==='All' && <Market key={region} region={region} blank={!q.trim()} results={shelf} more={products.length>productLimit?()=>expand(productLimit+8):null} scan={!swapId ? scan : null} search={value=>{reset(value);if(/^\d{8,14}$/.test(value))search(false,value)}} select={selectFood} manual={name=>open({name})}/>}
       {route.name === 'FoodSearch' && section === 'All' && (
         <Tabs
           scroll
@@ -400,6 +423,7 @@ export function LogFood({ navigation: n, route }) {
           Requested {round(parsed.amount)} {parsed.unit}. Check the amount before adding.
         </Label>
       )}
+      {(!directoryOnly||!shelf.length)&&(!shelf.length||results.length>0)&&<>
       <Label bold size={18}>
         {section === 'All'
           ? remote?.cached
@@ -428,7 +452,7 @@ export function LogFood({ navigation: n, route }) {
       {results.map((f, i) => {
         const amount = measuredFood(f, suggestedQuantity(f, parsed));
         return (
-          <Card key={identity(f) + ':' + i} style={{ ...line, padding: 12 }}>
+          <Card key={identity(f) + ':' + i} style={{ ...line, padding: 8, borderWidth:0, backgroundColor:"transparent" }}>
             <Pressable
               accessibilityRole="button"
               onPress={() => selectFood(f)}
@@ -436,14 +460,15 @@ export function LogFood({ navigation: n, route }) {
               style={{ ...line, flex: 1 }}
             >
               {hasFoodPhoto(f) && (
-                <FoodPhoto item={f} style={{ width: 54, height: 54, borderRadius: 16 }} />
+                <FoodPhoto item={f} style={{ width: 66, height: 66, borderRadius: 19 }} />
               )}
               <View style={{ flex: 1, gap: 4 }}>
-                <Label bold>{f.name}</Label>
+                <Label bold>{f.name}{f.pack&&!f.name.toLowerCase().replace(/\s/g,'').includes(String(f.pack)+f.unit)?' · '+f.pack+' '+f.unit:''}</Label>
                 <Label muted size={12}>
                   {[
                     f.brand && !f.name.includes(f.brand) ? f.brand : null,
-                    f.source || '',
+                    f.estimated ? 'Estimate' : null,
+
                     reference(amount),
                     f.barcode ? 'Code …' + String(f.barcode).slice(-5) : '',
                   ]
@@ -476,6 +501,7 @@ export function LogFood({ navigation: n, route }) {
           Open Food Facts · ODbL ↗
         </Label>
       )}
+      </>}
     </Page>
   );
 }
@@ -501,7 +527,7 @@ export function FoodDetail({ navigation: n, route }) {
     mealSlot = defaultSlot(),
   } = route.params || {};
   const namespace = useLocalKey('lookupFoods');
-  const { t, options, configure, editFood, logFood, removeFood, swapFood } = useDiary(),
+  const { t, prefs, options, configure, editFood, logFood, removeFood, swapFood } = useDiary(),
     lib = useLibrary();
   const [food, change] = useState({ mealSlot, time: timeNow(), ...item }),
     [qty, count] = useState(() => {
@@ -522,15 +548,13 @@ export function FoodDetail({ navigation: n, route }) {
   const current = measuredFood(food, portionCount);
   const servingUnit = basisUnit(food);
   const choices = servingChoices(food);
-  const credit =
-    !food.photo &&
-    food.imageKey?.startsWith('Food-photos/') &&
-    require('./catalogCredits.json')[food.imageKey.split('/')[1]];
+
   const adjustBy = measure === 'g' || measure === 'ml' ? 1 : 0.5;
   const ingredients = food.ingredients || [],
     saved = options.saved || [],
     marked = saved.some((x) => identity(x) === identity(food));
   const valid =
+    !(food.barcode && food.needsReview) &&
     food.name?.trim() &&
     Number.isFinite(portionCount) &&
     portionCount > 0 &&
@@ -724,9 +748,10 @@ export function FoodDetail({ navigation: n, route }) {
         <View style={{ flex: 1, gap: 5 }}>
           {!!food.source && (
             <Label bold size={12} color={food.estimated ? t.warning : t.primary}>
-              {food.source}
+              {food.estimated?'Estimate':food.barcode?'Packaged food':food.source}
             </Label>
           )}
+          {food.sourceUrl?.startsWith?.('https://mcdindia.com/') && <Pressable accessibilityRole="link" onPress={()=>Linking.openURL(food.sourceUrl)}><Label size={12} bold color={t.primary}>View menu data ↗</Label></Pressable>}
           {!!food.name && (
             <Label bold size={21}>
               {food.name}
@@ -741,6 +766,7 @@ export function FoodDetail({ navigation: n, route }) {
               kcal
             </Label>
           </View>
+          {countryCode(prefs.country)==='US'&&servingUnit==='g'&&!!current.amount&&<Label muted>{round(current.amount/28.349523)} oz</Label>}
           <Label muted>
             {current.amount ? current.amount + ' ' + servingUnit : round(portionCount) + ' serving(s)'}
           </Label>
@@ -751,16 +777,12 @@ export function FoodDetail({ navigation: n, route }) {
             style={{
               width: '37%',
               aspectRatio: food.barcode ? 0.88 : 1,
-              borderRadius: food.barcode ? 0 : 72,
+              borderRadius: food.barcode ? 23 : 72,
             }}
           />
         )}
       </View>
-      {!!food.photoSubject && !food.photo && (
-        <Label muted size={12}>
-          Photo reference · {food.photoSubject}
-        </Label>
-      )}
+
       <View style={line}>
         {macros.slice(1).map((k) => (
           <View key={k} style={{ flex: 1, gap: 4 }}>
@@ -838,7 +860,7 @@ export function FoodDetail({ navigation: n, route }) {
             </View>
             <Tabs
               scroll
-              items={servingUnit === 'ml' ? ['ml', 'Serving'] : ['g', 'oz', 'Serving']}
+              items={servingUnit === 'ml' ? ['ml', 'Serving'] : countryCode(prefs.country)==='US'?['oz','g','Serving']:['g', 'oz', 'Serving']}
               active={measure}
               select={(key) => {
                 if (measure === key) return;
@@ -954,7 +976,7 @@ export function FoodDetail({ navigation: n, route }) {
             show('Edit ingredient');
           }}
         >
-          <Label bold>{f.name}</Label>
+          <Label bold>{f.name}{f.pack&&!f.name.toLowerCase().replace(/\s/g,'').includes(String(f.pack)+f.unit)?' · '+f.pack+' '+f.unit:''}</Label>
           <Label muted>
             {facts(current.ingredients[i])} × {round(current.ingredients[i].quantity || 1)}
           </Label>
@@ -977,11 +999,6 @@ export function FoodDetail({ navigation: n, route }) {
           ))}
         </View>
       )}
-      {!!credit && (
-        <Label onPress={() => Linking.openURL(credit.source)} color={t.primary}>
-          Photo · {credit.author || 'Wikimedia Commons'} · {credit.license} ↗
-        </Label>
-      )}
       {food.source === 'Open Food Facts' && (
         <Label
           onPress={() =>
@@ -992,7 +1009,7 @@ export function FoodDetail({ navigation: n, route }) {
           }
           color={t.primary}
         >
-          Open Food Facts · ODbL{food.imageKey || food.photo ? ' · Photo CC BY-SA' : ''} ↗
+          Open Food Facts · ODbL ↗
         </Label>
       )}
       {panel !== '' && (

@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useWords } from './language';
 import React, { useRef, useEffect, useState } from 'react';
 import {
@@ -90,7 +91,7 @@ export function Button({ children, onPress, icon, primary, style, label, active,
           minHeight: primary ? 54 : 44,
           minWidth: 44,
           paddingHorizontal: children ? 15 : 0,
-          borderRadius: primary ? 18 : children ? 15 : 22,
+          borderRadius: primary ? 28 : children ? 23 : 22,
           borderWidth: primary ? 0 : 1,
           borderColor: active ? t.primary + '45' : t.border,
           backgroundColor: primary ? t.primary : active ? t.primary + '19' : t.glassLight,
@@ -131,6 +132,7 @@ export function Page({
       style={{ flex: 1, backgroundColor: t.background }}
       edges={['top', 'left', 'right', ...(back ? ['bottom'] : [])]}
     >
+      <LinearGradient pointerEvents="none" colors={[t.isDarkMode?'#104145':/food|nutri|meal|calor/i.test(title)?'#FFE5AE':'#B1EDDE',t.background]} style={{position:'absolute',top:0,left:0,right:0,height:240}}/>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, width: '100%', minHeight: 0, maxWidth: 700, alignSelf: 'center' }}

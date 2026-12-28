@@ -19,6 +19,7 @@ const { planner } = require('../backend');
 const { createRequire } = require('node:module');
 const backend = createRequire(require.resolve('../backend'));
 const admin = backend('firebase-admin/auth').getAuth();
+backend('firebase-admin/app-check').getAppCheck().verifyToken = async token=>assert.equal(token, 'test-attestation');
 const db = backend('firebase-admin/firestore').getFirestore();
 const accounts = [];
 async function account(action, email) {
@@ -64,7 +65,7 @@ async function call(
     method,
     rawBody: Buffer.alloc(10),
     headers: {},
-    get: (k) => (k === 'Origin' ? origin : user ? 'Bearer ' + user.idToken : ''),
+    get: (k) => (k==='X-Firebase-AppCheck'?'test-attestation':k === 'Origin' ? origin : user ? 'Bearer ' + user.idToken : ''),
     is: (k) => k === 'application/json',
     body: { contents: [{ parts }] },
   };
@@ -94,6 +95,11 @@ async function run() {
   assert.equal(await access(a, path), 200);
   assert.equal(await access(null, path), 403);
   for (const method of ['GET', 'PATCH', 'DELETE']) assert.equal(await access(b, path, method), 403);
+  const index='personalFoodIndexes/'+a.localId;
+  assert.equal(await access(a,index,'GET'),404);
+  assert.equal(await access(a,index,'PATCH'),403);
+  assert.equal(await access(b,index,'GET'),403);
+  assert.equal(await access(b,index,'DELETE'),403);
   assert.equal(await access(a, 'plannerUsage/' + a.localId, 'PATCH'), 403);
   assert.equal(await access(a, path, 'DELETE'), 200);
   console.log('PASS owner-only profiles and protected usage counters');

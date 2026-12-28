@@ -1,3 +1,5 @@
+import {displayFood} from './dedupe';
+import {countryCode} from '../utils/region';
 import React, { useRef, useState } from 'react';
 import { Animated, View, Image, ActivityIndicator, Linking } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -10,7 +12,7 @@ import { Card, Tabs, Field, useDiary } from './ui';
 import { fromCode } from './model';
 import { FIELDS, gtin } from '../../backend/product';
 import { cacheFood, findCachedFood } from './foodCache';
-import { byBarcode } from './catalog';
+import { marketSearch, labelFor } from './marketIndex';
 import { useLocalKey } from '../context/local';
 import * as Crypto from 'expo-crypto';
 import { useFoodAI } from './recognition';
@@ -103,7 +105,7 @@ export default function Scan({ navigation: n, route }) {
   const namespace = useLocalKey('lookupFoods');
   const active = useRef(null);
   React.useEffect(() => () => active.current?.abort(), []);
-  const { options, configure, t } = useDiary(),
+  const { options, configure, t, prefs } = useDiary(),
     focused = useIsFocused(),
     camera = useRef(null),
     scanning = useRef(false);
@@ -151,7 +153,10 @@ export default function Scan({ navigation: n, route }) {
     active.current = controller;
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      let item = (await findCachedFood(namespace, value)) || byBarcode(value);
+      const region=countryCode(prefs.country)||'ZZ';
+      let item = (await findCachedFood(namespace, value, undefined, region)) ||
+        labelFor(marketSearch(value,1,region)[0]||{barcode:value},region);
+      if(item?.needsReview)throw Error('Check the label');
       if (!item) {
         const res = await fetch(
           'https://world.openfoodfacts.org/api/v2/product/' + value + '.json?fields=' + FIELDS,
@@ -164,10 +169,10 @@ export default function Scan({ navigation: n, route }) {
         const { product } = await res.json();
         if (String(product?.code).padStart(14, '0') !== value.padStart(14, '0'))
           throw Error('Wrong barcode');
-        item = fromCode(product, true);
+        item = {...fromCode(product, true),market:region};
         await cacheFood(namespace, item, value);
       }
-      if (n.isFocused() && !controller.signal.aborted) open(item);
+      if (n.isFocused() && !controller.signal.aborted) open(displayFood(item));
     } catch {
       fail('No complete match. Scan the nutrition label or enter the values on the pack.');
     } finally {
@@ -205,7 +210,7 @@ export default function Scan({ navigation: n, route }) {
       const label = mode === 'Food label';
       const scanKey =
         'scan:' +
-        (label ? 'label:' : 'meal:') +
+        (label ? 'label:' : 'meal:') + (countryCode(prefs.country)||'XX')+':'+
         (await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, jpg.base64));
       const previous = await findCachedFood(namespace, scanKey);
       if (previous) {
@@ -217,7 +222,7 @@ export default function Scan({ navigation: n, route }) {
       const data = await estimateMeal(
         mode === 'Food label'
           ? 'Read the nutrition label for one serving.'
-          : 'Estimate this meal and its ingredients.',
+          : 'Estimate this meal and its ingredients. Region: '+(countryCode(prefs.country)||'unspecified'),
         jpg.base64,
         label ? 'label' : 'photo',
       );
@@ -226,8 +231,8 @@ export default function Scan({ navigation: n, route }) {
       await cacheFood(namespace, result);
       if (label && gtin(code)) result.barcode = code;
       if (n.isFocused()) open({ ...result, photo });
-    } catch {
-      fail('No food details returned. Try a clearer photo or enter values manually.');
+    } catch (error) {
+      fail(error?.code === 'food/attestation' ? error.message : 'No food details returned. Try a clearer photo or enter values manually.');
     } finally {
       lock(false);
     }

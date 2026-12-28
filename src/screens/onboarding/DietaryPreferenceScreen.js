@@ -1,24 +1,24 @@
 import { useTheme } from '../../context/ThemeContext';
 import React, { useState , useMemo } from 'react';
 import CustomText from '../../components/CustomText';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import OnboardingLayout from '../../components/OnboardingLayout';
 import GreenButton from '../../components/GreenButton';
 import { useOnboarding } from '../../context/OnboardingContext';
 
-const GREEN = '#7BFF00';
+const GREEN = '#77E5C6';
 
 const dietaryOptions = [
-    { label: 'Any', value: 'any', image: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=900&auto=format&fit=crop' },
-    { label: 'Vegetarian', value: 'vegetarian', image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=400&auto=format&fit=crop' },
-    { label: 'Vegan', value: 'vegan', image: 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?q=80&w=400&auto=format&fit=crop' },
-    { label: 'Keto', value: 'keto', image: 'https://plus.unsplash.com/premium_photo-1664648005718-91b617643af5?w=900&auto=format&fit=crop' },
-    { label: 'Paleo', value: 'paleo', image: 'https://images.unsplash.com/photo-1547496502-affa22d38842?q=80&w=400&auto=format&fit=crop' },
-    { label: 'Pescetarian', value: 'pescetarian', image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=400&auto=format&fit=crop' },
-    { label: 'Mediterranean', value: 'mediterranean', image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=400&auto=format&fit=crop' },
-    { label: 'Carnivore', value: 'carnivore', image: 'https://plus.unsplash.com/premium_photo-1668616816720-c293b5f4debd?w=900&auto=format&fit=crop' },
-    { label: 'Halal', value: 'halal', image: 'https://images.unsplash.com/photo-1628294895950-9805252327bc?q=80&w=400&auto=format&fit=crop' },
+    { label: 'Any', value: 'any', image: require('../../../docs/atelier/Onboarding-icons/plate.webp') },
+    { label: 'Vegetarian', value: 'vegetarian', image: require('../../../docs/atelier/Onboarding-icons/salad.webp') },
+    { label: 'Vegan', value: 'vegan', image: require('../../../docs/atelier/Onboarding-icons/vegan.webp') },
+    { label: 'Keto', value: 'keto', image: require('../../../docs/atelier/Onboarding-icons/boiled.webp') },
+    { label: 'Paleo', value: 'paleo', image: require('../../../docs/atelier/Onboarding-icons/chicken.webp') },
+    { label: 'Pescetarian', value: 'pescetarian', image: require('../../../docs/atelier/Onboarding-icons/salmon.webp') },
+    { label: 'Mediterranean', value: 'mediterranean', image: require('../../../docs/atelier/Onboarding-icons/oil.webp') },
+    { label: 'Carnivore', value: 'carnivore', image: require('../../../docs/atelier/Onboarding-icons/tikka.webp') },
+    { label: 'Halal', value: 'halal', image: require('../../../docs/atelier/Onboarding-icons/pot.webp') },
 ];
 
 export default function DietaryPreferenceScreen({ navigation, route }) {
@@ -66,29 +66,11 @@ export default function DietaryPreferenceScreen({ navigation, route }) {
                                 onPress={() => setSelectedDiet(option.value)}
                                 activeOpacity={0.8}
                             >
-                                <ImageBackground
-                                    source={{ uri: option.image }}
-                                    style={styles.cardImage}
-                                    imageStyle={styles.cardImageStyle}
-                                >
-                                    {/* Gradient overlay to ensure text is readable */}
-                                    <View style={[
-                                        styles.overlay,
-                                        isSelected && styles.overlaySelected
-                                    ]} />
-
-                                    <View style={styles.cardContent}>
-                                        <CustomText style={styles.label}>
-                                            {option.label}
-                                        </CustomText>
-                                    </View>
-
-                                    {isSelected && (
-                                        <View style={styles.checkBadge}>
-                                            <Ionicons name="checkmark" size={14} color={theme.onPrimary} />
-                                        </View>
-                                    )}
-                                </ImageBackground>
+                                <View style={{flex:1,backgroundColor:theme.surface,borderRadius:18,padding:8,alignItems:'center',justifyContent:'center',gap:5}}>
+                                <Image source={option.image} resizeMode="contain" style={{width:58,height:58}}/>
+                                <CustomText style={{color:theme.textPrimary,textAlign:'center',fontWeight:'700'}}>{option.label}</CustomText>
+                                {isSelected&&<View style={styles.checkBadge}><Ionicons name="checkmark" size={14} color={theme.onPrimary}/></View>}
+                                </View>
                             </TouchableOpacity>
                         );
                     })}
@@ -107,7 +89,7 @@ const getStyles = (theme) => StyleSheet.create({
     },
     card: {
         width: '48%', // Two columns
-        height: 140, // Square-ish cards
+        height: 120, // Square-ish cards
         borderRadius: 16,
         marginBottom: 16,
         borderWidth: 2,

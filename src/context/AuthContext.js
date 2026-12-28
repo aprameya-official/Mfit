@@ -123,6 +123,7 @@ export const AuthProvider = ({ children }) => {
     // Keep access available for retry if profile removal fails.
     await publishGroups(db, uid, []);
     if (process.env.EXPO_PUBLIC_MFIT_PLANNER_URL) await deleteDoc(doc(db, 'foodLookupCache', uid));
+    await deleteDoc(doc(db, 'personalFoodIndexes', uid));
     await deleteDoc(doc(db, 'users', uid));
     try {
       await deleteUser(auth.currentUser);

@@ -10,6 +10,7 @@ const queues = new Map();
 const defaults = () => require('@react-native-async-storage/async-storage').default;
 const fields = [
   'needsReview',
+  'market',
   'name',
   'brand',
   'barcode',
@@ -46,25 +47,63 @@ function valid(food) {
     ['calories', 'protein', 'carbs', 'fat'].every((k) => Number.isFinite(food[k]) && food[k] >= 0)
   );
 }
-async function cachedFoods(namespace, store = defaults()) {
+async function deviceFoods(namespace, store) {
   try {
     const data = JSON.parse(await store.getItem(namespace));
-    return data?.version === version && Array.isArray(data.entries) ? data.entries.filter(valid) : [];
+    return data?.version === version && Array.isArray(data.entries)
+      ? data.entries.filter(
+          (f) =>
+            valid(f) &&
+            (!f.savedAt || f.savedAt > Date.now() - (f.barcode && !f.scanKey ? 7 : 30) * 86400000),
+        )
+      : [];
   } catch {
     return [];
   }
 }
-function cacheFood(namespace, item, query = '', store = defaults()) {
+async function cachedFoods(namespace, store) {
+  const rows = await deviceFoods(namespace, store || defaults());
+  if (store) return rows;
+  // Keep offline search responsive even when Firestore has no connection.
+  let timer;
+  try {
+    const remote = await Promise.race([
+      require('./privateIndex').loadIndex(namespace),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve([]), 2100);
+      }),
+    ]);
+    const unique = new Map();
+    for (const row of [...rows, ...remote.filter(valid)]) {
+      if (!unique.has(row.lookupId) || row.savedAt > unique.get(row.lookupId).savedAt)
+        unique.set(row.lookupId, row);
+    }
+    return [...unique.values()];
+  } catch {
+    return rows;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function cacheFood(namespace, item, query = '', store) {
+  const local = store || defaults();
   if (!namespace || !valid(item)) return Promise.resolve(false);
   const write = async () => {
-    const items = await cachedFoods(namespace, store);
+    const items = await deviceFoods(namespace, local);
     const id =
       item.scanKey ||
       (item.barcode
-        ? 'code:' + String(item.barcode).padStart(14, '0')
-        : 'food:' + keyOf(item.brand) + '|' + keyOf(item.name) + '|' + (item.unit || 'g'));
+        ? 'code:' + (item.market || '') + '|' + String(item.barcode).padStart(14, '0')
+        : 'food:' +
+          (item.market || '') +
+          '|' +
+          keyOf(item.brand) +
+          '|' +
+          keyOf(item.name) +
+          '|' +
+          (item.unit || 'g'));
     const existing = items.find((f) => f.lookupId === id);
-    const record = { lookupId: id };
+    const record = { lookupId: id, savedAt: Date.now() };
     for (const field of fields) if (item[field] != null) record[field] = item[field];
     const uri = item.photo || item.imageUrl;
     if (/^https:\/\/(?:images|static)\.openfoodfacts\.org\//.test(uri)) record.photo = uri;
@@ -88,7 +127,11 @@ function cacheFood(namespace, item, query = '', store = defaults()) {
         break;
       }
     }
-    await store.setItem(namespace, JSON.stringify({ version, entries }));
+    await local.setItem(namespace, JSON.stringify({ version, entries }));
+    if (!store)
+      require('./privateIndex')
+        .saveIndex(namespace, safe)
+        .catch(() => console.warn('Food saved locally. Cloud index unavailable.'));
     return true;
   };
   const pending = (queues.get(namespace) || Promise.resolve()).then(write).catch(() => false);
@@ -98,12 +141,13 @@ function cacheFood(namespace, item, query = '', store = defaults()) {
   });
   return pending;
 }
-async function findCachedFood(namespace, query, store = defaults()) {
+async function findCachedFood(namespace, query, store, market) {
   await queues.get(namespace);
   const key = keyOf(query);
   if (!key) return undefined;
   const entries = await cachedFoods(namespace, store);
   return entries.find((e) => {
+    if (market && e.market && e.market !== market) return false;
     if (/^\d{8,14}$/.test(key))
       return !!e.barcode && String(e.barcode).padStart(14, '0') === key.padStart(14, '0');
     if (key.startsWith('scan:')) return e.scanKey === key;

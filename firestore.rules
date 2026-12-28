@@ -57,6 +57,15 @@ service cloud.firestore {
     }
     // Only the authenticated planner populates and reads lookup data. The account owner
     // may erase the private cache during account deletion, never supply shared results.
+    // Separate owner-only history for devices using Firebase AI Logic directly.
+    match /personalFoodIndexes/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) &&
+        request.resource.data.keys().hasOnly(['version','items']) &&
+        request.resource.data.version == 1 &&
+        request.resource.data.items is string &&
+        request.resource.data.items.size() <= 210000;
+    }
     match /foodLookupCache/{uid} {
       allow delete: if isOwner(uid);
     }

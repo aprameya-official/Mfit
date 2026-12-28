@@ -207,7 +207,7 @@ export default function DashboardScreen({ navigation }) {
                         <QuickAction Colors={Colors} icon="restaurant" label="Log Food" color="#FF7043" onPress={() => navigation.navigate('Diet')} />
                         <QuickAction Colors={Colors} icon="water" label="Log Water" color="#29B6F6" onPress={() => navigation.navigate('WaterLogging')} />
                         <QuickAction Colors={Colors} icon="bar-chart" label="Log Weight" color="#AB47BC" onPress={() => navigation.navigate('WeightLogging')} />
-                        {aiAvailable()&&<QuickAction Colors={Colors} icon="scan" label="Scan Food" color={theme.primary} onPress={() => navigation.navigate('FoodScanner')} />}
+                        {<QuickAction Colors={Colors} icon="scan" label="Scan Food" color={theme.primary} onPress={() => navigation.navigate('FoodScanner')} />}
                     </View>
 
                     {/* ─── TODAY'S WORKOUT ─── */}

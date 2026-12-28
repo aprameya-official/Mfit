@@ -1,0 +1,48 @@
+// Country-specific shopping links are separate from live product checks.
+module.exports = {
+  IN: [
+    ['JioMart', 'www.jiomart.com/c/groceries/2'],
+    ['FreshToHome', 'www.freshtohome.com'],
+    ['DMart Ready', 'www.dmart.in/category/groceries'],
+  ],
+  US: [['Walmart', 'www.walmart.com/search?q=']],
+  CA: [['Walmart', 'www.walmart.ca/en/search?q=']],
+  SG: [['FairPrice', 'www.fairprice.com.sg/search?query=']],
+  GB: [
+    ['Tesco', 'www.tesco.com/groceries/en-GB/search?query='],
+    ['Aldi', 'www.aldi.co.uk'],
+  ],
+  FR: [['Carrefour', 'www.carrefour.fr']],
+  NL: [['Albert Heijn', 'www.ah.nl']],
+  ES: [['Carrefour', 'www.carrefour.es']],
+  MX: [['Walmart', 'www.walmart.com.mx']],
+  NZ: [['Woolworths', 'www.woolworths.co.nz']],
+  SA: [['Carrefour', 'www.carrefourksa.com']],
+  HK: [['Wellcome', 'www.wellcome.com.hk']],
+  LK: [['Keells', 'www.keellssuper.com']],
+  PK: [
+    ['Naheed', 'www.naheed.pk'],
+    ['foodpanda', 'www.foodpanda.pk'],
+  ],
+  BD: [
+    ['Chaldal', 'chaldal.com'],
+    ['foodpanda', 'www.foodpanda.com.bd'],
+  ],
+  JP: [['Seiyu', 'www.seiyu.co.jp']],
+  TH: [['Big C', 'www.bigc.co.th']],
+  IE: [['Tesco', 'www.tesco.ie']],
+  PT: [['Continente', 'www.continente.pt']],
+  CH: [['Coop', 'www.coop.ch']],
+  AT: [['Billa', 'www.billa.at']],
+  BE: [['Carrefour', 'www.carrefour.be']],
+  FI: [['S-kaupat', 'www.s-kaupat.fi']],
+  SE: [['ICA', 'www.ica.se']],
+  NO: [['Meny', 'meny.no']],
+  RO: [['Carrefour', 'www.carrefour.ro']],
+  TR: [['Migros', 'www.migros.com.tr']],
+  AU: [
+    ['Woolworths', 'www.woolworths.com.au'],
+    ['Coles', 'www.coles.com.au'],
+  ],
+  AE: [['Noon', 'www.noon.com/uae-en/grocery/']],
+};

@@ -1,48 +1,33 @@
-import React, { useId } from 'react';
-import { View, Image, StyleSheet } from 'react-native';
-import Svg, { Image as SvgImage, ClipPath, Polygon, G, Defs } from 'react-native-svg';
-import { catalog } from './catalog';
+import React from 'react';
+import { Image } from 'react-native';
+import ProductPhoto from './ProductPhoto';
+import matches from './marketMatches.json';
+import commerce from './commercePhotos.json';
+import { barcodeKey } from './dedupe';
+const photos = new Map(
+  Object.entries(matches).map(([code, value]) => ['IN:' + barcodeKey(code), value]),
+);
 
-function assetKey(item) {
-  return item?.imageKey || catalog[item?.catalogId]?.imageKey;
+// Device captures belong to the user. Catalog photos must come from the exact commerce listing.
+const personal = (item) => /^(data:image\/|blob:|file:|content:|ph:)/i.test(item?.photo || '');
+export function commercePhoto(item) {
+  const id = (item?.market || 'IN') + ':' + barcodeKey(item?.barcode);
+  return photos.get(id) || commerce[id];
 }
 export function hasFoodPhoto(item) {
-  return Boolean(item?.photo || item?.imageUrl || assetKey(item));
+  return personal(item) || !!commercePhoto(item);
 }
-
 export default function FoodPhoto({ item, style, ...props }) {
-  const id = 'mask' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const key = assetKey(item);
-  const uri = item?.photo || item?.imageUrl;
-  const getAsset = key && require('./catalogAssets')[key];
-  const source = uri ? { uri } : getAsset?.();
-  if (!source) return null;
-  const clip = !uri && item.barcode && require('./catalogMasks.json')[key];
-  if (!clip) {
+  if (personal(item))
     return (
       <Image
-        source={source}
-        accessibilityLabel={item.photoSubject || item.name}
-        resizeMode={item.barcode ? 'contain' : 'cover'}
+        source={{ uri: item.photo }}
+        accessibilityLabel={item.name}
+        resizeMode="cover"
         style={style}
         {...props}
       />
     );
-  }
-  const [points, transform, width, height] = clip;
-  return (
-    <View accessible accessibilityLabel={item.name} style={[styles.container, style]}>
-      <Svg width="100%" height="100%" viewBox="0 0 100 100">
-        <Defs>
-          <ClipPath id={id}>
-            <Polygon points={points} />
-          </ClipPath>
-        </Defs>
-        <G transform={transform}>
-          <SvgImage href={source} width={width} height={height} clipPath={'url(#' + id + ')'} />
-        </G>
-      </Svg>
-    </View>
-  );
+  const match = commercePhoto(item);
+  return match ? <ProductPhoto key={match.url} item={match} style={style} /> : null;
 }
-const styles = StyleSheet.create({ container: { overflow: 'hidden' } });

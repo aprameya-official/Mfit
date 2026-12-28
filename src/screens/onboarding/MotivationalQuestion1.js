@@ -1,3 +1,4 @@
+import Kip from '../../components/Kip';
 import { useTheme } from '../../context/ThemeContext';
 import React, { useMemo } from 'react';
 import CustomText from '../../components/CustomText';
@@ -6,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import OnboardingLayout from '../../components/OnboardingLayout';
 import GreenButton from '../../components/GreenButton';
 
-const GREEN = '#7BFF00';
+const GREEN = '#77E5C6';
 
 export default function MotivationalQuestion1({ navigation }) {
     const { theme } = useTheme();
@@ -16,7 +17,6 @@ export default function MotivationalQuestion1({ navigation }) {
             navigation={navigation}
             step={null}
             showBack={true}
-            backgroundImage="https://images.unsplash.com/photo-1642267238449-5f2c7643c1a7?w=900&auto=format&fit=crop"
             bottomContent={
                 <View style={styles.btnRow}>
                     <GreenButton
@@ -48,7 +48,7 @@ export default function MotivationalQuestion1({ navigation }) {
             </View>
 
             {/* Hero area */}
-            <View style={styles.heroArea}>
+            <View style={styles.heroArea}><Kip pose={6} size={120}/>
                 {/* Icon removed for immersive look */}
             </View>
 

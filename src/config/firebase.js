@@ -30,12 +30,10 @@ const hosting =
   Platform.OS === 'web' &&
   typeof window !== 'undefined' &&
   ['mfit-aprameya-in.web.app', 'mfit-aprameya-in.firebaseapp.com'].includes(window.location.hostname);
-if (app && !existing && !local && hosting) {
-  initializeAppCheck(app, {
+const appCheck = app && !local && hosting ? initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider('6LdYwlAuAAAAALhKPgzWin3WF1cCdiyh7HmIvmw-'),
     isTokenAutoRefreshEnabled: true,
-  });
-}
+  }) : null;
 const auth = !app
   ? null
   : existing || Platform.OS === 'web'
@@ -49,4 +47,4 @@ if (local && !existing) {
   connectFirestoreEmulator(db, host, 8089);
   connectFunctionsEmulator(getFunctions(app), host, 5001);
 }
-export { app, auth, storage, db };
+export { app, auth, storage, db, appCheck };

@@ -1,3 +1,4 @@
+import Kip from '../../components/Kip';
 import React from 'react';
 import {
   View,
@@ -21,13 +22,6 @@ export default function WelcomeScreen({ navigation: n }) {
     insets = useSafeAreaInsets();
   const compact = height < 710;
   const landscape = width >= 840;
-  const photo = (
-    <Image
-      source={require('../../../assets/welcome.png')}
-      resizeMode="cover"
-      style={{ width: '100%', height: '100%' }}
-    />
-  );
   const brand = (
     <View style={{ ...line, gap: 9 }}>
       <View
@@ -37,7 +31,7 @@ export default function WelcomeScreen({ navigation: n }) {
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 11,
-          backgroundColor: '#bcf969',
+          backgroundColor: '#89EDCE',
         }}
       >
         <Ionicons
@@ -53,20 +47,14 @@ export default function WelcomeScreen({ navigation: n }) {
     </View>
   );
   const buttons = [
-    ['PERSONALIZE MY PLAN', () => guest(true), 'arrow-forward'],
-    ['START TRAINING', () => guest(false), 'play'],
+    ['Make my plan', () => auth ? n.navigate('SignUp') : guest(true), 'arrow-forward'],
+
   ];
   return (
     <View style={{ flex: 1, backgroundColor: '#0b1010', flexDirection: 'row' }}>
       <StatusBar barStyle="light-content" />
-      <View style={landscape ? { flex: 1.1 } : StyleSheet.absoluteFill}>
-        {photo}
-        <LinearGradient
-          style={StyleSheet.absoluteFill}
-          colors={['#050a0b4a', '#080e1000', '#090e10e8', '#090e10']}
-          locations={[0, 0.27, 0.66, 0.94]}
-        />
-      </View>
+      <LinearGradient colors={['#087E75','#0C4547','#0b1a21']} style={StyleSheet.absoluteFill}/>
+      {landscape&&<View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Kip size={Math.min(width*.44,height*.75,520)} pose={0}/></View>}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -79,7 +67,8 @@ export default function WelcomeScreen({ navigation: n }) {
         }}
       >
         <View style={{ maxWidth: 440, width: '100%' }}>{brand}</View>
-        <Reveal style={{ width: '100%', maxWidth: 440, paddingTop: compact ? 35 : 64 }}>
+        {!landscape&&<Kip pose={0} size={Math.min(320,width*.8,height*.35)}/>}
+        <Reveal style={{ width: '100%', maxWidth: 440, paddingTop: compact ? 8 : 15 }}>
           <Label
             size={compact ? 40 : 49}
             bold
@@ -87,7 +76,7 @@ export default function WelcomeScreen({ navigation: n }) {
             style={{ letterSpacing: -2.5, lineHeight: compact ? 44 : 53 }}
           >
             Your plan.{'\n'}Your{' '}
-            <Label bold size={compact ? 40 : 49} color="#bcf969" style={{ letterSpacing: -2.5 }}>
+            <Label bold size={compact ? 40 : 49} color="#89EDCE" style={{ letterSpacing: -2.5 }}>
               pace.
             </Label>
           </Label>
@@ -107,10 +96,10 @@ export default function WelcomeScreen({ navigation: n }) {
                 ...line,
                 opacity: pressed ? 0.8 : 1,
                 marginBottom: 10,
-                backgroundColor: i ? '#ffffff14' : '#bcf969',
+                backgroundColor: i ? '#ffffff14' : '#89EDCE',
                 borderWidth: 1,
-                borderColor: i ? '#ffffff24' : '#bcf969',
-                borderRadius: 17,
+                borderColor: i ? '#ffffff24' : '#89EDCE',
+                borderRadius: 30,
                 height: compact ? 48 : 56,
                 paddingHorizontal: 19,
                 justifyContent: 'space-between',
@@ -123,18 +112,18 @@ export default function WelcomeScreen({ navigation: n }) {
             </Pressable>
           ))}
           <Label color="#a4afab" size={12} style={{ textAlign: 'center', marginVertical: 6 }}>
-            Guest workouts stay on this device.
+            {auth?'Already a member?':'Your plan stays on this device.'}
           </Label>
           {auth && (
             <View style={{ ...line, justifyContent: 'center', gap: 18, marginTop: 4 }}>
-              {['Create account', 'Sign in'].map((x, i) => (
+              {['Sign in'].map((x, i) => (
                 <Pressable
                   accessibilityRole="button"
                   key={x}
                   style={{ padding: 12 }}
-                  onPress={() => n.navigate(i ? 'Login' : 'SignUp')}
+                  onPress={() => n.navigate('Login')}
                 >
-                  <Label bold color={i ? '#bcf969' : '#fff'}>
+                  <Label bold color={i ? '#89EDCE' : '#fff'}>
                     {x}
                   </Label>
                 </Pressable>

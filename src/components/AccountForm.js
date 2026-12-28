@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../config/firebase';
-import { COUNTRIES } from '../utils/countries';
+import CountryField from './CountryField';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Page, Button, Label, line } from '../training/ui';
@@ -57,13 +57,11 @@ function Field({ icon, label, ...props }) {
 }
 export default function AccountForm({ navigation, create = false }) {
   const { theme: t } = useTheme(),
-    { guest, signup, login } = useAuth();
+    { signup, login } = useAuth();
   const [name, setName] = useState(''),
     [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
-    [country, select] = useState('United States'),
-    [picker, open] = useState(false),
-    [query, search] = useState('');
+    [country, select] = useState('');
   const [busy, lock] = useState(false),
     [message, report] = useState(''),
     [sent, success] = useState(false),
@@ -73,6 +71,7 @@ export default function AccountForm({ navigation, create = false }) {
     success(false);
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return report('Enter a valid email address.');
     if (!reset && create && !name.trim()) return report('Enter your name.');
+    if(!reset&&create&&!country)return report('Choose your country or region.');
     if (!reset && (!password || (create && password.length < 6)))
       return report(create ? 'Choose a password with at least 6 characters.' : 'Enter your password.');
     lock(true);
@@ -100,7 +99,7 @@ export default function AccountForm({ navigation, create = false }) {
             'wrong-password': 'Check your email and password.',
             'user-not-found': 'Check your email and password.',
             'too-many-requests': 'Please wait a few minutes before trying again.',
-          }[code] || 'Account access is unavailable. You can still train as a guest.',
+          }[code] || 'Account access is unavailable. Please try again.',
         );
     } finally {
       lock(false);
@@ -173,11 +172,7 @@ export default function AccountForm({ navigation, create = false }) {
               </Pressable>
             )}
           </View>
-          {create && (
-            <Button icon="earth-outline" onPress={() => open(true)}>
-              {'Country · ' + country}
-            </Button>
-          )}
+          {create&&<CountryField value={country} onChange={select}/>}
           {!!message && (
             <Label accessibilityRole="alert" color={sent ? t.primary : t.error}>
               {message}
@@ -190,46 +185,9 @@ export default function AccountForm({ navigation, create = false }) {
             {create ? 'Sign in instead' : 'Create account'}
           </Button>
           <SocialLogin />
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={() => guest(false)}
-            style={{ padding: 12, alignItems: 'center' }}
-          >
-            <Label bold muted>
-              Continue as guest
-            </Label>
-          </Pressable>
         </View>
       </Page>
-      <Modal visible={picker} onRequestClose={() => open(false)} animationType="slide">
-        <SafeAreaView style={{ flex: 1, backgroundColor: t.background, padding: 18, gap: 16 }}>
-          <Button icon="close" onPress={() => open(false)}>
-            Cancel
-          </Button>
-          <Field icon="search" label="Find country" value={query} onChangeText={search} />
-          <FlatList
-            keyboardShouldPersistTaps="handled"
-            data={COUNTRIES.filter((c) => c.toLowerCase().includes(query.trim().toLowerCase()))}
-            keyExtractor={(c) => c}
-            renderItem={({ item }) => (
-              <Pressable
-                accessibilityRole="button"
-                style={{ padding: 16 }}
-                onPress={() => {
-                  select(item);
-                  search('');
-                  open(false);
-                }}
-              >
-                <Label bold color={country === item ? t.primary : t.textPrimary}>
-                  {item}
-                </Label>
-              </Pressable>
-            )}
-          />
-        </SafeAreaView>
-      </Modal>
+
     </KeyboardAvoidingView>
   );
 }

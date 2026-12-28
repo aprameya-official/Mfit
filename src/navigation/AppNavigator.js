@@ -1,3 +1,5 @@
+import CountryField from '../components/CountryField';
+import {Page as CountryPage} from '../training/ui';
 import { TabGlyph } from '../training/Motion';
 import Diary from '../nutrition/Diary';
 import { FoodProgress, Milestones } from '../nutrition/Progress';
@@ -137,10 +139,10 @@ function DashboardTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={Plan} options={{ title: tr('My plan') }} />
+      <Tab.Screen name="Home" component={Plan} options={{ title: tr('Today') }} />
       <Tab.Screen name="Fuel" component={Diary} options={{ title: tr('Nutrition') }} />
       <Tab.Screen name="Progress" component={Trends} options={{ title: tr('Progress') }} />
-      <Tab.Screen name="Exercises" component={Exercises} options={{ title: tr('Exercises') }} />
+      <Tab.Screen name="Exercises" component={Exercises} options={{ title: tr('Train') }} />
       <Tab.Screen name="Account" component={ProfileScreen} options={{ title: tr('Profile') }} />
     </Tab.Navigator>
   );
@@ -319,9 +321,10 @@ function AppStack() {
 
 function NavContent() {
   const { currentUser, hasCompletedOnboarding } = useAuth();
-  const { isLoaded } = useOnboarding();
+  const { isLoaded,prefs,updatePrefs } = useOnboarding();
 
-  if (!isLoaded) return null; // Or <SplashScreen />
+  if (!isLoaded) return null;
+  if(currentUser&&!hasCompletedOnboarding&&!prefs.country)return <CountryPage title="Make MFIT yours"><CountryField value="" onChange={country=>updatePrefs({country})}/></CountryPage>;
 
   return (
     <NavigationContainer>

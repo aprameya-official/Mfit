@@ -1,1 +1,1 @@
-export {default} from '../components/PhotoScan';
+export { default } from '../nutrition/Scan';

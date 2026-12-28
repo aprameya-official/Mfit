@@ -13,10 +13,11 @@ export function aiAvailable(){
 }
 async function callPlanner(options){
  if(!aiAvailable())throw new Error('Planner requires a verified account and a configured backend')
- const token=await auth.currentUser.getIdToken()
+ const { appCheckHeaders } = require('../nutrition/appCheck');
+ const [token, attestation] = await Promise.all([auth.currentUser.getIdToken(), appCheckHeaders()]);
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),65000)
- try{return await fetch(endpoint,{...options,signal:controller.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}})}
+ try{return await fetch(endpoint,{...options,signal:controller.signal,headers:{...attestation,'Content-Type':'application/json',Authorization:'Bearer '+token}})}
  finally{clearTimeout(timer)}
 }
 /**
@@ -1171,6 +1172,20 @@ export async function askCoach(question, summary) {
 
 // Only the selected image or user-entered description is sent for this request.
 export async function estimateMeal(description, jpeg, mode = jpeg ? 'photo' : 'text') {
+  if (jpeg && aiAvailable()) {
+    // The caller has obtained explicit consent. Never retry a rejected cloud
+    // scan through a second provider, or silently charge two analysis calls.
+    const response = await callPlanner({
+      method: 'POST',
+      body: JSON.stringify({ action: 'foodScan', mode, jpeg, allowAI: true }),
+    });
+    if (!response.ok) throw Error('Scan unavailable');
+    const { food } = await response.json();
+    if (!food?.name || !['g', 'ml'].includes(food.unit) ||
+        !['calories','protein','carbs','fat','portion'].every(k=>Number.isFinite(food[k]) && food[k]>=0) ||
+        !food.portion) throw Error('Invalid scan');
+    return food;
+  }
   const { recognizeFood } = require('../nutrition/recognition');
   const { requestMeal, parseMeal } = require('../nutrition/mealEstimate');
   const text = await recognizeFood(requestMeal(description, jpeg, mode));

@@ -1,6 +1,7 @@
 import FoodPhoto, { hasFoodPhoto } from './FoodPhoto';
 import { useWords } from '../training/language';
 import { LinearGradient } from 'expo-linear-gradient';
+import {displayText} from './dedupe';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Pressable, ScrollView, Image, Animated, AppState } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -456,7 +457,7 @@ export default function Diary({ navigation: n, route }) {
         {[...items].reverse().map((f) => (
           <Card
             key={f.id}
-            label={'Edit ' + f.name}
+            label={'Edit ' + displayText(f.name)}
             style={{ width: options.grid ? '48%' : '100%', padding: 14, gap: 5 }}
             onPress={() => nav('FoodDetail', { item: f, edit: true })}
           >
@@ -468,7 +469,7 @@ export default function Diary({ navigation: n, route }) {
             )}
             <View style={line}>
               <Label bold size={16} style={{ flex: 1 }}>
-                {f.name}
+                {displayText(f.name)}
               </Label>
               {!options.grid && (
                 <Label size={11} muted>
@@ -476,7 +477,7 @@ export default function Diary({ navigation: n, route }) {
                 </Label>
               )}
             </View>
-            <Label muted size={12}>{[f.brand && !f.name.includes(f.brand) ? f.brand : null, f.amount && f.amountUnit ? f.amount+' '+f.amountUnit : (f.quantity || 1)+' × '+(f.servingSize || 'serving'), f.estimated || f.aiEstimate ? 'Estimate' : null].filter(Boolean).join(' · ')}</Label>
+            <Label muted size={12}>{[f.brand && !f.name.includes(f.brand) ? displayText(f.brand) : null, f.amount && f.amountUnit ? f.amount+' '+f.amountUnit : (f.quantity || 1)+' × '+(f.servingSize || 'serving'), f.estimated || f.aiEstimate ? 'Estimate' : null].filter(Boolean).join(' · ')}</Label>
             <Label bold>{Math.round(f.calories)} kcal</Label>
             <Label muted size={12}>
               P {Math.round(f.protein)}g C {Math.round(f.carbs)}g F {Math.round(f.fat)}g

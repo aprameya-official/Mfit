@@ -1,3 +1,4 @@
+import Kip from '../components/Kip';
 import { Ring } from '../nutrition/ui';
 import Mode from './Mode';
 import GuestImport from './GuestImport';
@@ -73,7 +74,7 @@ export function Plan({ navigation: n }) {
   ];
   return (
     <Page
-      title="My plan"
+      title="Today"
       titleLabel="Choose workout mode"
       onTitle={() => setMode(true)}
       trailing={
@@ -146,22 +147,7 @@ export function Plan({ navigation: n }) {
           onPress={() => n.navigate('WorkoutSuccess', { entry: completed })}
           style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: t.surface }}
         >
-          <ImageBackground
-            source={require('../../assets/training.png')}
-            imageStyle={{ width: '100%', height: '100%' }}
-          >
-            <LinearGradient
-              colors={['#02121850', '#04151adf']}
-              style={{ padding: 18, minHeight: 132, justifyContent: 'flex-end', gap: 5 }}
-            >
-              <Label color="#64ff47" size={12} bold>
-                COMPLETED TODAY ✓
-              </Label>
-              <Label bold color="white" size={22}>
-                {day.title}
-              </Label>
-            </LinearGradient>
-          </ImageBackground>
+          <LinearGradient colors={['#124444','#0b2834']} style={{...line,padding:16}}><View style={{flex:1}}><Label color="#8BE7C9" size={12} bold>COMPLETED TODAY</Label><Label color="white" size={23} bold>{day.title}</Label></View><Kip pose={12} size={106}/></LinearGradient>
           <View style={{ ...line, padding: 15, justifyContent: 'space-between' }}>
             {[
               [completed.durationMin, 'Minutes'],
@@ -229,6 +215,13 @@ export function Plan({ navigation: n }) {
           </View>
         </LinearGradient>
       )}
+      <Reveal style={{gap:10}}>
+        <View style={{...line,justifyContent:'space-between'}}><Label bold size={19}>Daily check-in</Label><Button icon="body-outline" onPress={()=>n.navigate('Recovery')}>Recovery</Button></View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Nutrition overview" onPress={()=>n.navigate('Fuel')} style={{...line,backgroundColor:t.surface,borderRadius:25,padding:16}}>
+        <View style={{flex:1,gap:9}}><Label bold size={21}>{Math.round(totals.calories)} kcal</Label>
+        <View style={{...line,flexWrap:'wrap'}}>{['protein','carbs','fat'].map(name=><View key={name}><Label bold size={15}>{Math.round(totals[name]||0)} g</Label><Label size={12} muted>{name[0].toUpperCase()+name.slice(1)}</Label></View>)}</View></View>
+        <Kip pose={10} size={76}/></Pressable>
+      </Reveal>
       <Reveal key={index} style={{ gap: 7 }}>
         <View style={line}>
           <Label size={23} bold style={{ flex: 1 }}>

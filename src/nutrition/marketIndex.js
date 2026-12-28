@@ -1,0 +1,140 @@
+const { normalize } = require('./searchModel');
+const stores = [
+  'BigBasket',
+  'Hyperpure',
+  'DMart',
+  'Blinkit',
+  'Zepto',
+  'Instamart',
+  'Flipkart',
+  'Zomato',
+  'Swiggy',
+  'KFC India',
+  'Domino’s India',
+];
+const specific =
+  /^(dmart|swiggy instamart|instamart|swiggy|zomato|flipkart(?: minutes)?|big ?basket|bb now|blinkit|zepto|hyperpure|kfc(?: india)?|dominos?(?: india)?)(?: |$)/;
+const regional = { IN: stores, SG: ['FairPrice'], US: ['Walmart'], CA: ['Walmart'] };
+function marketQuery(value, region = 'IN') {
+  if (region !== 'IN') {
+    const q = normalize(value);
+    const seller = regional[region]?.find(
+      (shop) => q === normalize(shop) || q.startsWith(normalize(shop) + ' '),
+    );
+    return { seller, text: seller ? q.slice(seller.length).trim() : q };
+  }
+  const q = normalize(value),
+    tag = q.match(specific)?.[1] || '';
+  const aliases = {
+    'swiggy instamart': 'Instamart',
+    'flipkart minutes': 'Flipkart',
+    'big basket': 'BigBasket',
+    'bb now': 'BigBasket',
+    domino: 'Domino’s India',
+    dominos: 'Domino’s India',
+    kfc: 'KFC India',
+  };
+  return {
+    seller: aliases[tag] || stores.find((x) => normalize(x) === tag),
+    text: tag ? q.slice(tag.length).trim() : q,
+  };
+}
+const format = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+const { foodKey, barcodeKey, uniqueFoods, displayFood } = require('./dedupe');
+const { toSearchFood } = require('./searchModel');
+const matches = require('./marketMatches.json');
+const index = require('./indiaMarket.json');
+const world = require('./worldMarket.json');
+// A single menu or department URL may represent dozens of different items.
+const byPage = new Map(
+  Object.entries(matches).map(([code, item]) => [item.url + '|' + item.name, code]),
+);
+const ranked = {};
+const rank = (row) => Number(!!row.image) * 4 + Number(!!row.label) * 2 + Number(!!row.barcode);
+function regionalFoods(region) {
+  if (!ranked[region]) {
+    const all = [...(world[region] || [])];
+    for (const [shop, name, url, image, country = 'IN'] of index.stores) {
+      if (country === region)
+        all.push({ shop, name, url, image, barcode: byPage.get(url + '|' + name) });
+    }
+    ranked[region] = all.sort((a, b) => rank(b) - rank(a));
+  }
+  return ranked[region];
+}
+function marketSearch(input, limit = 8, region = 'IN') {
+  const { seller, text } = marketQuery(input, region);
+  const barcode = barcodeKey(text);
+  if (!seller && text && text.length < 3) return [];
+  const tokens = text.split(' ').filter(Boolean);
+  const rows = [],
+    seen = new Set(),
+    codes = new Set(),
+    pages = new Set();
+  const matches = (name) => tokens.every((w) => name.includes(w));
+  function add(item) {
+    const id = foodKey(item),
+      code = barcodeKey(item.barcode);
+    if (!id || seen.has(id) || (code && codes.has(code))) return;
+    // Aggregated restaurant pages can describe many dishes.
+    if (item.shop === 'BigBasket' || item.shop === 'Zepto') {
+      if (pages.has(item.url)) return;
+      pages.add(item.url);
+    }
+    seen.add(id);
+    if (code) codes.add(code);
+    rows.push(displayFood(item));
+  }
+  for (const item of regionalFoods(region)) {
+    if (seller && seller !== item.shop) continue;
+    if (barcode ? barcodeKey(item.barcode) !== barcode : !matches(normalize(item.name))) continue;
+    add(item);
+    if (rows.length >= limit) return rows;
+  }
+  if (region !== 'IN' || barcode || (!seller && !text)) return rows;
+  for (const shop of ['BigBasket', 'Hyperpure']) {
+    if (seller && seller !== shop) continue;
+    for (const [slug, id] of index[shop]) {
+      if (!matches(slug)) continue;
+      const name = format(slug.replace(/-pr-\d+$/, '').replace(/-/g, ' '));
+      const url =
+        shop === 'BigBasket'
+          ? 'https://www.bigbasket.com/pd/' + id + '/' + slug + '/'
+          : 'https://www.hyperpure.com/' + id + '/' + slug;
+      add({ shop, name, url, barcode: byPage.get(url + '|' + name) });
+      if (rows.length >= limit) return rows;
+    }
+  }
+  return rows;
+}
+function labelFor(product, region, offer = {}) {
+  if (!product || offer?.mismatch) return;
+  const code = offer?.barcode || product.barcode;
+  if (product.barcode && barcodeKey(product.barcode) !== barcodeKey(code)) return;
+  const raw = offer?.facts || product.label;
+  if (raw) {
+    const food = toSearchFood({
+      ...raw,
+      name: product.name,
+      brand: product.brand,
+      quantity: 100,
+      barcode: code,
+      source: offer?.facts ? 'Product label' : raw.source,
+    });
+    if (food) return { ...food, market: region };
+  }
+  const local = region === 'IN' && code && require('./catalog').byBarcode(code);
+  if (local && !local.needsReview) return displayFood(local);
+}
+function combineResults(products, foods, region) {
+  const verified = uniqueFoods(foods.map(displayFood));
+  const keys = new Set(verified.map(foodKey)),
+    codes = new Set(verified.map((f) => barcodeKey(f.barcode)).filter(Boolean));
+  // Keep the loggable row if a page only provides a name. Do not infer nutrition from that name.
+  const shelf = uniqueFoods(products).filter(
+    (p) => labelFor(p, region) || (!keys.has(foodKey(p)) && !codes.has(barcodeKey(p.barcode))),
+  );
+  const list = uniqueFoods([...shelf, ...verified]).slice(shelf.length);
+  return { shelf, list };
+}
+module.exports = { marketSearch, marketQuery, combineResults, labelFor, regionalFoods };

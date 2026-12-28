@@ -9,26 +9,23 @@ const goals = [
     {
         label: 'Improve Overall\nFitness',
         value: 'fitness',
-        // Running / Active lifestyle
-        image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=600&auto=format&fit=crop',
+        image: require('../../../docs/atelier/Onboarding-icons/run.webp'),
     },
     {
         label: 'Get Stronger',
         value: 'stronger',
         // Heavy lifting / Power
-        image: 'https://images.unsplash.com/photo-1532384661798-58b53a4fbe37?w=900&auto=format&fit=crop',
+        image: require('../../../docs/atelier/Onboarding-icons/strength.webp'),
     },
     {
         label: 'Get Lean\nand Defined',
         value: 'lean',
-        // Shredded abs / Lean muscle
-        image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600&auto=format&fit=crop',
+        image: require('../../../docs/atelier/Onboarding-icons/body.webp'),
     },
     {
         label: 'Bulk Up',
         value: 'bulk',
-        // Massive bodybuilder
-        image: 'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=900&auto=format&fit=crop',
+        image: require('../../../docs/atelier/Onboarding-icons/muscle.webp'),
     },
 ];
 
@@ -63,9 +60,9 @@ export default function FitnessGoalScreen({ navigation }) {
                         {/* Physique Image on the right */}
                         <View style={styles.imageArea}>
                             <Image
-                                source={{ uri: g.image }}
+                                source={g.image}
                                 style={styles.physiqueImage}
-                                resizeMode="cover"
+                                resizeMode="contain"
                             />
                             {/* Gradient Overlay for blending */}
                             <View style={styles.gradientOverlay} />
@@ -85,7 +82,7 @@ const getStyles = (theme) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: 16,
-        height: 140, // Fixed height for consistency
+        height: 106, // Fixed height for consistency
         overflow: 'hidden',
     },
     textArea: {
@@ -107,13 +104,13 @@ const getStyles = (theme) => StyleSheet.create({
     imageArea: {
         flex: 1,
         height: '100%',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
     },
     physiqueImage: {
-        width: '100%',
-        height: '100%',
+        width: '80%',
+        height: '80%',
     },
     gradientOverlay: {
         position: 'absolute',

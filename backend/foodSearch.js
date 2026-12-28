@@ -13,6 +13,7 @@ const {
   measure,
   number,
 } = require('./product');
+const { requestMeal, parseMeal } = require('./mealEstimate');
 const DAY = 86_400_000;
 class FoodLookupError extends Error {
   constructor(status, reason) {
@@ -106,7 +107,7 @@ Calories in kcal; each macro in grams per 100 g or 100 ml. Provide one to four t
 portion names with the amount of each in the chosen unit, not the nutrients for that portion.
 Use 100 g or 100 ml if no other portion is reliable. Never infer grams from ml.`;
 
-async function estimateFood(lookup, config, request) {
+async function generateJson(parts, config, request, instruction) {
   const response = await request(
     'https://generativelanguage.googleapis.com/v1beta/models/' +
       encodeURIComponent(config.model) +
@@ -115,10 +116,8 @@ async function estimateFood(lookup, config, request) {
       method: 'POST',
       headers: { 'x-goog-api-key': config.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: prompt }] },
-        contents: [
-          { parts: [{ text: JSON.stringify({ food: lookup.query, country: lookup.country }) }] },
-        ],
+        ...(instruction && {systemInstruction: {parts:[{text: instruction}]}}),
+        contents: [{parts}],
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0,
@@ -132,13 +131,24 @@ async function estimateFood(lookup, config, request) {
     throw new FoodLookupError(response.status === 429 ? 429 : 502, 'analysis_unavailable');
   const data = await response.json();
   const candidate = data.candidates?.[0];
-  if (candidate?.finishReason !== 'STOP') return [];
+  if (candidate?.finishReason !== 'STOP') return null;
   const answer = candidate.content?.parts
     ?.filter((p) => !p.thought)
     .map((p) => p.text)
     .join('');
-  if (!answer) return [];
-  const result = JSON.parse(answer);
+  if (!answer || answer.length > 64000) return null;
+  try {
+    return JSON.parse(answer);
+  } catch {
+    return null;
+  }
+}
+
+async function estimateFood(lookup, config, request) {
+  const result = await generateJson(
+    [{ text: JSON.stringify({ food: lookup.query, country: lookup.country }) }],
+    config, request, prompt,
+  );
   const name = text(result?.name, 140),
     unit = result?.unit;
   if (result?.kind !== 'generic' || result.brand || result.barcode || !matches(lookup.query, name))
@@ -199,7 +209,7 @@ async function reserve(db, ref, lookup, lease) {
     }
     const pending = (cache.pending || []).filter((job) => job.until > now);
     if (pending.length >= 3) throw new FoodLookupError(429, 'too_many_searches');
-    if (!hit) {
+    if (!hit && !lookup.scan) {
       // Respect OFF's rolling search and product-read limits across instances.
       const limitRef = db.collection('foodLookupLimits').doc(lookup.code ? 'products' : 'search');
       const recent = ((await tx.get(limitRef)).data()?.times || []).filter((t) => t > now - 60000);
@@ -266,7 +276,51 @@ async function lookupFood(db, uid, body, config, request = fetch) {
   }
 }
 
+
+// The app sends the JPEG produced by expo-image-manipulator. Never trust a client
+// digest, supplied macros, or a URL. The private cache only holds parsed results.
+function parseScan(body) {
+  const { mode, jpeg, allowAI } = body || {};
+  if (allowAI !== true) throw new FoodLookupError(400, 'needs_consent');
+  if (!['photo', 'label'].includes(mode) || typeof jpeg !== 'string' ||
+      jpeg.length>4_600_000 || jpeg.length<12 || jpeg.length%4!==0 || !jpeg.startsWith('/9j/')) {
+    throw new FoodLookupError(400,'invalid_scan');
+  }
+  const bytes=Buffer.from(jpeg,'base64');
+  if (bytes.toString('base64')!==jpeg || bytes.readUInt16BE(bytes.length-2)!==0xffd9) {
+    throw new FoodLookupError(400,'invalid_scan');
+  }
+  const id=createHash('sha256').update('foodScan-v1:'+mode+':').update(bytes).digest('hex');
+  return { id, scan:true, mode, jpeg, allowAI:true };
+}
+
+async function lookupScan(db,uid,body,config,request=fetch) {
+  const scan=parseScan(body);
+  const ref=db.collection('foodLookupCache').doc(uid);
+  const lease=randomUUID();
+  const {result}=await reserve(db,ref,scan,lease);
+  if (result) return { food:result.foods[0], cached:true };
+  let entry;
+  try {
+    if (!config.key || !config.model) throw new FoodLookupError(503,'analysis_unavailable');
+    if (!(await takeAIQuota(db,uid))) throw new FoodLookupError(429,'analysis_limit');
+    const answer=await generateJson(requestMeal('',scan.jpeg,scan.mode),config,request);
+    let food;
+    try {
+      food=parseMeal(answer,scan.mode);
+    } catch {
+      throw new FoodLookupError(422,'unreadable_scan');
+    }
+    entry={id:scan.id, until:Date.now()+30*DAY, foods:[food],reason:'matched'};
+    return { food, cached:false };
+  } finally {
+    await finish(db,ref,lease,entry);
+  }
+}
+
 module.exports = {
+  parseScan,
+  lookupScan,
   lookupFood,
   FoodLookupError,
   takeAIQuota,

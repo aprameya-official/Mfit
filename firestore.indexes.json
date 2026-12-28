@@ -10,6 +10,16 @@
       "collectionGroup": "foodLookupCache",
       "fieldPath": "pending",
       "indexes": []
+    },
+    {
+      "collectionGroup": "personalFoodIndexes",
+      "fieldPath": "items",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "mfitCatalog",
+      "fieldPath": "payload",
+      "indexes": []
     }
   ]
 }

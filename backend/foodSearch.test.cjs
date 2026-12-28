@@ -157,6 +157,7 @@ test(
     process.env.GEMINI_API_KEY = config.key;
     process.env.GEMINI_MODEL = config.model;
     const { planner } = require('./index');
+    t.mock.method(require('firebase-admin/app-check').getAppCheck(),'verifyToken',async token=>assert.equal(token,'test-attestation'));
     const { getAuth } = require('firebase-admin/auth');
     const db = require('firebase-admin/firestore').getFirestore();
     const { randomUUID } = require('node:crypto');
@@ -197,7 +198,7 @@ test(
       const req = {
         method: 'POST',
         is: () => true,
-        get: (key) => (key === 'Authorization' && auth ? 'Bearer ' + auth : ''),
+        get: (key) => (key==='X-Firebase-AppCheck'?'test-attestation':key === 'Authorization' && auth ? 'Bearer ' + auth : ''),
         body: { action: 'foodSearch', query, allowAI },
         rawBody: Buffer.alloc(64),
       };

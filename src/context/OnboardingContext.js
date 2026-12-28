@@ -44,8 +44,8 @@ const DEFAULT_PREFS = {
   workoutDays: 4,
   workoutDuration: 'standard',
   planType: 'ai', // 'ai' or 'custom'
-  country: 'United States', // Default country
-  regionalDiet: false, // Whether to include regional food
+  country: '',
+  regionalDiet: true, // Whether to include regional food
   generatedPlan: null,
   generatedPlanDate: null,
   dailyPlan: null, // Today's AI-generated workout + meals

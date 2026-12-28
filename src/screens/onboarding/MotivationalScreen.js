@@ -1,3 +1,4 @@
+import Kip from '../../components/Kip';
 import { useTheme } from '../../context/ThemeContext';
 import React, { useMemo } from 'react';
 import CustomText from '../../components/CustomText';
@@ -7,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import OnboardingLayout from '../../components/OnboardingLayout';
 import GreenButton from '../../components/GreenButton';
 
-const GREEN = '#7BFF00';
+const GREEN = '#77E5C6';
 
 export default function MotivationalScreen({ navigation }) {
     const { theme } = useTheme();
@@ -17,7 +18,6 @@ export default function MotivationalScreen({ navigation }) {
             navigation={navigation}
             step={null}
             showBack={true}
-            backgroundImage="https://images.unsplash.com/photo-1549476464-37392f717541?q=80&w=800&auto=format&fit=crop"
             bottomContent={
                 <GreenButton label="NEXT" onPress={() => navigation.navigate('OnboardingHealthConnect')} />
             }
@@ -36,7 +36,7 @@ export default function MotivationalScreen({ navigation }) {
                 ))}
             </View>
 
-            <View style={styles.center}>
+            <View style={styles.center}><Kip pose={13} size={120}/>
                 <CustomText style={styles.headline}>Get lean. Get defined.</CustomText>
                 <CustomText style={styles.sub}>
                     Mfit helps you burn fat and{'\n'}reveal sharp, visible muscle{'\n'}definition faster.

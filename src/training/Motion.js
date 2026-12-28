@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Animated, Platform, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AccessibilityInfo, Image, Animated, Platform, Pressable } from 'react-native';
+const tabArt={'calendar':require('../../docs/atelier/Onboarding-icons/today.webp'),'restaurant':require('../../docs/atelier/Onboarding-icons/nourish.webp'),'barbell':require('../../docs/atelier/Onboarding-icons/train.webp'),'person':require('../../docs/atelier/Onboarding-icons/profile.webp'),'stats-chart':require('../../docs/atelier/Onboarding-icons/stats.webp')};
 import { useTheme } from '../context/ThemeContext';
 
 const listeners = new Set();
@@ -90,7 +90,7 @@ export function TabGlyph({ focused, icon, color }) {
           transform: [{ scaleX: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
         }}
       />
-      <Ionicons name={icon} color={color} size={21} />
+      <Image source={tabArt[icon.replace('-outline','')]} resizeMode="contain" style={{width:32,height:32}}/>
     </Animated.View>
   );
 }
