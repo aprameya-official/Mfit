@@ -35,10 +35,20 @@ function displayText(value) {
     .trim();
 }
 function displayFood(item) {
+  const withoutSeller = (value) =>
+    displayText(value)
+      .replace(
+        /\b(?:plaza vea|jaya grocer|good food maldives|healthy options|spinneys|carrefour|shwapno|auchan|mercadona|picard|aldi)\b/gi,
+        '',
+      )
+      .replace(item.shop === 'Jumbo' ? /^jumbo\s+/i : /^$/, '')
+      .replace(/^[,\s·|\-:]+|[,\s·|\-:]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   const name =
-      displayText(item.name).replace(/^haldiram[’']?s\s*·\s*haldiram\s+/i, 'Haldiram’s · ') ||
+      withoutSeller(item.name).replace(/^haldiram[’']?s\s*·\s*haldiram\s+/i, 'Haldiram’s · ') ||
       'Food item',
-    brand = displayText(item.brand);
+    brand = withoutSeller(item.brand);
   return name === item.name && brand === (item.brand || '') ? item : { ...item, name, brand };
 }
 function foodKey(item) {
@@ -68,11 +78,14 @@ function barcodeKey(code) {
 function uniqueFoods(items) {
   const keys = new Set(),
     codes = new Set(),
+    ids = new Set(),
     result = [];
   for (const item of items) {
     const id = foodKey(item),
       code = barcodeKey(item.barcode);
-    const duplicate = (code && codes.has(code)) || (id && keys.has(id));
+    const duplicate =
+      (item.marketId && ids.has(item.marketId)) || (code && codes.has(code)) || (id && keys.has(id));
+    if (item.marketId) ids.add(item.marketId);
     if (code) codes.add(code);
     if (id) keys.add(id);
     if (!duplicate) result.push(item);

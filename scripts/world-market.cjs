@@ -149,6 +149,18 @@ for (const [c, urls] of Object.entries(data)) {
     add(c, entry);
   }
 }
+// Rebuilding the older feeds must preserve the additional product and menu records.
+for (const [country, rows] of Object.entries(require('../src/nutrition/worldMarket.json'))) {
+  for (const item of rows)
+    if (item.marketId) {
+      const id = country + foodKey(item),
+        code = item.barcode && country + barcodeKey(item.barcode);
+      if (seen.has(id) || (code && seenCodes.has(code))) continue;
+      (directory[country] ??= []).push(item);
+      seen.add(id);
+      if (code) seenCodes.add(code);
+    }
+}
 // Collapse sitemap aliases only after higher quality, variant-specific records have won.
 for (const source of ['BigBasket', 'Hyperpure']) {
   index[source] = index[source].filter(([slug]) => {

@@ -30,8 +30,9 @@ function snapshot() {
     }
   }
   const payload = JSON.stringify({
-    version: 2,
-    source: 'Open Food Facts (ODbL), McDonald’s India, commerce listings. Not inventory.',
+    version: 3,
+    source:
+      'Open Food Facts (ODbL), official regional menus and product labels, commerce listings. Stock requires a live check.',
     format: {
       stores: ['shop', 'name', 'page', 'image?', 'region? (default IN)'],
       BigBasket: ['slug', 'productId'],

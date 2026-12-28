@@ -380,7 +380,7 @@ export function LogFood({ navigation: n, route }) {
             <Label muted>
               {allowAI && canAI && !code
                 ? 'Search databases first, then estimate with AI if needed.'
-                : 'No exact match here. Search beyond your library.'}
+                : shelf.length ? 'Looking for another size or variant?' : 'No exact match here. Search beyond your library.'}
             </Label>
             <View style={line}>
               <Button active icon="search" style={{ flex: 1 }} disabled={busy} onPress={submit}>
@@ -587,6 +587,7 @@ export function FoodDetail({ navigation: n, route }) {
       if (
         searchTerm ||
         data.barcode ||
+        data.marketId ||
         data.estimated ||
         data.scanKey ||
         data.source === 'AI estimate' ||

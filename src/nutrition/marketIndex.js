@@ -50,6 +50,10 @@ const byPage = new Map(
   Object.entries(matches).map(([code, item]) => [item.url + '|' + item.name, code]),
 );
 const ranked = {};
+const regionsById = new Map();
+for (const [code, rows] of Object.entries(world)) {
+  for (const item of rows) if (item.marketId) regionsById.set(item.marketId, code);
+}
 const rank = (row) => Number(!!row.image) * 4 + Number(!!row.label) * 2 + Number(!!row.barcode);
 function regionalFoods(region) {
   if (!ranked[region]) {
@@ -65,7 +69,7 @@ function regionalFoods(region) {
 function marketSearch(input, limit = 8, region = 'IN') {
   const { seller, text } = marketQuery(input, region);
   const barcode = barcodeKey(text);
-  if (!seller && text && text.length < 3) return [];
+  if (!seller && text && text.length < 3 && /^[a-z0-9]+$/i.test(text)) return [];
   const tokens = text.split(' ').filter(Boolean);
   const rows = [],
     seen = new Set(),
@@ -87,7 +91,12 @@ function marketSearch(input, limit = 8, region = 'IN') {
   }
   for (const item of regionalFoods(region)) {
     if (seller && seller !== item.shop) continue;
-    if (barcode ? barcodeKey(item.barcode) !== barcode : !matches(normalize(item.name))) continue;
+    if (
+      barcode
+        ? barcodeKey(item.barcode) !== barcode
+        : !matches(normalize([item.brand, item.name, item.quantity].filter(Boolean).join(' ')))
+    )
+      continue;
     add(item);
     if (rows.length >= limit) return rows;
   }
@@ -108,11 +117,32 @@ function marketSearch(input, limit = 8, region = 'IN') {
   return rows;
 }
 function labelFor(product, region, offer = {}) {
-  if (!product || offer?.mismatch) return;
+  if (!product || offer?.mismatch || product.needsReview) return;
+  if (product.marketId && regionsById.get(product.marketId) !== region) return;
+  product = displayFood(product);
   const code = offer?.barcode || product.barcode;
   if (product.barcode && barcodeKey(product.barcode) !== barcodeKey(code)) return;
   const raw = offer?.facts || product.label;
   if (raw) {
+    const reference = { market: region, ...(product.marketId ? { marketId: product.marketId } : {}) };
+    // Menus sometimes give a complete serving without a measured mass. Preserve that basis.
+    if (raw.unit === 'serving' && raw.source === 'Menu' && raw.portion === 1) {
+      const { calories, protein, carbs, fat } = raw;
+      if (![calories, protein, carbs, fat].every((n) => Number.isFinite(n) && n >= 0)) return;
+      return {
+        ...reference,
+        name: product.name,
+        brand: product.brand || '',
+        source: 'Menu',
+        quantity: 1,
+        servingSize: '1 serving',
+        unitOnly: true,
+        calories,
+        protein,
+        carbs,
+        fat,
+      };
+    }
     const food = toSearchFood({
       ...raw,
       name: product.name,
@@ -121,7 +151,7 @@ function labelFor(product, region, offer = {}) {
       barcode: code,
       source: offer?.facts ? 'Product label' : raw.source,
     });
-    if (food) return { ...food, market: region };
+    if (food) return { ...food, ...reference };
   }
   const local = region === 'IN' && code && require('./catalog').byBarcode(code);
   if (local && !local.needsReview) return displayFood(local);

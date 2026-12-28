@@ -1,4 +1,5 @@
-function photoKey({ shop, name, url }) {
+function photoKey({ shop, name, url, marketId }) {
+  if (marketId) return 'item:' + marketId;
   // A listing page can have many items. Product URLs can be keyed by SKU.
   if (shop === 'BigBasket' && url.match(/\/pd\/\d+\//))
     return 'bb:' + url.split('/pd/')[1].split('/')[0];

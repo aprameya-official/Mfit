@@ -123,6 +123,15 @@ const extra = {
 function trusted(item, uri) {
   try {
     const u = new URL(uri);
+    if (item.marketId && item.image) {
+      return (
+        u.protocol === 'https:' &&
+        u.origin === new URL(item.image).origin &&
+        !u.username &&
+        !u.password &&
+        !/placeholder|default[_-]image|logo\.|not-found/i.test(u.pathname)
+      );
+    }
     if (brandPage(item.url))
       return (
         u.origin === 'https://cdn.shopify.com' &&
@@ -165,6 +174,7 @@ async function resolvePhoto(item, request = fetch, failedUrl) {
   const urls = await entry.result;
   if (urls?.[key] && urls[key] !== failedUrl && urls[key] !== item.image && trusted(item, urls[key]))
     return urls[key];
+  if (item.marketId) return;
   return refreshPhoto(item.url, request, item);
 }
 module.exports.resolvePhoto = resolvePhoto;

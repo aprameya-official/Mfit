@@ -130,3 +130,106 @@ test('a category page never shares a label between unrelated drinks', () => {
   assert.ok(others.length > 0);
   assert.ok(others.every((row) => row.barcode !== milk.barcode));
 });
+
+test('country totals count listings separately from displayable photos and paired labels', () => {
+  const coverage = require('../src/nutrition/marketCoverage.json');
+  const india = require('../src/nutrition/indiaMarket.json');
+  const exact = require('../src/nutrition/marketMatches.json');
+  assert.deepEqual(
+    Object.keys(coverage).sort(),
+    Object.keys(require('../src/utils/regions.json')).sort(),
+  );
+  for (const [country, counts] of Object.entries(coverage)) {
+    const rows = regionalFoods(country);
+    assert.equal(
+      counts.products,
+      rows.length + (country === 'IN' ? india.BigBasket.length + india.Hyperpure.length : 0),
+      country,
+    );
+    assert.equal(counts.images, rows.filter((x) => x.image).length, country);
+    assert.equal(
+      counts.matched,
+      rows.filter((x) => x.image && x.label).length +
+        (country === 'IN' ? Object.keys(exact).length : 0),
+      country,
+    );
+  }
+});
+
+test('each new listing resolves its own image by market and keeps merchant data out of logged food', () => {
+  const { listingPhoto } = require('../src/nutrition/listingPhoto');
+  const ids = new Set();
+  for (const [country, rows] of Object.entries(world)) {
+    const pages = new Set(),
+      photos = new Set();
+    for (const item of rows.filter((x) => x.marketId)) {
+      assert.ok(!ids.has(item.marketId) && !pages.has(item.url));
+      ids.add(item.marketId);
+      pages.add(item.url);
+      if (item.image) {
+        const key = item.image.split('?')[0];
+        assert.ok(!photos.has(key));
+        photos.add(key);
+      }
+      const food = labelFor(item, country);
+      if (item.needsReview) {
+        assert.equal(food, undefined);
+        continue;
+      }
+      if (!item.label) continue;
+      assert.equal(labelFor(item, country === 'IN' ? 'US' : 'IN'), undefined);
+      for (const key of ['url', 'shop', 'sourceImage', 'nutritionUrl', 'available'])
+        assert.ok(!(key in food));
+      assert.equal(listingPhoto(food)?.image, item.image);
+      const combined = combineResults([item, item], [food], country);
+      assert.equal(combined.shelf.length + combined.list.length, 1);
+    }
+  }
+  assert.ok(world.AR.some((x) => x.needsReview));
+});
+
+test('regional portions scale from the correct label basis and keep menu sizes separate', () => {
+  const select = (q, c) => labelFor(marketSearch(q, 8, c)[0], c);
+  const burger = select('Big Mac', 'OM');
+  assert.equal(burger.portion, 216);
+  const full = measuredFood(burger, burger.portion / 100);
+  assert.deepEqual(
+    [full.calories, full.protein, full.carbs, full.fat].map(Math.round),
+    [560, 25, 48, 30],
+  );
+  const share = select('Cheese Melt Dippers - Sharebox', 'GB');
+  assert.equal(share.unitOnly, true);
+  assert.equal(measuredFood(share, 0.5).calories, 472.5);
+  assert.equal(measuredFood(share, 0.5).amount, undefined);
+  assert.equal(measuredFood(select('Plain White Flour', 'MV'), 0.5).calories, 174);
+});
+
+test('regional menu matching rejects a different variant, market or incomplete facts', () => {
+  const label = require('../scripts/menu-label.cjs');
+  const tile = {
+    country: 'OM',
+    name: 'Example',
+    id: '1',
+    url: 'https://www.mcdonalds.com/om/en-om/menu/example.html',
+    nutritionUrl: 'https://www.mcdonalds.com/dnaapp/itemDetails?country=OM&item=1',
+  };
+  const details = {
+    item_id: 1,
+    item_name: tile.name,
+    nutrient_facts: {
+      nutrient: Object.entries({ protein: 10, carbohydrate: 20, fat: 10, energy_kcal: 210 }).map(
+        ([nutrient_name_id, value]) => ({
+          nutrient_name_id,
+          value,
+          uom: nutrient_name_id === 'energy_kcal' ? 'kcal' : 'g',
+        }),
+      ),
+    },
+  };
+  assert.equal(label(tile, details).calories, 210);
+  assert.equal(label({ ...tile, country: 'US' }, details), undefined);
+  assert.equal(label(tile, { ...details, item_id: 2 }), undefined);
+  assert.equal(label(tile, { ...details, item_name: 'Example large' }), undefined);
+  details.nutrient_facts.nutrient.shift();
+  assert.equal(label(tile, details), undefined);
+});

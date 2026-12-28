@@ -3,6 +3,7 @@ import { Image } from 'react-native';
 import ProductPhoto from './ProductPhoto';
 import matches from './marketMatches.json';
 import commerce from './commercePhotos.json';
+import { listingPhoto } from './listingPhoto';
 import { barcodeKey } from './dedupe';
 const photos = new Map(
   Object.entries(matches).map(([code, value]) => ['IN:' + barcodeKey(code), value]),
@@ -12,7 +13,7 @@ const photos = new Map(
 const personal = (item) => /^(data:image\/|blob:|file:|content:|ph:)/i.test(item?.photo || '');
 export function commercePhoto(item) {
   const id = (item?.market || 'IN') + ':' + barcodeKey(item?.barcode);
-  return photos.get(id) || commerce[id];
+  return listingPhoto(item) || photos.get(id) || commerce[id];
 }
 export function hasFoodPhoto(item) {
   return personal(item) || !!commercePhoto(item);

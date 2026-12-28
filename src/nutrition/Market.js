@@ -37,6 +37,9 @@ export default function Market({ blank, results, scan, search, select, manual, r
   }, [product, region]);
   const code = offer?.mismatch ? null : offer?.barcode || product?.barcode;
   const facts = labelFor(product, region, offer);
+  const menu = facts?.source === 'Menu';
+  const factor = menu && !facts.unitOnly ? facts.portion / 100 : 1;
+  const value = (k) => Math.round(facts[k] * factor * 10) / 10;
   const action = (fn) => () => {
     details(null);
     pick(null);
@@ -97,14 +100,21 @@ export default function Market({ blank, results, scan, search, select, manual, r
                   }}
                   style={({ pressed }) => ({ width: 142, gap: 6, opacity: pressed ? 0.65 : 1 })}
                 >
-                  <ProductPhoto item={item} style={{ width: 142, height: 128, borderRadius: 24 }} />
+                  {!item.sourceImage && (
+                    <ProductPhoto item={item} style={{ width: 142, height: 128, borderRadius: 24 }} />
+                  )}
                   <Label numberOfLines={3} bold size={14}>
                     {item.name}
                   </Label>
                   {food && (
                     <Label color={t.primary} size={12} bold>
-                      {Math.round((food.calories * food.portion) / 100)} kcal · {food.portion}{' '}
-                      {food.unit}
+                      {food.unitOnly
+                        ? Math.round(food.calories) + ' kcal · 1 serving'
+                        : Math.round((food.calories * food.portion) / 100) +
+                          ' kcal · ' +
+                          food.portion +
+                          ' ' +
+                          food.unit}
                     </Label>
                   )}
                 </Pressable>
@@ -117,7 +127,9 @@ export default function Market({ blank, results, scan, search, select, manual, r
       {product && (
         <Sheet title="Food details" close={() => pick(null)}>
           <View style={{ alignItems: 'center' }}>
-            <ProductPhoto key={product.url + product.name} item={product} size={180} />
+            {!product.sourceImage && (
+              <ProductPhoto key={product.url + product.name} item={product} size={180} />
+            )}
           </View>
           <Label bold size={20}>
             {product.name}
@@ -133,10 +145,11 @@ export default function Market({ blank, results, scan, search, select, manual, r
           {facts ? (
             <>
               <Label bold>
-                {facts.calories} kcal per 100 {facts.unit}
+                {value('calories')} kcal per {menu ? 'serving' : '100 ' + facts.unit}
+                {menu && !facts.unitOnly ? ' · ' + facts.portion + ' ' + facts.unit : ''}
               </Label>
               <Label muted>
-                Protein {facts.protein} g · Carbs {facts.carbs} g · Fat {facts.fat} g
+                Protein {value('protein')} g · Carbs {value('carbs')} g · Fat {value('fat')} g
               </Label>
               <Button primary onPress={action(() => select(facts))}>
                 Review portion

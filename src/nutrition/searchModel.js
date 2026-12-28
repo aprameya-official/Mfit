@@ -43,6 +43,7 @@ function identity(item) {
   const { full, code } = indexFood(item);
   return (
     code ||
+    item.marketId ||
     (item.catalogId != null ? 'catalog:' + item.catalogId : '') ||
     [full, item.unit || 'g', item.servingSize, item.grams, item.per100?.calories ?? item.calories].join(
       '|',

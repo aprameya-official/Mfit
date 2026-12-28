@@ -11,6 +11,8 @@ const defaults = () => require('@react-native-async-storage/async-storage').defa
 const fields = [
   'needsReview',
   'market',
+  'marketId',
+  'unitOnly',
   'name',
   'brand',
   'barcode',
@@ -92,16 +94,18 @@ function cacheFood(namespace, item, query = '', store) {
     const items = await deviceFoods(namespace, local);
     const id =
       item.scanKey ||
-      (item.barcode
-        ? 'code:' + (item.market || '') + '|' + String(item.barcode).padStart(14, '0')
-        : 'food:' +
-          (item.market || '') +
-          '|' +
-          keyOf(item.brand) +
-          '|' +
-          keyOf(item.name) +
-          '|' +
-          (item.unit || 'g'));
+      (item.marketId
+        ? 'market:' + item.marketId
+        : item.barcode
+          ? 'code:' + (item.market || '') + '|' + String(item.barcode).padStart(14, '0')
+          : 'food:' +
+            (item.market || '') +
+            '|' +
+            keyOf(item.brand) +
+            '|' +
+            keyOf(item.name) +
+            '|' +
+            (item.unit || 'g'));
     const existing = items.find((f) => f.lookupId === id);
     const record = { lookupId: id, savedAt: Date.now() };
     for (const field of fields) if (item[field] != null) record[field] = item[field];
