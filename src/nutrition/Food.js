@@ -246,7 +246,7 @@ export function LogFood({ navigation: n, route }) {
     } catch (e) {
       if (!controller.signal.aborted)
         fail(
-          e.message?.startsWith('Please wait')
+          e.code === 'food/attestation' || e.message?.startsWith('Please wait')
             ? e.message
             : 'No online result available. Try a clearer name, check your connection or enter the label.',
         );
@@ -663,8 +663,8 @@ export function FoodDetail({ navigation: n, route }) {
       count('1');
       select('Serving');
       close();
-    } catch {
-      fail('No estimate returned. Edit individual ingredients instead.');
+    } catch (error) {
+      fail(error?.code === 'food/attestation' ? error.message : 'No estimate returned. Edit individual ingredients instead.');
     } finally {
       load(false);
     }

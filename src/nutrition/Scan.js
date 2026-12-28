@@ -153,10 +153,13 @@ export default function Scan({ navigation: n, route }) {
     active.current = controller;
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const region=countryCode(prefs.country)||'ZZ';
-      let item = (await findCachedFood(namespace, value, undefined, region)) ||
-        labelFor(marketSearch(value,1,region)[0]||{barcode:value},region);
-      if(item?.needsReview)throw Error('Check the label');
+      const region = countryCode(prefs.country) || 'ZZ';
+      const product = marketSearch(value, 1, region)[0];
+      if (product?.needsReview) throw Error('Check the label');
+      // A newly verified regional panel supersedes a prior online lookup.
+      let item = labelFor(product || { barcode: value }, region) ||
+        (await findCachedFood(namespace, value, undefined, region));
+      if (item?.needsReview) throw Error('Check the label');
       if (!item) {
         const res = await fetch(
           'https://world.openfoodfacts.org/api/v2/product/' + value + '.json?fields=' + FIELDS,

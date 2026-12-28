@@ -82,7 +82,9 @@ for (const r of imports) {
     !r.name ||
     !shop ||
     !validURL(url) ||
-    !validURL(image || r.sourceImage) ||
+    // A reused sample photo is not evidence of the exact product.
+    (!(r.photoStatus === 'sample-only' && !image && !r.sourceImage) &&
+      !validURL(image || r.sourceImage)) ||
     /placeholder|not-found|no[_-]image|default[_-]image/i.test(image)
   ) {
     reject('invalid');
@@ -100,7 +102,8 @@ for (const r of imports) {
     continue;
   }
   const item = { shop, name, url, image, marketId: id(country, url) };
-  if (!image) item.sourceImage = r.sourceImage;
+  if (r.sourceImage && !image) item.sourceImage = r.sourceImage;
+  if (!image && !r.sourceImage) item.photoStatus = 'sample-only';
   if (brand && brand !== shop) item.brand = brand.trim();
   if (variant) item.variant = variant;
   if (quantity) item.quantity = quantity;
@@ -136,6 +139,22 @@ for (const [country, added] of Object.entries(rows)) {
   if (country === 'IN') for (const code in exact) codes.add(barcodeKey(code));
   const merged = [];
   const updated = new Set(added.map((r) => r.marketId));
+  // Replaying a photo-only feed after a label import must not erase the
+  // verified panel. Do not carry facts over a reused page or a new pack.
+  const prior = new Map(originals.filter((r) => r.marketId).map((r) => [r.marketId, r]));
+  for (const row of added) {
+    const prev = prior.get(row.marketId);
+    if (!prev || row.label || row.needsReview) continue;
+    if (prev.name !== row.name || prev.shop !== row.shop ||
+        (prev.variant || '') !== (row.variant || '') ||
+        barcodeKey(prev.barcode) !== barcodeKey(row.barcode) ||
+        (row.quantity && prev.quantity !== row.quantity) ||
+        (row.brand && prev.brand !== row.brand)) continue;
+    if (prev.needsReview) row.needsReview = true;
+    if (!prev.label || (!prev.barcode && prev.image !== row.image)) continue;
+    for (const key of ['label', 'nutritionUrl', 'brand', 'quantity'])
+      if (prev[key] !== undefined) row[key] = prev[key];
+  }
   function include(row) {
     const name = foodKey(displayFood(row)),
       code = barcodeKey(row.barcode),
@@ -155,9 +174,26 @@ for (const [country, added] of Object.entries(rows)) {
     pages.add(row.url);
     merged.push(row);
   }
-  originals.filter((x) => !x.marketId).forEach(include);
+  // Some early records predate market IDs. Upgrade only if the original
+  // listing URL, variant, title, GTIN and photo agree. A category page
+  // shared between multiple products must never act as an identity.
+  const byId = new Map(added.map((r) => [r.marketId, r]));
+  const upgraded = new Set();
+  for (const row of originals) {
+    if (row.marketId) continue;
+    const replacement = byId.get(id(country, row.url));
+    if (replacement?.label && !row.label && row.image === replacement.image &&
+        row.name === replacement.name && row.shop === replacement.shop &&
+        (row.variant || '') === (replacement.variant || '') &&
+        barcodeKey(row.barcode) === barcodeKey(replacement.barcode) &&
+        originals.filter((x) => x.url === row.url).length === 1) {
+      upgraded.add(replacement.marketId);
+      const { needsReview, ...previous } = row;
+      include({ ...previous, ...replacement });
+    } else include(row);
+  }
   const score = (x) => Number(!!x.label) * 4 + Number(!!x.barcode) * 2 + Number(!!x.quantity);
-  [...added, ...originals.filter((x) => x.marketId && !updated.has(x.marketId))]
+  [...added.filter((x) => !upgraded.has(x.marketId)), ...originals.filter((x) => x.marketId && !updated.has(x.marketId))]
     .sort((a, b) => score(b) - score(a) || a.marketId.localeCompare(b.marketId))
     .forEach(include);
   directory[country] = merged;

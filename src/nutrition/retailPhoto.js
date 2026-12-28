@@ -175,7 +175,7 @@ async function resolvePhoto(item, request = fetch, failedUrl) {
   const urls = await entry.result;
   if (urls?.[key] && urls[key] !== failedUrl && urls[key] !== item.image && trusted(item, urls[key]))
     return urls[key];
-  if (item.marketId) return;
+  if (item.marketId && !brandPage(item.url)) return;
   return refreshPhoto(item.url, request, item);
 }
 module.exports.resolvePhoto = resolvePhoto;

@@ -9,8 +9,8 @@ function listingPhoto(item) {
   if (!indices.has(market)) {
     const rows = new Map();
     for (const row of directory[market]) {
-      if (!row.marketId || !row.image) continue;
-      rows.set(row.marketId, row);
+      if (!row.image || (!row.marketId && !(row.barcode && row.label))) continue;
+      if (row.marketId) rows.set(row.marketId, row);
       if (row.barcode) rows.set(barcodeKey(row.barcode), row);
     }
     indices.set(market, rows);

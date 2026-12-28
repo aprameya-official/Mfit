@@ -4,7 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../context/ThemeContext';
 import { resolvePhoto, trusted } from './retailPhoto';
-export default function ProductPhoto({ item, size = 86, style }) {
+export default function ProductPhoto(props) {
+  const { item } = props;
+  if (item.photoStatus === 'sample-only') return null;
+  // A recycled search result must never display the previous pack while loading.
+  return <Photo key={JSON.stringify([item.marketId, item.url, item.name, item.image])} {...props} />;
+}
+function Photo({ item, size = 86, style }) {
   const { theme: t } = useTheme();
   const [src, set] = useState(item.image);
   const [failed, fail] = useState(false);

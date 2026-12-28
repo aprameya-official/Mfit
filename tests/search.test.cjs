@@ -250,3 +250,12 @@ test('first miss asks for consent, then reuses the product miss and caches the e
   assert.ok((await lookupFood(q, api)).cached);
   assert.deepEqual([db, ai], [1, 1]);
 });
+
+test('a barcode cached without a market cannot override a regional label', async () => {
+  const { findCachedFood } = require('../src/nutrition/foodCache');
+  const food = { name: 'Unscoped pack', barcode: '013000006057', calories: 20, carbs: 5, protein: 0, fat: 0 };
+  const store = { getItem: async () => JSON.stringify({ version: 1, entries: [food] }) };
+  assert.equal(await findCachedFood('test', food.barcode, store, 'AI'), undefined);
+  food.market = 'AI';
+  assert.equal((await findCachedFood('test', food.barcode, store, 'AI')).name, food.name);
+});

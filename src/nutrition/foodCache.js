@@ -151,7 +151,7 @@ async function findCachedFood(namespace, query, store, market) {
   if (!key) return undefined;
   const entries = await cachedFoods(namespace, store);
   return entries.find((e) => {
-    if (market && e.market && e.market !== market) return false;
+    if (market && e.market !== market && (e.market || e.barcode || e.marketId)) return false;
     if (/^\d{8,14}$/.test(key))
       return !!e.barcode && String(e.barcode).padStart(14, '0') === key.padStart(14, '0');
     if (key.startsWith('scan:')) return e.scanKey === key;

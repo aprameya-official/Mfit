@@ -1,3 +1,4 @@
+import { protect } from './attestation';
 // App Attest and Play Integrity require a signed app, not Expo Go.
 let check;
 export function nativeAppCheck() {
@@ -12,9 +13,7 @@ export function nativeAppCheck() {
   check = initializeAppCheck(getApp(), { provider, isTokenAutoRefreshEnabled: true });
   return check;
 }
-export async function appCheckHeaders() {
+export const appCheckHeaders = protect(() => {
   const { getToken } = require('@react-native-firebase/app-check');
-  const { token } = await getToken(nativeAppCheck());
-  if (!token) throw Error('Unable to verify this device.');
-  return { 'X-Firebase-AppCheck': token };
-}
+  return getToken(nativeAppCheck());
+});

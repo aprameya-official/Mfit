@@ -22,12 +22,7 @@ export function useFoodAI() {
 // The free AI path receives only food input explicitly submitted from the editor or scanner.
 export async function recognizeFood(parts) {
   if (!foodAIEnabled) throw Error('Food analysis unavailable');
-  // Get an attestation result before initiating a billable model request.
-  try {
-    await require('./appCheck').appCheckHeaders();
-  } catch {
-    throw Object.assign(Error('Open MFIT in a supported browser or signed app and allow reCAPTCHA to load.'),{code:'food/attestation'});
-  }
+  await require('./appCheck').appCheckHeaders();
   const model = foodModel({
     model: 'gemini-3.5-flash-lite',
     generationConfig: {
@@ -36,6 +31,13 @@ export async function recognizeFood(parts) {
       maxOutputTokens: 4096,
     },
   });
-  const result = await model.generateContent(parts);
-  return result.response.text();
+  try {
+    const result = await model.generateContent(parts);
+    return result.response.text();
+  } catch (error) {
+    // The AI SDK also obtains its own limited-use token.
+    if (/app.?check|attestation/i.test([error?.code, error?.message].join(' ')))
+      throw require('./attestation').verificationError(error);
+    throw error;
+  }
 }

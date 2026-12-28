@@ -42,6 +42,12 @@ Run `node scripts/build-food-catalog.cjs` after changing the [Atelier snapshot](
 
 Run `node docs/atelier/verify-photos.cjs` and `npm test` for catalog, serving, photo reference, scanner and cache checks. To exercise authenticated search and security rules locally, run `firebase emulators:exec --project demo-mfit --only auth,firestore 'npm --prefix backend test && npm run test:emulators'`. These tests use simulated provider responses.
 
+### Regional products and scan verification
+
+Use `node scripts/expand-market.cjs <checked-batch.json>` with reviewed commerce records, then rebuild the photo URL index with `node scripts/retail-images.cjs`. Verify `marketCoverage.json` and run `npm test`. Listings describe published products. Only a live check of an exact product can report stock. A missing or shared sample photo should remain withheld. Use `photoStatus: "sample-only"` for an explicitly identified sample, omitting the URL. Keep failed product image links in `sourceImage` for same-origin recovery.
+
+The web client requests App Check when a protected operation starts. Check a real scan on a supported Firebase Hosting domain before release. An automated browser may be denied by reCAPTCHA. Use the [Firebase App Check debug provider](https://firebase.google.com/docs/app-check/web/debug-provider) only in an isolated test environment. Keep debug credentials out of bundles, logs and source control and revoke them after testing. A debug pass verifies the SDK and backend path only.
+
 ## Training
 
 - Personalize my plan includes an editable age, height and weight review and a day-by-day preview. The weight ruler stores kilograms and can display pounds.
@@ -97,4 +103,4 @@ Run `npx expo install --check`, `npm test`, and `npx expo export --platform ios 
 
 ### Checking the exercise videos
 
-Run `npm test` for exercise bindings, posters, cues, and generated plan coverage. With PyAV and NumPy installed, run `python3 scripts/check-motion.py` to decode the MP4s and compare eight central frame samples per exercise. The script flags low movement, missing red highlights and identical samples. A pass still requires a visual check of the movement, target and equipment before treating a demo as coaching guidance.
+Run `npm test` for exercise bindings, posters, cues, and generated plan coverage. With PyAV and NumPy installed, run `python3 scripts/check-motion.py --csv /tmp/mfit-motion.csv` to decode the MP4s and compare eight central frame samples per exercise. The script flags low movement, missing red highlights and identical samples. A pass still requires a visual check of the movement, target and equipment before treating a demo as coaching guidance.

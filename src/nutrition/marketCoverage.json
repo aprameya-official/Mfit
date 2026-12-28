@@ -3,7 +3,7 @@
   "apps": [],
   "products": 437,
   "images": 425,
-  "matched": 0
+  "matched": 32
  },
  "AE": {
   "apps": [
@@ -80,9 +80,9 @@
    "https://apps.apple.com/ai/app/lezzoo-food-taxi-grocery/id1313894378",
    "https://apps.apple.com/ai/app/rappi-food-delivery-more/id984044296"
   ],
-  "products": 0,
-  "images": 0,
-  "matched": 0
+  "products": 728,
+  "images": 728,
+  "matched": 4
  },
  "AL": {
   "apps": [
@@ -510,8 +510,8 @@
  },
  "CC": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 18,
+  "images": 18,
   "matched": 0
  },
  "CD": {
@@ -605,7 +605,7 @@
   ],
   "products": 98,
   "images": 98,
-  "matched": 0
+  "matched": 84
  },
  "CM": {
   "apps": [
@@ -1308,7 +1308,7 @@
   ],
   "products": 120579,
   "images": 3419,
-  "matched": 52
+  "matched": 53
  },
  "IO": {
   "apps": [],
@@ -1462,7 +1462,7 @@
  },
  "KI": {
   "apps": [],
-  "products": 0,
+  "products": 2,
   "images": 0,
   "matched": 0
  },
@@ -1793,7 +1793,7 @@
   "apps": [],
   "products": 108,
   "images": 108,
-  "matched": 0
+  "matched": 1
  },
  "MK": {
   "apps": [
@@ -2069,8 +2069,8 @@
  },
  "NF": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 6,
+  "images": 6,
   "matched": 0
  },
  "NG": {
@@ -2175,8 +2175,8 @@
  },
  "NU": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 3,
+  "images": 3,
   "matched": 0
  },
  "NZ": {
@@ -2895,7 +2895,7 @@
   ],
   "products": 87,
   "images": 87,
-  "matched": 0
+  "matched": 16
  },
  "TT": {
   "apps": [
@@ -2920,8 +2920,8 @@
  },
  "TV": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 15,
+  "images": 15,
   "matched": 0
  },
  "TW": {
@@ -3128,8 +3128,8 @@
  },
  "WF": {
   "apps": [],
-  "products": 0,
-  "images": 0,
+  "products": 182,
+  "images": 180,
   "matched": 0
  },
  "WS": {

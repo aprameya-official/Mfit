@@ -30,10 +30,19 @@ const hosting =
   Platform.OS === 'web' &&
   typeof window !== 'undefined' &&
   ['mfit-aprameya-in.web.app', 'mfit-aprameya-in.firebaseapp.com'].includes(window.location.hostname);
-const appCheck = app && !local && hosting ? initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider('6LdYwlAuAAAAALhKPgzWin3WF1cCdiyh7HmIvmw-'),
-    isTokenAutoRefreshEnabled: true,
-  }) : null;
+// Request an assessment only when a protected feature is used. A rejected
+// automated page-load assessment can otherwise throttle the first real scan.
+let appCheck;
+export function webAppCheck() {
+  if (!app || local || !hosting || !window.isSecureContext) return null;
+  if (!appCheck) {
+    appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider('6LdYwlAuAAAAALhKPgzWin3WF1cCdiyh7HmIvmw-'),
+      isTokenAutoRefreshEnabled: false,
+    });
+  }
+  return appCheck;
+}
 const auth = !app
   ? null
   : existing || Platform.OS === 'web'
@@ -47,4 +56,4 @@ if (local && !existing) {
   connectFirestoreEmulator(db, host, 8089);
   connectFunctionsEmulator(getFunctions(app), host, 5001);
 }
-export { app, auth, storage, db, appCheck };
+export { app, auth, storage, db };

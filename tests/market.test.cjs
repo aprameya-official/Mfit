@@ -302,7 +302,7 @@ test('regional packs retain a 100 g basis and scale all four label values indepe
   assert.equal(labelFor(marketSearch('Biltong', 1, 'NA')[0], 'NA'), undefined);
 });
 
-test('only the reviewed five pinned manifests can accept a successor without pruning', () => {
+test('only the reviewed pinned manifests can accept a successor without pruning', () => {
   const { planPublication } = require('../scripts/market-budget.cjs');
   const reviewed = require('../scripts/reviewed-catalog.json').map((id) => ({ id }));
   const next = { id: 'manifest-next', payload: '{}' };
@@ -327,4 +327,76 @@ test('a held listing can recover a new photo only through its own indexed URL an
   assert.equal(trusted(item, 'https://wrong.example.org/updated-1.jpg'), false);
   assert.equal(await resolvePhoto(item, request), newer);
   assert.equal(await resolvePhoto({ ...item, marketId: 'different-size' }, request), undefined);
+});
+
+test('regional barcode results keep the exact photo and scale printed servings without duplicates', () => {
+  const { listingPhoto } = require('../src/nutrition/listingPhoto');
+  for (const [code, grams, expected] of [
+    ['027000485583', 40, [130, 4, 29, 1.5]],
+    ['013000006057', 17, [20, 0, 5, 0]],
+    ['051500247051', 33, [190, 7, 8, 16]],
+  ]) {
+    const results = marketSearch('00' + code, 8, 'AI');
+    assert.equal(results.length, 1);
+    const food = labelFor(results[0], 'AI');
+    assert.equal(food.portion, grams);
+    const serving = measuredFood(food, grams / 100);
+    assert.deepEqual(['calories','protein','carbs','fat'].map(k => serving[k]), expected);
+    assert.ok(results[0].image);
+    assert.equal(listingPhoto(food)?.image, results[0].image);
+    assert.equal(listingPhoto({ ...food, market: 'CC' }), undefined);
+    assert.equal(labelFor(results[0], 'CC'), undefined);
+  }
+});
+
+test('sample-only cake imagery stays withheld and older matched labels retain the right regional photo', () => {
+  const { listingPhoto } = require('../src/nutrition/listingPhoto');
+  const rows = marketSearch('chocolate', 8, 'KI');
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(r => !r.image && r.photoStatus === 'sample-only'));
+  const old = world.IN.find(r => r.label && r.image && r.barcode && !r.marketId);
+  assert.equal(listingPhoto(labelFor(old, 'IN')).image, old.image);
+  assert.equal(labelFor(old, 'AI'), undefined);
+});
+
+test('a weighed multipack offers both quantities and never converts fluid ounces to grams', () => {
+  const item = marketSearch('051500247051', 1, 'AI')[0];
+  const choices = quantity => labelFor({ ...item, name: 'Product ' + quantity, quantity }, 'AI').servings.slice(1);
+  assert.deepEqual(choices(item.quantity), [
+    { label: 'One of 2', amount: 1360.78 },
+    { label: 'Full pack', amount: 2721.55 },
+  ]);
+  assert.deepEqual(choices('2 × 125 g').map(s => s.amount), [125, 250]);
+  for (const q of ['40 fl oz','250 ml','2 pieces','0 x 40 oz','12 x 0 g'])
+    assert.deepEqual(choices(q), []);
+});
+
+test('repeating an image import keeps the label only for the same regional product and pack', (t) => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'mfit-market-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const copy = (file, value) => {
+    const dest = path.join(root, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    if (value === undefined) fs.copyFileSync(path.join(__dirname, '..', file), dest);
+    else fs.writeFileSync(dest, JSON.stringify(value));
+  };
+  for (const file of ['scripts/expand-market.cjs', 'backend/product.js', 'src/nutrition/dedupe.js'])
+    copy(file);
+  const product = world.AI.find(x => x.barcode === '051500247051');
+  copy('src/nutrition/worldMarket.json', { AI: [product] });
+  copy('src/nutrition/marketCoverage.json', { AI: {} });
+  copy('src/nutrition/indiaMarket.json', { stores: [] });
+  copy('src/nutrition/marketMatches.json', {});
+  const update = (quantity) => {
+    copy('batch.json', [{ ...product, label: undefined, country: 'AI', quantity }]);
+    require('node:child_process').execFileSync(process.execPath,
+      ['scripts/expand-market.cjs', 'batch.json'], { cwd: root });
+    const rows = JSON.parse(fs.readFileSync(path.join(root, 'src/nutrition/worldMarket.json'))).AI;
+    assert.equal(rows.length, 1);
+    return rows[0];
+  };
+  assert.deepEqual(update(product.quantity).label, product.label);
+  assert.equal(update('4 x 48 oz').label, undefined);
 });
