@@ -1,4 +1,4 @@
-import { foodModel } from './foodModel';
+import { foodModel, prepareAnalysis, generateFood } from './foodModel';
 import { app } from '../config/firebase';
 import { confirmAction } from '../training/confirm';
 import { useOnboarding } from '../context/OnboardingContext';
@@ -22,7 +22,7 @@ export function useFoodAI() {
 // The free AI path receives only food input explicitly submitted from the editor or scanner.
 export async function recognizeFood(parts) {
   if (!foodAIEnabled) throw Error('Food analysis unavailable');
-  await require('./appCheck').appCheckHeaders();
+  await prepareAnalysis();
   const model = foodModel({
     model: 'gemini-3.5-flash-lite',
     generationConfig: {
@@ -32,11 +32,11 @@ export async function recognizeFood(parts) {
     },
   });
   try {
-    const result = await model.generateContent(parts);
+    const result = await generateFood(model, parts);
     return result.response.text();
   } catch (error) {
-    // The AI SDK also obtains its own limited-use token.
-    if (/app.?check|attestation/i.test([error?.code, error?.message].join(' ')))
+    // The AI SDK can wrap a provider failure in an AIError.
+    if (/app.?check|attestation|recaptcha/i.test([error?.code, error?.message].join(' ')))
       throw require('./attestation').verificationError(error);
     throw error;
   }

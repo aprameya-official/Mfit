@@ -400,3 +400,42 @@ test('repeating an image import keeps the label only for the same regional produ
   assert.deepEqual(update(product.quantity).label, product.label);
   assert.equal(update('4 x 48 oz').label, undefined);
 });
+
+test('a photo upgrade keeps Indian pack sizes distinct without inferring a label', () => {
+  const rows = marketSearch('Ramdev red gold kashmiri', 12, 'IN');
+  const packs = rows.filter((r) => r.shop === 'Hyperpure' && /500 gm|1 Kg/i.test(r.name));
+  assert.equal(packs.length, 2);
+  assert.equal(new Set(packs.map((p) => p.image)).size, 2);
+  for (const row of packs) {
+    assert.match(row.image, /^https:\/\/assets\.hyperpure\.com\//);
+    assert.equal(labelFor(row, 'IN'), undefined);
+  }
+});
+
+test('image recovery rejects a related product, substituted size or generic page image', () => {
+  const { parsePhoto } = require('../src/nutrition/retailPhoto');
+  const slug = 'brand-almonds-500-gm-pr-123';
+  const url = 'https://www.hyperpure.com/in/' + slug;
+  const image = 'https://assets.hyperpure.com/data/images/products/123.jpg';
+  const entry = { Name: 'Brand almonds 500 g', Slug: slug, ImagePath: image };
+  const other = { Name: 'Brand almonds 1 kg', Slug: 'brand-almonds-1-kg', ImagePath: image };
+  const html = (product) => {
+    const catalog = { productsById: { other, product } };
+    const data = JSON.stringify({ props: { pageProps: { initialState: { catalog } } } });
+    return '<meta property="og:image" content="' + image + '"><script id="__NEXT_DATA__">' +
+      data + '</script>';
+  };
+  assert.equal(parsePhoto(html(entry), url), image);
+  assert.equal(parsePhoto(html(other), url), undefined);
+  assert.equal(parsePhoto(html({ ...other, Slug: slug }), url), undefined);
+  assert.equal(parsePhoto(html({ ...entry, ImagePath: image + '?token=bad' }), url), undefined);
+});
+
+test('Spanish kefir nutrition is per 100 g and the full pot is 175 g', () => {
+  const [row] = marketSearch('Kéfir natural sabor suave coco mango', 3, 'ES');
+  const label = labelFor(row, 'ES');
+  assert.equal(labelFor(row, 'IN'), undefined);
+  assert.equal(label.servings.find((s) => s.label === 'Full pack').amount, 175);
+  assert.deepEqual(label.per100, { calories: 134, protein: 5, carbs: 9.4, fat: 8.2 });
+  assert.equal(Math.round(measuredFood(label, 1.75).calories), 235);
+});

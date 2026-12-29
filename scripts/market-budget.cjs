@@ -12,8 +12,8 @@ function planPublication(pages, inventory) {
   if (storageBound > 256 * 1024 * 1024 || reads > 2000 || writes > 500)
     throw Error('Catalog reserve exceeded');
   if (manifests >= 5 && writes) {
-    // The first six manifests reference all 147 of their pages. Keep all
-    // six intact and permit one successor only for that reviewed inventory.
+    // Keep all reviewed manifests and their referenced pages intact.
+    // Permit one successor only for that exact manifest inventory.
     const reviewed = require('./reviewed-catalog.json');
     if (manifests !== reviewed.length || !reviewed.every((id) => ids.has(id)))
       throw Error('Review pinned catalog versions before adding a sixth snapshot or later');

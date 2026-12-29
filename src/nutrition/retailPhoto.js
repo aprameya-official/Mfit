@@ -31,6 +31,8 @@ function allowed(url, page) {
 }
 function parsePhoto(html, url) {
   const page = new URL(url);
+  if (page.hostname === "www.hyperpure.com")
+    return require("./hyperpure").refreshProduct(html, page.pathname.split("/").pop());
   const sku = page.pathname.match(/\/pd\/(\d+)\//)?.[1];
   const check = (src) => {
     if (typeof src !== 'string' || !allowed(src, url)) return;

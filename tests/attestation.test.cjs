@@ -19,3 +19,26 @@ test('attestation fails closed on rejected, incomplete, or stalled checks and pe
     await assert.rejects(check(), { code: 'food/attestation' });
   assert.equal((await check())['X-Firebase-AppCheck'], 'new');
 });
+
+const { analyzeOnce, verificationError } = require('../src/nutrition/attestation');
+test('a stalled web assessment cancels the pending upload without retry', async () => {
+  let signal, attempts = 0;
+  const model = {
+    generateContent(parts, options) {
+      attempts++;
+      signal = options.signal;
+      return new Promise(() => {});
+    },
+  };
+  await assert.rejects(analyzeOnce(model, ['food'], 20), { code: 'food/attestation' });
+  assert.equal(signal.aborted, true);
+  assert.equal(attempts, 1);
+});
+
+test('web scans pass the limited-use SDK result through and redact wrapped rejection details', async () => {
+  const result = { response: 'success' };
+  assert.equal(await analyzeOnce({ generateContent: () => result }, []), result);
+  const failure = verificationError(Error('private URL (appCheck/initial-throttle)'));
+  assert.match(failure.message, /Try later/);
+  assert.doesNotMatch(failure.message, /private/);
+});

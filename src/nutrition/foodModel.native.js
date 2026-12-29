@@ -1,4 +1,10 @@
 // Load the native SDK only for a deliberate scan. Expo Go has no attestation modules.
+export function prepareAnalysis() {
+  return require('./appCheck').appCheckHeaders();
+}
+export function generateFood(model, parts) {
+  return model.generateContent(parts);
+}
 let model;
 export function foodModel(settings) {
   if (model) return model;

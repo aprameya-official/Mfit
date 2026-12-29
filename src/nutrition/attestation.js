@@ -5,7 +5,7 @@ function verificationError(cause) {
   const message =
     code === 'food/host'
       ? 'Open MFIT on its secure website or in the signed app to analyze food.'
-      : code === 'appCheck/throttled' || code === 'appCheck/initial-throttle'
+      : /appCheck\/(?:initial-)?throttled?\b/i.test(code + ' ' + cause?.message)
         ? 'Firebase could not verify this browser. Try later or enter the label manually.'
         : 'Verification failed. Check your connection and allow reCAPTCHA, or enter the label manually.';
   return Object.assign(Error(message), { code: 'food/attestation' });
@@ -35,4 +35,23 @@ function protect(load, timeout = 15000) {
     return pending;
   };
 }
-module.exports = { protect, verificationError };
+// The SDK fetch timeout cannot settle a stalled reCAPTCHA script. Abort
+// the request as well, so late verification cannot upload a timed-out scan.
+async function analyzeOnce(model, parts, timeout = 45000) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    return await Promise.race([
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(verificationError());
+          controller.abort();
+        }, timeout);
+      }),
+      model.generateContent(parts, { signal: controller.signal }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+module.exports = { protect, verificationError, analyzeOnce };
