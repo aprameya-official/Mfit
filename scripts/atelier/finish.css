@@ -1,0 +1,140 @@
+@layer finish18 {
+.studio .phone[data-id]{
+ --lead18:radial-gradient(ellipse at 95% 99%,#c3edf7ca,transparent 66%),linear-gradient(145deg,#eff5ff,#deeaff 64%,#ebf0fc);
+ --tint18:linear-gradient(160deg,#ffffffda,#f7faffbc);
+ --blue18:#275cbd;--track18:#4376a31b;--shine18:#ffffffbf;
+ --rim18:inset 0 1px 1px white,inset 0 0 0 1px #ffffff6b,0 6px 16px -8px #122c5821;
+ --bar18:linear-gradient(0deg,#3775c9,#85c9fa);--pick18:linear-gradient(0deg,#1956c6,#318df4);
+ --film18:radial-gradient(ellipse 45% 130% at 14% 50%,#d7e7ff,#f6faff00),var(--tint18);
+}
+.studio.night .phone[data-id]{
+ --bg:#0e1117!important;--surface:#1b2029!important;--pale:#202935!important;--panel:#1a202aee!important;
+ --lead18:radial-gradient(ellipse at 95% 110%,#1d5764bf,transparent 66%),linear-gradient(145deg,#141b28,#1c2c46 64%,#17293f);
+ --sky9:var(--lead18)!important;
+ --tint18:linear-gradient(148deg,#1f2632f2,#191f29f2 85%);
+ --wash13:var(--tint18)!important;--frost:var(--tint18)!important;
+ --sheet14:var(--tint18)!important;--stage9:var(--film18)!important;
+ --blue18:#a7d4ff;--track18:#acd3ff21;--shine18:#a8d1ff1c;
+ --rim18:inset 0 1px 0 #edf6ff13,inset 0 0 0 1px #bed8ff09,0 5px 14px -8px #0005;
+ --bar18:linear-gradient(0deg,#4c84cf,#84b7f6);--pick18:linear-gradient(0deg,#44a7d4,#87f0e1);
+ --film18:radial-gradient(ellipse 46% 110% at 11% 55%,#34557899,#243a5614),var(--tint18);
+ --key9:#a9cfff!important;--muted9:#b5c3d7!important;--line:#324050!important;--tint:#263956!important;
+ --thin13:var(--rim18)!important;--rim:var(--rim18)!important;
+ --dock9:linear-gradient(140deg,#2c394bd1,#18212fe0 56%,#26364ad6)!important;
+ --prime13:linear-gradient(158deg,#c3e9ff20,transparent 44%),radial-gradient(ellipse 45% 150% at 0 120%,#639fff70,transparent 85%),radial-gradient(ellipse 46% 130% at 100% -20%,#64c1fa50,transparent),linear-gradient(128deg,#345c96cc,#294677f2 60%,#2c4c70da)!important;
+ --tone13:linear-gradient(155deg,#5285c451,#3878d33b 60%,#49a5ed45)!important;
+ --clear13:linear-gradient(148deg,#aaceff14,#c8dfff0b 82%)!important;
+}
+.studio.night .phone[data-id] :is(.pSheet,.pEvent,.pMenuGrid>.pMini,.pWeek,.pBanner,.pCalendar,.pHero,.pFeed,.pSaved,.pTimePanel){
+ background:var(--tint18)!important;box-shadow:var(--rim18)!important;
+}
+.studio.night .phone[data-id] :is(.pHero,.pBanner){background:var(--lead18)!important}
+.studio.night .phone[data-id] .pBody input::placeholder{color:#a9b8cc!important}
+.studio.night .phone[data-id] :is(.macros14,.rmacros)>div{box-shadow:var(--rim18)!important}
+.studio.night .phone[data-id] :is(.macros14,.rmacros)>div:first-child{background:linear-gradient(137deg,#302c45,#222132)!important}
+.studio.night .phone[data-id] :is(.macros14,.rmacros)>div:nth-child(2){background:linear-gradient(137deg,#392d2d,#282225)!important}
+.studio.night .phone[data-id] :is(.macros14,.rmacros)>div:nth-child(3){background:linear-gradient(137deg,#21364f,#1a2533)!important}
+.studio.night .phone[data-id] .coverF.vegF{background:radial-gradient(ellipse 60% 54% at 50% 55%,#759569,#315449 57%,#1b3434 100%)!important}
+.studio.night .phone[data-id] :is(.rnav,.rail,.rsegment,.pTabs){box-shadow:inset 0 1px 1px #f2fbff21,inset 0 0 0 1px #c2e2ff0e,0 7px 14px -10px #030912ad!important}
+.studio.night .phone[data-id] .rnav{background:var(--dock9)!important}
+.studio.night .phone[data-id] :is(.plan15,.pBody) .pTabs{background:#0b132180!important}
+.studio.night .phone[data-id] :is(.rrow,.strip,.choice,.pRow,.rcta,.primary,.secondary,.pBtn):active{filter:brightness(1.17)}
+.studio.night .phone[data-id] .strip :is(video.filmF,img.modelThumb){filter:brightness(1.24) saturate(1.12) drop-shadow(0 4px 5px #0002)!important}
+.studio .phone[data-id] .top18{
+ display:flex;flex-flow:column nowrap;gap:12px;flex:none;
+ background:var(--lead18)!important;border-radius:0 0 32px 32px;
+ margin:calc(0px - var(--safe) - 4px) -21px 2px;padding:calc(var(--safe) + 4px) 21px 20px;
+ box-shadow:inset 0 -1px var(--shine18)
+}
+.studio .phone.focus18:has(.top18)>.body{background:var(--bg)!important;padding-top:calc(var(--safe) + 4px)!important}
+.studio .phone.focus18 .top18>.bt>h1{margin-right:auto}
+.studio .phone.focus18 .top18>.bt{min-height:50px}
+.studio .phone.focus18 .top18>.barTop{margin-block:0!important}
+.studio .phone.focus18 .top18>.rail{margin:0!important}
+.studio .phone.focus18 .top18 .card,.studio .phone.focus18 .top18 .bodyAtlas{background:none!important;box-shadow:none!important;backdrop-filter:none!important;border:none!important}
+.studio .phone.focus18 .top18 .trend{padding:0!important;gap:7px;position:relative}
+.studio .phone.focus18 .trend .bt{min-height:30px}
+.studio .phone.focus18 .trend .row{align-items:center}
+.studio .phone.focus18 .trend .number{letter-spacing:-.06em;font-size:40px!important;display:flex;align-items:baseline;gap:7px;line-height:1.1}
+.studio .phone.focus18 .trend .number small{font-size:16px!important;letter-spacing:-.02em}
+.studio .phone.focus18 .trend .levelBadge{margin-left:auto;letter-spacing:-.02em;background:var(--clear13)!important;color:var(--text9)!important;white-space:nowrap;font-size:13px}
+.studio .phone.focus18 .caption18{font-size:13px;font-weight:620;color:var(--muted9);margin-top:-6px}
+.studio .phone.focus18 .trend .chart{height:132px;gap:5px;position:relative;margin-top:8px}
+.studio .phone.focus18 .chart:before{content:"";position:absolute;inset:0 0 25px;pointer-events:none;background:repeating-linear-gradient(0deg,var(--track18),var(--track18) 1px,transparent 1px,transparent 25%);border-top:1px solid var(--track18)}
+.studio .phone.focus18 .chart button{background:none!important;box-shadow:none!important;min-width:0!important;gap:7px;padding:0!important;align-items:center}
+.studio .phone.focus18 .chart button>span{width:62%!important;max-width:38px;min-width:21px;box-shadow:none!important;background:none!important;border-radius:6px!important;overflow:visible}
+.studio .phone.focus18 .chart button span i{border-radius:7px 7px 3px 3px!important;background:var(--bar18)!important;box-shadow:inset 0 1px 1px #ffffff42;transition:height .22s;opacity:.82}
+.studio .phone.focus18 .chart button span i[style="height:0%"]{min-height:2px!important}
+.studio .phone.focus18 .chart button.active span i{background:var(--pick18)!important;box-shadow:inset 0 1px 1px #ffffff67,0 4px 14px #47a5ef42;opacity:1}
+.studio .phone.focus18 .chart button:hover span i{opacity:1}
+.studio .phone.focus18 .chart button small{font-size:12px!important;line-height:18px;font-weight:630;letter-spacing:-.025em;color:var(--muted9)!important}
+.studio .phone.focus18 .chart button.active small{font-weight:850;color:var(--blue18)!important}
+.studio .phone.focus18 .waveTrend button{min-height:34px!important;border-radius:16px!important}
+.studio .phone.focus18 .waveTrend button.active{background:var(--prime13)!important}
+.studio .phone.focus18 .card:has(>.metrics),.studio .phone.focus18 .macroRailA,.studio .phone.focus18 .card:has(>.col),.studio .phone.focus18 .setTable,.studio .phone.focus18 .orbit:not(.full3 *),.studio .phone.focus18 .card:has(>.meter),.studio .phone.focus18 .body>.card:has(>.strip:only-child):not(.list){background:var(--tint18)!important;box-shadow:var(--rim18)!important;padding:15px 14px!important;border-radius:23px!important}
+.studio .phone.focus18 .orbit:not(.full3 *){background:var(--film18)!important;padding:0!important;overflow:hidden}
+.studio .phone.focus18 .metrics{padding:0!important}
+.studio .phone.focus18 .card.list:not(:has(.filmF)){padding:0!important;overflow:hidden;border-radius:22px!important;box-shadow:var(--rim18)!important}
+.studio .phone.focus18 .card.list:not(:has(.filmF)) .strip{background:var(--tint18)!important;padding-inline:15px!important}
+.studio .phone.focus18 .card.list:not(:has(.filmF)) .strip:first-child{box-shadow:none!important}
+.studio .phone.focus18 .card.list .strip .grow,.studio .phone.focus18 .results .strip .grow{min-width:0!important;overflow-wrap:anywhere}
+.studio .phone.focus18 :is(.strip,.rrow):has(.filmF){background:var(--film18)!important;box-shadow:var(--rim18)!important;border-radius:23px!important}
+.studio .phone.focus18 :is(.strip,.rrow):has(.filmF):not(.wideF){min-height:118px!important;height:auto!important;padding:4px 14px 4px 4px!important}
+.studio .phone.focus18 :is(.strip,.rrow):not(.wideF) .filmF{width:113px!important;height:110px!important;min-width:113px!important;flex:0 0 113px!important;object-fit:contain!important}
+.studio .phone.focus18 .strip .grow b{font-size:17px!important;line-height:1.18!important;letter-spacing:-.035em}
+.studio .phone.focus18 .strip .grow small{margin-top:4px;line-height:1.3!important;font-size:14px!important}
+.studio .phone.focus18 .results button[data-to=moreEx]{min-height:42px!important}
+.studio .phone.focus18 .results .plainList{scrollbar-width:none;scroll-padding:6px}
+.studio .phone[data-id=exercises] .top18+.row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+.studio .phone[data-id=exercises] .top18+.row .pill{width:100%;justify-content:center}
+.studio .phone[data-id=exercises] .quick18{display:grid;gap:6px;grid-template-columns:1fr 1.3fr 1fr}
+.studio .phone[data-id=exercises] .quick18 button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:76px;gap:8px;font-weight:760;font-size:14px;letter-spacing:-.025em;border-radius:21px;background:var(--glass)!important;box-shadow:var(--lip)!important}
+.studio .phone[data-id=exercises] .quick18 svg{color:var(--blue18)}
+.studio .phone[data-id=exercises] .top18 .field{margin:0!important;background:var(--tint18)!important;box-shadow:var(--rim18)!important;border-color:transparent!important}
+.studio .phone.focus18 .libraryChoice{margin:0!important;border-radius:23px!important;overflow:hidden;padding:21px!important;box-shadow:var(--rim18)!important}
+.studio .phone.focus18 .libraryChoice .words{max-width:65%}
+.studio .phone.focus18 .zero18{display:grid;place-items:center;gap:10px;text-align:center;padding:28px 14px;border-radius:22px;background:var(--tint18);box-shadow:var(--rim18)}
+.studio .phone.focus18 .zero18 svg{color:var(--blue18)}
+.studio .phone.focus18 .zero18 b{font-size:19px}
+.studio .phone.focus18 .zero18 p{margin:0!important}
+.studio .phone.focus18 .done18{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%}
+.studio .phone.focus18 .done18 button{width:100%!important;padding-inline:10px!important;min-height:55px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:17px}
+.studio .phone.focus18 footer:has(.done18){display:block!important}
+
+.studio .phone.focus18 .top18>.bt:has(h1){justify-content:flex-end!important}
+.studio .phone.focus18 .top18>.bt>h1{flex:1 1 auto!important;margin-right:auto!important}
+.studio .phone.focus18 .top18>.bt>.portrait{margin:0!important}
+.studio .phone[data-id=exercises] .top18+.row .pill{width:100%!important;min-width:0!important;padding-inline:5px!important;font-size:14px!important}
+.studio .phone[data-id=exercises] .quick18 button:nth-child(1){background:var(--tone13)!important;box-shadow:var(--rim12)!important}
+.studio .phone[data-id=journal] .card .month button.logged{position:relative}
+.studio .phone[data-id=journal] .card .month button.logged:after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:currentColor}
+.studio .phone[data-id=journal] .card.list .strip{gap:14px!important;text-align:left!important}
+.studio .phone[data-id=journal] .strip .grow{display:grid;gap:3px}
+.studio .phone[data-id=journal] .top18 .card{padding:0!important}
+.studio .phone[data-id=journal] .top18 .bt .round{width:38px!important;height:38px!important}
+.studio .phone[data-id=journal] .top18 .month button{min-height:38px!important}
+.studio .phone[data-id=stats] .body{padding-bottom:42px!important}
+.studio .phone[data-id=resume] .strip .filmF{width:100%!important;height:152px!important;flex:0 0 152px!important}
+.studio .phone[data-id=strengthTools] .photoHero{background:none!important;border:none!important;margin:0!important;min-height:155px!important}
+.studio .phone[data-id=strengthTools] .photoHero .plate{transform:scale(1.7)}
+.studio .phone.focus18 .top18 .trend .chart button span i[style*="height:0%"]{height:2px!important}
+
+.studio .phone.focus18 .results .strip:has(.filmF):not(.wideF){min-height:104px!important}
+.studio .phone.focus18 .results .strip:not(.wideF) .filmF{width:98px!important;height:96px!important;min-width:98px!important;flex:0 0 98px!important}
+.studio .phone.focus18 .results button[data-to=moreEx]{min-height:31px!important}
+.studio .phone.focus18 .results .bt{padding:0!important;min-height:33px}
+.studio .phone.focus18 .results .plainList{padding-bottom:10px}
+.studio .phone.focus18 .chart.blank18{height:80px!important}
+.studio .phone.focus18 .chart.blank18 button>span{background:var(--track18)!important;border-radius:6px 6px 3px 3px!important}
+.studio .phone.focus18 .chart.blank18:before{display:none}
+.studio .phone.focus18 .chart.blank18 button.active>span{background:var(--tone13)!important}
+.studio .phone.focus18 .quick18 button{font-weight:700!important}
+.studio .phone.focus18 .quick18 button:active{transform:scale(.97)}
+.studio .phone.focus18 .strip.flag .grow p{line-height:1.38}
+.studio .phone.focus18 .quick18 button[data-to="pt:new"]{padding-inline:4px!important}
+.studio .phone.focus18[data-id=foodprogress] .trend .levelBadge{margin-left:auto}
+.studio .phone.focus18 .top18 .rail button,.studio .phone.focus18 .top18 .quick18 button{overflow-wrap:anywhere}
+.studio .phone.focus18 .bt .portrait{flex:0 0 auto}
+.studio .phone.focus18 .caption18{font-size:14px}
+.studio .phone[data-id=exercises] .top18+.row button.active{background:var(--tone13)!important;box-shadow:var(--rim12)!important}
+}

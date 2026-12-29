@@ -12,7 +12,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
 } from 'firebase/auth';
-import { doc, deleteDoc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, deleteDoc, getDoc, getDocsFromServer, limit, query, setDoc, writeBatch } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, db } from '../config/firebase';
 
@@ -124,6 +124,17 @@ export const AuthProvider = ({ children }) => {
     await publishGroups(db, uid, []);
     if (process.env.EXPO_PUBLIC_MFIT_PLANNER_URL) await deleteDoc(doc(db, 'foodLookupCache', uid));
     await deleteDoc(doc(db, 'personalFoodIndexes', uid));
+    // Firestore does not cascade parent deletion to private planner documents.
+    if (auth.currentUser.emailVerified) {
+      const records = collection(db, 'users', uid, 'plannerRecords');
+      while (true) {
+        const page = await getDocsFromServer(query(records, limit(350)));
+        if (page.empty) break;
+        const batch = writeBatch(db);
+        page.forEach(record => batch.delete(record.ref));
+        await batch.commit();
+      }
+    }
     await deleteDoc(doc(db, 'users', uid));
     try {
       await deleteUser(auth.currentUser);

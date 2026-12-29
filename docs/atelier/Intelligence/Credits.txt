@@ -1,0 +1,5 @@
+all-MiniLM-L6-v2 • sentence-transformers, Apache 2.0
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+Quantized ONNX weights and tokenizer from https://huggingface.co/Xenova/all-MiniLM-L6-v2
+ONNX Runtime Web 1.17.3 • Microsoft, MIT.
+MFIT encodes catalog descriptions offline and runs preference inference on the device.
