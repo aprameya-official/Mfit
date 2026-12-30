@@ -24,7 +24,10 @@ export function FoodLogProvider({ children }) {
   const [storageError, fail] = useState(false);
   const configure = useCallback(
     (change) =>
-      setOptions((prev) => ({ ...prev, ...(typeof change === 'function' ? change(prev) : change) })),
+      setOptions((prev) => ({
+        ...prev,
+        ...(typeof change === 'function' ? change(prev) : change),
+      })),
     [],
   );
   const [ready, setReady] = useState(false);
@@ -84,7 +87,10 @@ export function FoodLogProvider({ children }) {
     const newEntry = {
       ...entry,
       created: Date.now(),
-      id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+      id:
+        entry.flowSlot != null
+          ? date + '-slot-' + entry.flowSlot
+          : Date.now().toString() + Math.random().toString(36).slice(2, 6),
       date,
       mealSlot: entry.mealSlot || 'snack',
       name: entry.name || 'Food',
@@ -106,7 +112,12 @@ export function FoodLogProvider({ children }) {
       isAISuggested: entry.isAISuggested || false,
     };
     setLogs((prev) => {
-      const dayLogs = [...(prev[date] || []), newEntry];
+      const dayLogs = [
+        ...(prev[date] || []).filter(
+          (f) => entry.flowSlot == null || f.flowSlot !== entry.flowSlot,
+        ),
+        newEntry,
+      ];
       const updated = { ...prev, [date]: dayLogs };
 
       return updated;
@@ -171,7 +182,28 @@ export function FoodLogProvider({ children }) {
     setLogs((prev) => {
       const dayLogs = (prev[date] || []).map((f) => {
         if (f.id === id) {
-          return { ...newEntry, id, date, created: f.created, mealSlot: newEntry.mealSlot || f.mealSlot, time: newEntry.time || f.time };
+          return {
+            ...newEntry,
+            id,
+            date,
+            flowId: f.flowId,
+            flowSlot: f.flowSlot,
+            flowMeal:
+              f.flowSlot != null
+                ? {
+                    ...f.flowMeal,
+                    name: newEntry.name,
+                    k: newEntry.calories,
+                    p: newEntry.protein,
+                    c: newEntry.carbs,
+                    f: newEntry.fat,
+                    qty: 1,
+                  }
+                : undefined,
+            created: f.created,
+            mealSlot: newEntry.mealSlot || f.mealSlot,
+            time: newEntry.time || f.time,
+          };
         }
         return f;
       });
@@ -201,6 +233,12 @@ export function FoodLogProvider({ children }) {
       value={{
         logs,
         options,
+        receive: (next) => {
+          setLogs(next.logs);
+          setWaterLogs(next.waterLogs);
+          setWeightLogs(next.weightLogs);
+          setOptions(next.options);
+        },
         configure,
         editFood,
         removeWeight,

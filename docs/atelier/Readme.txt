@@ -10,7 +10,7 @@ Use the two arrows to swap a food, menu, exercise or workout. Adjust times and s
 
 Choose Sign in in the gallery or Account in My week. Use the same verified MFIT email account on each device. For a new account, choose Send verification email, follow the link and return to I verified my email. If this browser already has a guest plan, use Import guest data on an empty account. Importing moves the guest copy into the account.
 
-Saved plans, swaps, routines, sets, goals, planning preferences and logged meals update on other signed-in copies of MFIT Flow. Recent schedule edits appear in History. Simultaneous edits to the same item use the last saved version. The selected date, unsaved previews and drafts stay on this device. Native Expo screens use their own data formats. This planner shares the account and stores its own records.
+Saved plans, swaps, routines, sets, goals, planning preferences and logged meals update on other signed-in copies of MFIT Flow. Recent schedule edits appear in History. Simultaneous edits to the same item use the last saved version. The selected date, unsaved previews and drafts stay on this device. Sign in to the updated MFIT Expo app with the same verified account to share the planner and diary. Photos and imported Health activity stay local.
 
 Offline edits queue in this browser. Reconnect and wait for Synced before clearing storage or changing devices. Guests need the same browser profile and file location to reopen local data. Moving the folder, private browsing and clearing storage can lose local changes. The PDF and image previews are static design examples.
 

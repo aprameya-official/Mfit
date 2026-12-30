@@ -1,3 +1,4 @@
+import {SharedMenu} from '../sync/SharedMenu';
 import FoodPhoto, { hasFoodPhoto } from './FoodPhoto';
 import { useWords } from '../training/language';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -431,6 +432,7 @@ export default function Diary({ navigation: n, route }) {
           ))}
         </View>
       </View>
+      <SharedMenu date={date} />
       {!d.base && (
         <Button active icon="sparkles-outline" onPress={() => nav('FuelSetup')}>
           Set up my nutrition goals

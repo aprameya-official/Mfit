@@ -26,3 +26,38 @@
 .studio .phone.plan15.account17 .authNote17{color:var(--key9);font-size:15px;font-weight:700;line-height:1.45}
 .studio .phone.plan15.account17 .pSheet .pRow{padding:4px 0!important}
 .studio .phone.plan15.account17 .pNote{font-size:15px;line-height:1.45}
+
+/* Keep each day, dish and demo independent of the grouped settings rows. */
+.studio .phone[data-id].plan15 .pDeck{display:grid;gap:11px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.studio .phone[data-id].plan15 .pDeck>:is(.pMovement,.pDayCard,.pPlateCard){
+ --face13:var(--sheet14);--line13:var(--edge14);--text13:var(--text9);
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;
+ background:var(--sheet14)!important;color:var(--text9)!important;box-shadow:var(--edge14)!important;
+ width:100%;min-width:0;min-height:94px;padding:10px 12px!important;border:0!important;
+ border-radius:22px!important;text-align:left;white-space:normal;overflow:hidden
+}
+.studio .phone[data-id].plan15 .pDeck .pDate{width:30px;flex-shrink:0;color:var(--key9);gap:2px}
+.studio .phone[data-id].plan15 .pDeck .pDate b{font:810 21px/1 Mfit;letter-spacing:-.04em}
+.studio .phone[data-id].plan15 .pDeck .pDate small{font-size:12px}
+.studio .phone[data-id].plan15 .pDeck .pCopy{gap:5px}
+.studio .phone[data-id].plan15 .pDeck .pCopy b{font-size:17px;letter-spacing:-.03em;line-height:1.16}
+.studio .phone[data-id].plan15 .pDeck .pCopy small{font:610 13px/1.24 Mfit;color:var(--muted9)}
+.studio .phone[data-id].plan15 .pDeck .pCopy em{font:760 11px/1.2 Mfit;letter-spacing:.065em;text-transform:uppercase;color:var(--key9)}
+.studio .phone[data-id].plan15 .pIntake{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.studio .phone[data-id].plan15 .pIntake small:last-child{color:var(--key9);font-weight:760}
+.studio .phone[data-id].plan15 .pIntake small+small:before{content:'·';margin-right:5px;color:var(--muted9)}
+.studio .phone[data-id].plan15 .pDishPair{position:relative;width:76px;height:72px;flex-shrink:0}
+.studio .phone[data-id].plan15 .mealPhoto{display:block;object-fit:cover;border-radius:16px;width:76px;height:76px;flex-shrink:0}
+.studio .phone[data-id].plan15 .pDishPair .mealPhoto:first-child{width:64px;height:64px;border-radius:19px}
+.studio .phone[data-id].plan15 .pDishPair .mealPhoto:last-child{position:absolute;right:0;bottom:0;width:39px;height:39px;border:2.5px solid var(--surface);border-radius:50%}
+.studio .phone[data-id].plan15 .pWeek .mealPhoto{width:39px;height:39px;border-radius:12px}
+.studio .phone[data-id].plan15 .pSessionTitle{padding:1px 2px 5px}
+.studio .phone[data-id].plan15 .pSessionTitle b{font-size:21px}
+.studio .phone[data-id].plan15 .pDeck .pMovement{min-height:118px;padding:8px 14px 8px 8px!important}
+.studio .phone[data-id].plan15 .pMovement:not(.showDemo) video.rehearsal,.studio .phone[data-id].plan15 .showDemo img.pRig{display:none!important}
+.studio .phone[data-id].plan15 .pMovement:not(.showDemo) img.pRig{width:32%!important;height:106px!important;object-fit:contain!important;flex-shrink:0;border-radius:16px;background:var(--quiet14)}
+.studio .phone[data-id].plan15 .rehearsal{display:block;width:32%;height:106px;flex-shrink:0;object-fit:contain;border-radius:16px;background:var(--quiet14);pointer-events:none}
+.studio .phone[data-id].plan15 .pPlay{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;color:var(--key9);background:var(--quiet14);box-shadow:var(--edge14)}
+.studio .phone[data-id].plan15 .pMovement.showDemo{flex-wrap:wrap;padding:10px 14px 16px!important}
+.studio .phone[data-id].plan15 .showDemo .rehearsal{height:215px;width:100%;background:#132632}
+.studio .phone[data-id].plan15 .pMovement.showDemo .pCopy{min-width:60%}

@@ -1,5 +1,6 @@
 // Each writable unit has its own document. UI selection and generated previews stay local.
 const cloud17=window.MfitCloud
+let shared19={}
 const fields17=['age','height','current','goalweight','focus','frequency','waterGoal','stepGoal','coach','metric','minutesLogged','stepCount','water','trainLog','doneDays','completed','weight','reps','savedDay']
 function profile17(){
  const basic=Object.fromEntries(fields17.filter(k=>state[k]!==undefined).map(k=>[k,state[k]]))
@@ -21,12 +22,13 @@ function identities17(){
 }
 function parts17(data){
  const p=new Map(),put=(k,v)=>p.set(k,JSON.stringify(v))
+ for(const [k,v] of Object.entries(data.shared19||{}))put(k,v)
  for(const k of ['calories','macros','activity','carry'])put('pref_'+k,data[k])
  for(const [k,v] of Object.entries(data.profile||{}))put('pref_user_'+k,v)
  for(const [k,v] of Object.entries(data.cfg))if(!['content','span'].includes(k))put('cfg_'+k,v)
  for(const [n,d] of data.days){
   if(d.work)put('work_'+n,d.work)
-  d.meals?.forEach((m,i)=>put('meal_'+n+'_'+i,m))
+  d.meals?.forEach((m,i)=>!m.empty&&put('meal_'+n+'_'+i,m))
  }
  for(const [n,log] of data.logs)put('log_'+n,log)
  for(const [n,entries] of data.journal)for(const m of entries)put('entry_'+n+'_'+m.syncId,m)
@@ -34,18 +36,30 @@ function parts17(data){
  for(const h of data.history)put('edit_'+h.syncId,h)
  return p
 }
+// Only rendered fields are interpreted here. Preserve Expo metadata verbatim.
+function checkFields19(v,k=''){
+ if(['__proto__','prototype','constructor'].includes(k))throw Error('format')
+ if(k==='native')return
+ if(typeof v==='string'&&/[<>"]/.test(v)&&!['name','title','trainText','foodText','label','notes'].includes(k))throw Error('format')
+ if(v&&typeof v==='object')for(const [name,child] of Object.entries(v))checkFields19(child,name)
+}
 function fromParts17(rows){
  const data=JSON.parse(default17),days=new Map(),diary=new Map()
  data.cfg.content=cfg.content;data.cfg.span=cfg.span
  for(const [key,text] of rows){
   const [type,id,slot]=key.split('_')
-  const value=JSON.parse(text,(k,v)=>{
-   if(['__proto__','prototype','constructor'].includes(k))throw Error('format')
-   if(typeof v==='string'&&/[<>"]/.test(v)&&!['name','title','trainText','foodText','label','notes'].includes(k))throw Error('format')
-   return v
-  })
+  if(type==='pref'&&['native','option','custom','import'].includes(id))continue
+  if(type==='pref'&&['water','weight','session'].includes(id)){
+   const v=JSON.parse(text)
+   ;(data.shared19??={})[key]=v
+   if(id==='water'&&Number(slot)===today)data.profile.water=v
+   continue
+  }
+  const value=JSON.parse(text)
+  checkFields19(value)
   if(type==='cfg'&&Object.hasOwn(data.cfg,id))data.cfg[id]=value
   if(type==='pref'){
+   if(key==='pref_user_water'&&rows.has('pref_water_'+today))continue
    if(id==='user'&&[...fields17,'country','picked','checks'].includes(slot))data.profile[slot]=value
    if(['calories','macros','activity','carry'].includes(id))data[id]=value
   }
@@ -63,10 +77,15 @@ function fromParts17(rows){
    if(!days.has(n))days.set(n,{})
    const d=days.get(n)
    if(type==='work')d.work=value
-   else (d.meals??=[])[slot]=value
+   else {
+    if(!/^[0-3]$/.test(slot)||typeof value?.time!=='string')throw Error('format')
+    ;(d.meals??=[])[slot]=value
+   }
   }
  }
- for(const d of days.values())if(d.meals&&![0,1,2,3].every(i=>d.meals[i]?.time))throw Error('Incomplete menu')
+ for(const d of days.values())if(d.meals)for(let i=0;i<4;i++){
+  if(!d.meals[i])d.meals[i]={empty:true,name:'Choose '+slots[i].toLowerCase(),id:-1,k:0,p:0,c:0,f:0,qty:1,min:0,time:baseTimes[i],tags:[]}
+ }
  for(const entries of diary.values())entries.sort((a,b)=>(b.loggedAt||0)-(a.loggedAt||0))
  data.days=[...days];data.journal=[...diary]
  data.saved.sort((a,b)=>(b.created||0)-(a.created||0))
@@ -104,9 +123,10 @@ function remember17(s){
  }catch{storageIssue=true}
 }
 function stage17(s,oldValue,newValue,full=false){
- const old=parts17(JSON.parse(oldValue)),next=parts17(JSON.parse(newValue))
+ const updated=JSON.parse(newValue),prior=JSON.parse(oldValue),old=parts17(prior),next=parts17(updated)
+ const firstPlan=updated.days.length&&!prior.days.length
  for(const k of new Set([...old.keys(),...next.keys()])){
-  if(!full&&next.get(k)===old.get(k))continue
+  if(!full&&next.get(k)===old.get(k)&&!((k.startsWith('cfg_')||['pref_macros','pref_calories'].includes(k))&&firstPlan&&!s.known?.has(k)))continue
   s.pending.set(k,{value:next.get(k)??null,id:rid17()})
  }
  remember17(s);paint17()
@@ -136,7 +156,7 @@ function watch17(s){
   if(s!==session17)return
   try{
    const first=!s.ready,wasEmpty=s.empty
-   s.empty=!rows.size
+   s.empty=!rows.size;s.known=new Set(rows.keys())
    for(const [k,{value}] of s.pending)value==null?rows.delete(k):rows.set(k,value)
    const previous=parts17(JSON.parse(lastSnapshot)),merged=fromParts17(rows)
    const next=parts17(JSON.parse(merged))

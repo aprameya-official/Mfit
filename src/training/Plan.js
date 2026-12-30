@@ -1,3 +1,5 @@
+import { routine, workout as encodeWorkout } from '../sync/records';
+import { useAccountSync } from '../sync/AccountSync';
 import { round } from '../nutrition/model';
 import Kip from '../components/Kip';
 import { Ring } from '../nutrition/ui';
@@ -8,7 +10,7 @@ import WorkoutList from './WorkoutList';
 import { useCompanion } from '../services/companion';
 import { nextPlan } from '../utils/companion';
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, ImageBackground } from 'react-native';
+import { Alert, View, ScrollView, Pressable, ImageBackground } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Storage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,12 +46,36 @@ export function Plan({ navigation: n }) {
     }, [key]),
   );
   useCompanion();
-  const { days, next } = nextPlan(prefs, logs);
+  const { status } = useAccountSync();
+  const rotation = nextPlan(prefs, logs);
+  const [week, setWeek] = useState(0);
+  const monday = offset(today, 7 * week - ((new Date(today + 'T12:00:00').getDay() + 6) % 7));
+  const scheduled = Object.entries(prefs.schedule || {})
+    .filter(([date, d]) => d.work && date >= monday && date <= offset(monday, 6))
+    .sort(([a], [b]) => a.localeCompare(b));
+  const outsidePlan = week !== 0 && !scheduled.length;
+  const days = outsidePlan
+    ? [{ title: 'No workouts scheduled', exercises: [], duration: 0 }]
+    : scheduled.length
+      ? scheduled.map(([date, d]) => ({ ...routine(d.work), scheduledDate: date }))
+      : rotation.days;
+  const next = scheduled.length
+    ? Math.max(
+        0,
+        scheduled.findIndex(([date]) => date >= today),
+      )
+    : rotation.next;
 
   React.useEffect(() => choose(null), [prefs.resetAt, prefs.generatedPlanDate]);
   const index = selected != null && selected < days.length ? selected : next;
   const day = days[index];
-  const completed = logs.find((l) => l.date === today && l.workoutName === day.title);
+  const completed = logs.find(
+    (l) =>
+      (!l.fromFlow ||
+        day.exercises.every((e, i) => prefs.schedule?.[day.scheduledDate]?.log?.[i] >= e.sets)) &&
+      l.date === (day.scheduledDate || today) &&
+      l.workoutName === day.title,
+  );
   const pending = !!draft?.exercises?.length && !logs.some((l) => l.id === draft.id);
   const [mode, setMode] = useState(false),
     [menu, setMenu] = useState(false),
@@ -57,6 +83,23 @@ export function Plan({ navigation: n }) {
   const totals = getDailyTotals(today);
   const weekly = logs.filter((l) => l.date >= offset(today, -6) && l.date <= today);
   function save(result) {
+    if (day.scheduledDate) {
+      const date = day.scheduledDate,
+        work = encodeWorkout(result);
+      if (Object.values(prefs.schedule[date].log || {}).some(Boolean))
+        return Alert.alert(
+          'Sets already logged',
+          'Customize an upcoming workout to keep your training history intact.',
+        );
+      if (!work)
+        return Alert.alert(
+          'Choose a library exercise',
+          'This workout contains a movement that cannot be added to the shared plan.',
+        );
+      return updatePrefs({
+        schedule: { ...prefs.schedule, [date]: { ...prefs.schedule[date], work, log: undefined } },
+      });
+    }
     updatePrefs({
       generatedPlan: {
         ...prefs.generatedPlan,
@@ -98,12 +141,62 @@ export function Plan({ navigation: n }) {
         <Button
           primary
           icon={pending ? 'play-circle' : 'play'}
-          onPress={() => (pending ? n.navigate('ActiveSession', { resume: true }) : start(day))}
+          onPress={() =>
+            pending
+              ? n.navigate('ActiveSession', { resume: true })
+              : day.exercises.length
+                ? start(day)
+                : n.navigate('Workout')
+          }
         >
-          {pending ? 'Resume ' + draft.title : 'Start workout'}
+          {pending
+            ? 'Resume ' + draft.title
+            : day.exercises.length
+              ? 'Start workout'
+              : 'Browse workouts'}
         </Button>
       }
     >
+      <View style={{ ...line, justifyContent: 'space-between' }}>
+        <Label muted>
+          {outsidePlan
+            ? 'Tap the week to return to today'
+            : day.scheduledDate
+              ? day.scheduledDate + ' · ' + day.time
+              : 'Training plan'}
+        </Label>
+        <Button label="Account sync settings" onPress={() => n.navigate('FoodSettings')}>
+          {status}
+        </Button>
+      </View>
+      {!!Object.values(prefs.schedule || {}).some((d) => d.work) && (
+        <View style={{ ...line, justifyContent: 'space-between' }}>
+          <Button
+            label="Previous planned week"
+            icon="chevron-back"
+            onPress={() => {
+              choose(null);
+              setWeek(week - 1);
+            }}
+          />
+          <Button
+            onPress={() => {
+              choose(null);
+              setWeek(0);
+            }}
+          >
+            {week === 0 ? 'This week' : 'Week of ' + monday}
+          </Button>
+          <Button
+            label="Next planned week"
+            icon="chevron-forward"
+            onPress={() => {
+              choose(null);
+              setWeek(week + 1);
+            }}
+          />
+        </View>
+      )}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -114,7 +207,11 @@ export function Plan({ navigation: n }) {
         }}
       >
         {days.map((d, i) => {
-          const done = logs.some((l) => l.date >= offset(today, -6) && l.workoutName === d.title);
+          const done = logs.some(
+            (l) =>
+              (d.scheduledDate ? l.date === d.scheduledDate : l.date >= offset(today, -6)) &&
+              l.workoutName === d.title,
+          );
           return (
             <Pressable
               accessibilityRole="tab"
@@ -126,7 +223,8 @@ export function Plan({ navigation: n }) {
                 minWidth: 57,
                 minHeight: 46,
                 borderRadius: 26,
-                backgroundColor: i === index ? (t.isDarkMode ? '#1d4656' : t.primary) : 'transparent',
+                backgroundColor:
+                  i === index ? (t.isDarkMode ? '#1d4656' : t.primary) : 'transparent',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -135,8 +233,17 @@ export function Plan({ navigation: n }) {
               {done && i !== index ? (
                 <Ionicons name="checkmark" size={20} color={t.primary} />
               ) : (
-                <Label bold size={11} color={i === index && !t.isDarkMode ? t.onPrimary : t.textPrimary}>
-                  DAY {i + 1}
+                <Label
+                  bold
+                  size={11}
+                  color={i === index && !t.isDarkMode ? t.onPrimary : t.textPrimary}
+                >
+                  {d.scheduledDate
+                    ? new Date(d.scheduledDate + 'T12:00:00').toLocaleDateString('en-GB', {
+                        weekday: 'short',
+                        day: 'numeric',
+                      })
+                    : 'DAY ' + (i + 1)}
                 </Label>
               )}
             </Pressable>
@@ -148,7 +255,17 @@ export function Plan({ navigation: n }) {
           onPress={() => n.navigate('WorkoutSuccess', { entry: completed })}
           style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: t.surface }}
         >
-          <LinearGradient colors={['#124444','#0b2834']} style={{...line,padding:16}}><View style={{flex:1}}><Label color="#8BE7C9" size={12} bold>COMPLETED TODAY</Label><Label color="white" size={23} bold>{day.title}</Label></View><Kip pose={12} size={106}/></LinearGradient>
+          <LinearGradient colors={['#124444', '#0b2834']} style={{ ...line, padding: 16 }}>
+            <View style={{ flex: 1 }}>
+              <Label color="#8BE7C9" size={12} bold>
+                {completed.date === today ? 'COMPLETED TODAY' : 'COMPLETED'}
+              </Label>
+              <Label color="white" size={23} bold>
+                {day.title}
+              </Label>
+            </View>
+            <Kip pose={12} size={106} />
+          </LinearGradient>
           <View style={{ ...line, padding: 15, justifyContent: 'space-between' }}>
             {[
               [completed.durationMin, 'Minutes'],
@@ -185,7 +302,11 @@ export function Plan({ navigation: n }) {
             style={{ ...line, gap: 15 }}
           >
             <Ring size={60} value={weekly.length} target={days.length} color={t.primary}>
-              <Ionicons name={['barbell', 'body', 'paper-plane'][tip]} size={24} color={t.primary} />
+              <Ionicons
+                name={['barbell', 'body', 'paper-plane'][tip]}
+                size={24}
+                color={t.primary}
+              />
             </Ring>
             <Reveal key={tip} style={{ flex: 1, gap: 4 }}>
               <Label bold size={16}>
@@ -216,12 +337,40 @@ export function Plan({ navigation: n }) {
           </View>
         </LinearGradient>
       )}
-      <Reveal style={{gap:10}}>
-        <View style={{...line,justifyContent:'space-between'}}><Label bold size={19}>Daily check-in</Label><Button icon="body-outline" onPress={()=>n.navigate('Recovery')}>Recovery</Button></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Nutrition overview" onPress={()=>n.navigate('Fuel')} style={{...line,backgroundColor:t.surface,borderRadius:25,padding:16}}>
-        <View style={{flex:1,gap:9}}><Label bold size={21}>{Math.round(totals.calories)} kcal</Label>
-        <View style={{...line,flexWrap:'wrap'}}>{['protein','carbs','fat'].map(name=><View key={name}><Label bold size={15}>{round(totals[name]||0)} g</Label><Label size={12} muted>{name[0].toUpperCase()+name.slice(1)}</Label></View>)}</View></View>
-        <Kip pose={10} size={76}/></Pressable>
+      <Reveal style={{ gap: 10 }}>
+        <View style={{ ...line, justifyContent: 'space-between' }}>
+          <Label bold size={19}>
+            Daily check-in
+          </Label>
+          <Button icon="body-outline" onPress={() => n.navigate('Recovery')}>
+            Recovery
+          </Button>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Nutrition overview"
+          onPress={() => n.navigate('Fuel')}
+          style={{ ...line, backgroundColor: t.surface, borderRadius: 25, padding: 16 }}
+        >
+          <View style={{ flex: 1, gap: 9 }}>
+            <Label bold size={21}>
+              {Math.round(totals.calories)} kcal
+            </Label>
+            <View style={{ ...line, flexWrap: 'wrap' }}>
+              {['protein', 'carbs', 'fat'].map((name) => (
+                <View key={name}>
+                  <Label bold size={15}>
+                    {round(totals[name] || 0)} g
+                  </Label>
+                  <Label size={12} muted>
+                    {name[0].toUpperCase() + name.slice(1)}
+                  </Label>
+                </View>
+              ))}
+            </View>
+          </View>
+          <Kip pose={10} size={76} />
+        </Pressable>
       </Reveal>
       <Reveal key={index} style={{ gap: 7 }}>
         <View style={line}>
@@ -234,7 +383,13 @@ export function Plan({ navigation: n }) {
             onPress={() => n.navigate('Routine', { routine: day, copy: true })}
           />
         </View>
-        <WorkoutList day={day} save={save} start={start} n={n} />
+        {day.exercises.length ? (
+          <WorkoutList day={day} save={save} start={start} n={n} />
+        ) : (
+          <Label muted>
+            {outsidePlan ? 'Choose another week or browse workouts.' : 'Recovery day'}
+          </Label>
+        )}
       </Reveal>
       <GuestImport />
       {mode && <Mode n={n} current="Dashboard" close={() => setMode(false)} />}
@@ -343,7 +498,8 @@ export function Settings({ navigation: n }) {
       }
     >
       <Label muted>
-        Choose your weekly rotation. Rest days are flexible. Your history and saved routines stay intact.
+        Choose your weekly rotation. Rest days are flexible. Your history and saved routines stay
+        intact.
       </Label>
       {Object.entries({
         workoutDays: ['Sessions a week', [1, 2, 3, 4, 5, 6, 7]],

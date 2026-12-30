@@ -60,7 +60,7 @@ const link=(x,to)=>B(x,to,'pLink'),round=(i,to,label)=>B(I(i),to,'pRound',label)
 const title=(x,r='')=>D('Title','<strong>'+x+'</strong>'+r),tiny=x=>'<small>'+x+'</small>',label=x=>'<em>'+x+'</em>',detail=(t,s)=>D('Copy','<b>'+escape2(t)+'</b>'+tiny(escape2(s)))
 const note=x=>D('Note',x),ai=(x,to)=>B(I('sparkle',16)+x,to,'pAI'),chips=(names,selected,key)=>D('Tabs',names.map((x,i)=>B(x,key+':'+i,selected===i?'pOn':'pFlat')).join(''))
 const row=(img,t,s,to,r=I('caret-right',16))=>B(img+detail(t,s)+r,to,'pRow')
-const mini=key=>D('Symbol',I(key,21)),pic=f=>f.catalog!=null?plateA(f.catalog,54):f.pic?artF(f.pic,56):mini('fork-knife'),rig=id=>'<img class="pRig" src="'+idR(id)+'" alt="">'
+const mini=key=>D('Symbol',I(key,21)),pic=f=>mealPhotos[f.id]?artF('Food-photos/'+mealPhotos[f.id]+'.jpg',56):f.catalog!=null?plateA(f.catalog,54):f.pic?artF(f.pic,56):mini('fork-knife'),rig=id=>'<img class="pRig" src="'+idR(id)+'" alt="">'
 const timeInput=(k,v,type='time')=>'<input aria-label="'+(type==='time'?'Start time':'Select date')+'" data-pt="'+k+'" type="'+type+'" value="'+v+'">'
 const setting=(x,y)=>D('Setting','<span>'+x+'</span>'+y),stepper=(v,k,unit='')=>D('Step',round('minus','dec:'+k,'Decrease '+unit)+'<b>'+v+unit+'</b>'+round('plus','inc:'+k,'Increase '+unit))
 const stats=f=>calorie(f)+' kcal · '+protein(f)+' g protein · '+(f.basis||f.min+' min')
@@ -72,13 +72,59 @@ const swapBtn=to=>round('arrows-left-right',to,'Swap')
 const slotRow=(f,i)=>D('Event',row(pic(f),f.name,slots[i]+' · '+f.time+' · '+calorie(f)+' kcal','meal:'+i,'')+swapBtn('foodswap:'+i))
 const events=()=>now().meals.map((f,i)=>[i,f]).sort((a,b)=>a[1].time.localeCompare(b[1].time)).map(([i,f])=>slotRow(f,i)).join('')
 const workPic=w=>w.list.length?rig(w.list[0].id):mini('calendar')
-function summary(n,p,review=false){
- const w=p.work,m=p.meals,focus=review?cfg.content:0
- const saved=store.get(n)
- const section=focus===2?m[1].name:review||saved?.work?w.name:cfg.days.includes(wd(n))?'Training day':'Rest day'
- const sub=focus===1?workoutDesc(w):focus===2?m[2].name+' · '+sum(m)+' kcal':review||saved?.meals?m[2].name+' · '+m.length+' meals':'Plan meals'
- const text=D('Date',tiny(dayName[wd(n)])+'<b>'+date(n).getUTCDate()+'</b>')+D('Copy','<b>'+escape2(section)+'</b>'+tiny(escape2(sub)))+D('When',!review&&!saved?.work&&!saved?.meals?tiny('Set up'):focus!==2&&w.list.length?'<b>'+w.time+'</b>'+tiny(w.duration+' min'):focus===0?tiny(sum(m)+' kcal'):'')
- return review?B(text+I('caret-right',14),'peek:'+n,'pRow'):B(text+I('caret-right',14),'day:'+n,'pRow'+(n===day?' pSel':''))
+// Local, credited dish or ingredient photographs in the same order as foods.json.
+const mealPhotos=[655869,47400851,165247367,50109961,83131345,103571600,26747894,30435287,35717120,1541726,103571600,115304699,36038530,75218498,26857,143779,102386857,40734378,6931566,100283381,137697753,15017636,91717442,6931566,4923243,4034213,41384257,17798853,1365254,3926682,35716500,122615036]
+function foodPhoto(f){
+ const asset=mealPhotos[f.id]
+ return asset?'<img class="mealPhoto" src="Food-photos/'+asset+'.jpg" alt="">':pic(f)
+}
+function previewCard(n,p){
+ const w=p.work,m=p.meals,eat=cfg.content!==1,train=cfg.content!==2
+ const dateBadge=D('Date',tiny(dayName[wd(n)])+'<b>'+date(n).getUTCDate()+'</b>')
+ const cover=eat?D('DishPair',foodPhoto(m[1])+foodPhoto(m[2])):workPic(w)
+ const heading=train?w.name:m[1].name
+ const desc=train?(w.list.length?w.time+' · '+workoutDesc(w):'No workout scheduled'):m[2].name
+ const meta=eat?D('Intake',tiny(m.length+' meals')+tiny(sum(m).toLocaleString('en-US')+' kcal')):''
+ return B(dateBadge+cover+D('Copy','<b>'+escape2(heading)+'</b>'+tiny(escape2(desc))+meta)+I('caret-right',15),'peek:'+n,'pDayCard')
+}
+function movementCard(e,i){
+ const name=escape2(moves[e.id].name)
+ return B(rig(e.id)+'<video class="rehearsal" muted loop playsinline preload="none" poster="'+idR(e.id)+'" data-exercise="'+e.id+'"></video>'+
+  D('Copy',label('Exercise '+String(i+1).padStart(2,'0'))+'<b>'+name+'</b>'+tiny(exLine(e)))+
+  D('Play',I('play',17)),'demo:'+i,'pMovement','Play '+name+' 3D demo')
+}
+function playMovement(i){
+ const cards=[...document.querySelectorAll('aside.open .phone .pMovement')]
+ const video=cards[i]?.querySelector('video')
+ if(!video)return
+ if(!video.paused){video.pause();return}
+ for(const card of cards)card.querySelector('video').pause()
+ const button=cards[i],id=Number(video.dataset.exercise)
+ const mark=playing=>{
+  button.classList.toggle('showDemo',playing)
+  button.querySelector('.pPlay').innerHTML=I(playing?'pause':'play',17)
+  button.setAttribute('aria-label',(playing?'Pause ':'Play ')+moves[id].name+' 3D demo')
+ }
+ video.onplay=()=>{
+  mark(true)
+  button.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})
+ }
+ video.onpause=()=>mark(false)
+ if(!video.hasAttribute('src'))video.src='Motion/'+filesR[id]
+ video.muted=true
+ video.play().catch(err=>{
+  if(err.name==='AbortError'||!video.isConnected)return
+  mark(false);video.removeAttribute('src');video.load()
+  showNote('Keep the Motion folder beside MFIT.html to play this demo.')
+ })
+}
+function summary(n,p){
+ const w=p.work,m=p.meals,saved=store.get(n)
+ const heading=saved?.work?w.name:cfg.days.includes(wd(n))?'Training day':'Rest day'
+ const sub=saved?.meals?m[2].name+' · '+m.length+' meals':'Plan meals'
+ const when=!saved?.work&&!saved?.meals?tiny('Set up'):w.list.length?'<b>'+w.time+'</b>'+tiny(w.duration+' min'):tiny(sum(m)+' kcal')
+ const text=D('Date',tiny(dayName[wd(n)])+'<b>'+date(n).getUTCDate()+'</b>')+(saved?.meals?foodPhoto(m[2]):'')+detail(heading,sub)+D('When',when)
+ return B(text+I('caret-right',14),'day:'+n,'pRow'+(n===day?' pSel':''))
 }
 function hero(w,to){
  return B(D('Copy',label(w.list.length?w.time+'   /   '+w.duration+' MIN':'RECOVERY')+'<strong>'+escape2(w.name)+'</strong>'+tiny(w.list.length?w.list.length+' exercises   ›':'Add a workout   +'))+(w.list.length?rig(w.list[0].id):I('plus',26)),to,'pHero')
@@ -110,8 +156,13 @@ function render(id){
  }
  if(id==='planPreviewDay'){
   const [n,p]=preview().find(([n])=>n===previewDate)||preview()[0]
-  return page(title(stamp(n))+(cfg.content!==2?D('Sheet',D('Line',workPic(p.work)+detail(p.work.name,workoutDesc(p.work)))+p.work.list.map(e=>setting(escape2(moves[e.id].name),tiny(exLine(e)))).join('')):'')+
-    (cfg.content!==1?title('Menu',tiny(sum(p.meals)+' kcal'))+p.meals.map((m,i)=>D('Row',pic(m)+detail(m.name,slots[i]+' · '+m.time)+tiny(calorie(m)+' kcal'))).join(''):'')+previewTip(),go('Review plan','review'))
+  const w=p.work
+  const training=cfg.content===2?'':D('SessionTitle',detail(w.name,w.list.length?w.time+' · '+workoutDesc(w):'No training scheduled'))+
+   D('Deck',w.list.map(movementCard).join(''))
+  const meals=cfg.content===1?'':title('Meals',tiny(sum(p.meals)+' kcal'))+
+   D('Deck',p.meals.map((f,i)=>[f,i]).sort(([a],[b])=>a.time.localeCompare(b.time)).map(([m,i])=>
+    D('PlateCard',foodPhoto(m)+D('Copy',label(slots[i]+' · '+m.time)+'<b>'+escape2(m.name)+'</b>'+tiny(calorie(m)+' kcal · '+protein(m)+' g protein')))).join(''))
+  return page(title(stamp(n))+training+meals,go('Review plan','review'))
  }
  if(id==='planProgress'){
   const log=logs.get(day)||{},total=w.list.reduce((t,e)=>t+e.sets,0),complete=w.list.reduce((t,e,i)=>t+(log[i]||0),0)
@@ -126,7 +177,7 @@ function render(id){
  if(id==='planReview'){
   const list=preview()
   return page(title(heading(day,cfg.span),link('Regenerate','again'))+note([cfg.content!==2?goals[cfg.focus]+' · '+list.filter(([,p])=>p.work.list.length).length+' workouts':'',cfg.content!==1?list.length*4+' meals · ≤ '+cfg.prep+' min prep':''].filter(Boolean).join('   /   '))+
-   D('Week',list.map(([n,p])=>summary(n,p,true)).join(''))+
+   D('Deck',list.map(([n,p])=>previewCard(n,p)).join(''))+
    (cfg.content!==1?note('Open a day to check the full menu before applying.'):'')+
    note('Replaces '+['workouts and meals','workouts','meals'][cfg.content]+' for this '+ranges[cfg.span].toLowerCase()+' when you apply.')+link('Adjust preferences','adjust'),go('Apply to '+ranges[cfg.span].toLowerCase(),'generate','check'))
  }
@@ -291,6 +342,7 @@ function act(raw){
  case 'whole':day=i;filter=mode=0;return go('planWorkoutSwap')
  case 'mealsday':day=i;return go('planMeals')
  case 'slot':day=i;meal=j;editMeal=clone(food());return go('planMeal')
+ case 'demo':return playMovement(i)
  case 'peek':previewDate=i;return go('planPreviewDay')
  case 'review':return trail[trail.length-1]==='planReview'?dispatch('back'):go('planReview',false)
  case 'range':scope=i;return go(routes[i])
@@ -398,7 +450,7 @@ document.addEventListener('input',e=>{
  if(['trainText','foodText'].includes(k)){cfg[k]=v;save16();return}
  if(k==='query'){query=v;limit=24;inside('.pMatches').innerHTML=matches(current==='planPick');return}
  if(k==='name')draft.name=v
- if(k==='foodName'){editMeal.name=v;editMeal.pic=0;delete editMeal.catalog;delete editMeal.basis;editMeal.id=-1}
+ if(k==='foodName'){editMeal.name=v;delete editMeal.empty;editMeal.pic=0;delete editMeal.catalog;delete editMeal.basis;editMeal.id=-1}
  if(['k','p','c','f','min'].includes(k))editMeal[k]=clamp(+v||0,0,9999)
  if(!v)return
  if(k==='time'){cfg.time=v;save16()}
@@ -461,5 +513,5 @@ phone=function(s){
  display16(el,s.id)
  return el.outerHTML
 }
-return {insights:()=>({today,day,store,logs,journal:journal16}),act:run16,before:before16,after:after16,diaryBlock,refreshGallery16}
+return {insights:()=>({today,day,store,logs,journal:journal16,shared:shared19}),act:run16,before:before16,after:after16,diaryBlock,refreshGallery16}
 })()

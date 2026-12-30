@@ -28,7 +28,7 @@ function showDate(n){
 }
 function snapshot(){
  identities17()
- return JSON.stringify({v:2,profile:profile17(),days:[...store],saved,logs:[...logs],journal:[...journal16].filter(([,entries])=>entries.length),
+ return JSON.stringify({v:2,shared19,profile:profile17(),days:[...store],saved,logs:[...logs],journal:[...journal16].filter(([,entries])=>entries.length),
   cfg,calories:state.calorieGoal,macros:state.macroGoals,activity:!!state.checks['Include activity calories'],carry:!!state.checks['Carry over unused calories'],history:history16,day,recordedOn:today})
 }
 function restore(str,keepDay=false){
@@ -38,6 +38,7 @@ function restore(str,keepDay=false){
   map.clear();for(const [n,v] of arr)map.set(n,v)
  }
  saved.splice(0,saved.length,...b.saved);history16.splice(0,history16.length,...b.history)
+ shared19=b.shared19||{}
  applyProfile17(b.profile||JSON.parse(default17).profile)
  cfg={...cfg,...b.cfg};state.calorieGoal=b.calories;state.macroGoals=b.macros
  state.checks['Include activity calories']=b.activity;state.checks['Carry over unused calories']=b.carry
@@ -46,6 +47,11 @@ function restore(str,keepDay=false){
 function save16(){
  if(!recording)return
  try{
+  if(session17&&lastSnapshot){
+   const before=JSON.parse(lastSnapshot).profile
+   if(before?.water!==state.water)shared19['pref_water_'+today]=state.water
+   if(before?.current!==state.current)shared19['pref_weight_'+today]=state.current
+  }
   const value=snapshot()
   if(value===lastSnapshot)return
   const old=lastSnapshot
@@ -142,6 +148,7 @@ function run16(raw){
 }
 function logPlanned(i){
  const f=get(day).meals[i]
+ if(f.empty)return openView('planMeal')
  if(!state.mealHistory.some(m=>m.planSlot===i)){
   const mac=[f.p,f.c||0,f.f||0].map(x=>Math.round(x*f.qty*10)/10)
   state.mealHistory.unshift({loggedAt:Date.now(),title:f.name,energy:calorie(f),mealType:slots[i],amount:{label:slots[i]+' · '+f.time+' · '+f.qty+' ×'},mac,planSlot:i,planned:clone(f)})
@@ -151,7 +158,7 @@ function logPlanned(i){
 }
 function diaryBlock(){
  const list=store.get(day)?.meals,entries=state.mealHistory
- const scheduled=list?.map((f,i)=>[i,f]).sort((a,b)=>a[1].time.localeCompare(b[1].time))||[]
+ const scheduled=list?.map((f,i)=>[i,f]).filter(([,f])=>!f.empty).sort((a,b)=>a[1].time.localeCompare(b[1].time))||[]
  const planned=scheduled.map(([i,f])=>{
   const logged=entries.find(m=>m.planSlot===i)
   return D('Event',row(pic(f),f.name,slots[i]+' · '+f.time+' · '+calorie(f)+' kcal','meal:'+i,'')+
@@ -177,10 +184,12 @@ function display16(el,id){
  }
  if(['studioDay','home','mealplan'].includes(id)){
   const days16=period(day,1)
+  const sessions=Object.entries(shared19).filter(([key])=>key.startsWith('pref_session_')).map(([,record])=>record)
+  const sessionOn=(n,name)=>sessions.find(v=>v.date===date(n).toISOString().slice(0,10)&&(!name||v.workoutName===name))
   const strip=q('.week12')
   if(strip)[...strip.children].forEach((b,i)=>{
    const n=days16[i],o=store.get(n)?.work
-   const finished=o?.list.length&&o.list.every((e,j)=>(logs.get(n)?.[j]||0)>=e.sets)
+   const finished=sessionOn(n)||o?.list.length&&o.list.every((e,j)=>(logs.get(n)?.[j]||0)>=e.sets)
    b.innerHTML=tiny(dayName[i])+'<b>'+date(n).getUTCDate()+'</b>'+(finished?I('check',11):'<i></i>')
    b.setAttribute('aria-pressed',String(n===day));b.setAttribute('aria-label',stamp(n))
    b.classList.remove('done');b.classList.toggle(id==='studioDay'?'activeR':'today',n===day)
@@ -205,9 +214,20 @@ function display16(el,id){
     }
    }
   }
+  const completed=sessionOn(day,scheduled?.name)
+  const block=q('.rtraining,.dayLiftWrapA')
+  if(completed&&block&&id!=='mealplan'){
+   const status=block.querySelector('.caps,.rsmall'),copy=block.querySelector('p'),action=block.querySelector('button.primary,.rsml,[data-to=workout]')
+   if(status)status.textContent='Completed'
+   const title=block.querySelector('h1,h2')
+   if(title)title.textContent=completed.workoutName
+   if(copy)copy.textContent=Number(completed.totalSets||0)+' sets · '+Number(completed.durationMin||0)+' min'
+   if(action){action.textContent='View progress';action.dataset.to='stats'}
+   if(!scheduled)block.querySelector('.dayFigureA,.filmF')?.remove()
+  }
   const card=q('.rbalance,.diaryA,.dailyMeasures,.recoveryStripA')
   if(meals&&card&&id!=='mealplan'){
-   const next=meals.map((f,i)=>[f,i]).sort((a,b)=>a[0].time.localeCompare(b[0].time)).find(([,i])=>!state.mealHistory.some(m=>m.planSlot===i))
+   const next=meals.map((f,i)=>[f,i]).sort((a,b)=>a[0].time.localeCompare(b[0].time)).find(([f,i])=>!f.empty&&!state.mealHistory.some(m=>m.planSlot===i))
    card.insertAdjacentHTML('afterend',rowR(next?escape2(next[0].name):'Meals logged',next?slots[next[1]]+' · '+next[0].time+' · '+calorie(next[0])+' kcal':'View diary','fuel',next?pic(next[0]):I('check')))
   }
  }

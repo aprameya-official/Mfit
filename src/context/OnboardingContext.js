@@ -1,3 +1,5 @@
+import { plan } from '../utils/training';
+import { projectPlan } from '../sync/records';
 import { useAuth } from './AuthContext';
 import { useLocalKey } from './local';
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
@@ -57,6 +59,7 @@ export function OnboardingProvider({ children }) {
   const STORAGE_KEY = useLocalKey('@user_prefs');
 
   const [prefs, setPrefs] = useState({ ...DEFAULT_PREFS });
+  const [storageError, fail] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const { currentUser } = useAuth();
@@ -66,9 +69,18 @@ export function OnboardingProvider({ children }) {
     (async () => {
       let data = {};
       try {
-        const local = await AsyncStorage.getItem(STORAGE_KEY);
-        if (local) data = JSON.parse(local);
-        else if (uid) {
+        const local = await AsyncStorage.getItem(STORAGE_KEY).catch((e) => {
+          fail(true);
+          throw e;
+        });
+        if (local) {
+          try {
+            data = JSON.parse(local);
+          } catch (e) {
+            fail(true);
+            throw e;
+          }
+        } else if (uid) {
           const remote = (await getDoc(doc(db, 'users', uid))).data() || {};
           // Device visibility must always be chosen locally.
           const {
@@ -101,9 +113,17 @@ export function OnboardingProvider({ children }) {
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)).catch(() =>
       console.warn('Cannot save preferences'),
     );
-    if (uid && auth.currentUser?.uid === uid) {
-      const { watch, widget, reminderDays, onboardingCompleted, reminderHour, reminderMinute, ...data } =
-        prefs;
+    if (uid && !auth.currentUser?.emailVerified && auth.currentUser?.uid === uid) {
+      const {
+        schedule,
+        watch,
+        widget,
+        reminderDays,
+        onboardingCompleted,
+        reminderHour,
+        reminderMinute,
+        ...data
+      } = prefs;
       setDoc(
         doc(db, 'users', uid),
         { preferences: JSON.stringify(sanitizeForFirestore(data)) },
@@ -113,7 +133,27 @@ export function OnboardingProvider({ children }) {
   }, [prefs, isLoaded]);
   const updatePrefs = useCallback((updates) => {
     changed.current = true;
-    setPrefs((prev) => ({ ...prev, ...updates }));
+    setPrefs((prev) => {
+      const next = { ...prev, ...updates };
+      for (const [from, to] of Object.entries({
+        goal: 'flowFocus',
+        workoutDays: 'flowDays',
+        location: 'flowGear',
+        workoutDuration: 'flowDuration',
+      }))
+        if (from in updates && updates[from] !== prev[from]) delete next[to];
+      if (updates.generatedPlan && !updates.schedule) next.schedule = projectPlan(next, prev);
+      if (updates.localPlan === true) {
+        // Replace the upcoming rotation only. Preserve recorded sets, menus and other weeks.
+        const workoutPlan = plan(next);
+        next.schedule = projectPlan({
+          ...next,
+          generatedPlanDate: new Date().toISOString(),
+          generatedPlan: { workoutPlan },
+        });
+      }
+      return next;
+    });
   }, []);
 
   const resetPrefs = useCallback(() => {
@@ -122,7 +162,19 @@ export function OnboardingProvider({ children }) {
   }, []);
 
   return (
-    <OnboardingContext.Provider value={{ prefs, updatePrefs, resetPrefs, isLoaded }}>
+    <OnboardingContext.Provider
+      value={{
+        prefs,
+        updatePrefs,
+        resetPrefs,
+        isLoaded,
+        storageError,
+        receive: (next) => {
+          changed.current = true;
+          setPrefs(next);
+        },
+      }}
+    >
       {children}
     </OnboardingContext.Provider>
   );

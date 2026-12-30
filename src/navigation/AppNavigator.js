@@ -28,6 +28,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
+import { AccountSync } from '../sync/AccountSync';
 import { OnboardingProvider, useOnboarding } from '../context/OnboardingContext';
 import { WorkoutLogProvider } from '../context/WorkoutLogContext';
 import { FoodLogProvider } from '../context/FoodLogContext';
@@ -340,7 +341,7 @@ export default function AppNavigator() {
       <WorkoutLogProvider>
         <FoodLogProvider>
           <PhysiqueProvider>
-            <NavContent />
+            <AccountSync><NavContent /></AccountSync>
           </PhysiqueProvider>
         </FoodLogProvider>
       </WorkoutLogProvider>

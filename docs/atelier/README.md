@@ -2,7 +2,7 @@
 
 Open [My week](Planner.html) to generate a plan, swap meals or exercises, and track progress. The planner runs locally and supports guest use. Choose **Account** and use the same verified MFIT email on each device to sync goals, preferences, applied plans, swaps, set logs and diary entries. Only import guest data that belongs to you. Wait for **Synced** before clearing browser data.
 
-This design gallery includes sample figures and illustrative screens. The native Expo project at the repository root uses the same authentication service. Its data model is separate from the Flow planner. See [planner setup and tests](../../scripts/atelier/README.md).
+This design gallery includes sample figures and illustrative screens. The updated Expo app shares the signed-in planner and diary. Photos and imported Health activity stay on the device. See [planner setup and tests](../../scripts/atelier/README.md).
 
 Open [MFIT.html](MFIT.html) locally after cloning the repository. For a localhost preview, run `python3 -m http.server 8080 --bind 127.0.0.1` in this directory and visit http://127.0.0.1:8080/MFIT.html. Keep the media folders alongside the HTML files.
 

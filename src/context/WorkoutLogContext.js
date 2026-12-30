@@ -15,6 +15,7 @@ export function WorkoutLogProvider({ children }) {
 
   version.current = logs;
   // Load logs from AsyncStorage on mount
+  const [storageError, fail] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     (async () => {
@@ -22,6 +23,7 @@ export function WorkoutLogProvider({ children }) {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) setLogs(JSON.parse(raw));
       } catch (e) {
+        fail(true);
         console.warn('WorkoutLogContext: failed to load logs', e);
       } finally {
         setReady(true);
@@ -222,6 +224,11 @@ export function WorkoutLogProvider({ children }) {
     <WorkoutLogContext.Provider
       value={{
         logs,
+        storageError,
+        receive: (next) => {
+          setLogs(next);
+          persist(next);
+        },
         live,
         setLive,
         logWorkout,

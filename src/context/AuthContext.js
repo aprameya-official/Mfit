@@ -44,6 +44,14 @@ export const AuthProvider = ({ children }) => {
           complete = (await AsyncStorage.getItem(key)) === 'true';
           if (!complete)
             complete = (await getDoc(doc(db, 'users', user.uid))).data()?.onboardingCompleted === true;
+          // An existing Flow plan already has its own onboarding choices.
+          if (!complete && user.emailVerified) {
+            const plan = await getDoc(doc(db, 'users', user.uid, 'plannerRecords', 'cfg_time'));
+            if (plan.exists()) {
+              complete = true;
+              await AsyncStorage.setItem(key, 'true');
+            }
+          }
         } catch (e) {
           console.warn('Using local onboarding status');
         }
@@ -122,6 +130,7 @@ export const AuthProvider = ({ children }) => {
 
     // Keep access available for retry if profile removal fails.
     await publishGroups(db, uid, []);
+    require('../sync/AccountSync').stopSync(uid);
     if (process.env.EXPO_PUBLIC_MFIT_PLANNER_URL) await deleteDoc(doc(db, 'foodLookupCache', uid));
     await deleteDoc(doc(db, 'personalFoodIndexes', uid));
     // Firestore does not cascade parent deletion to private planner documents.

@@ -1,86 +1,24 @@
 import React, { useState } from 'react';
-import { doc, deleteField, updateDoc } from 'firebase/firestore';
 import { publishGroups } from './community';
 import { auth, db } from '../config/firebase';
-import { confirmAction } from '../training/confirm';
 import { Button, Label } from '../training/ui';
 import { useDiary, Card } from './ui';
-import { useFoodLog } from '../context/FoodLogContext';
 import { dayKey } from '../utils/training';
-import { syncCloud } from './cloud';
-import { useWorkoutLog } from '../context/WorkoutLogContext';
+import { useAccountSync } from '../sync/AccountSync';
 
 export function Sync() {
-  const { logs: workouts, restoreWorkouts } = useWorkoutLog();
-  const { logs, waterLogs, weightLogs, mergeLocal, options, configure } = useFoodLog();
-  const [busy, set] = useState(false),
-    [status, say] = useState('');
-  const user = auth?.currentUser;
-  if (!user?.emailVerified)
-    return (
-      <Label muted>
-        Nutrition sync is optional and requires a verified account. Guest entries stay on this device.
-      </Label>
-    );
-  async function run(remove) {
-    set(true);
-    try {
-      const ref = doc(db, 'users', user.uid);
-      if (remove) {
-        await updateDoc(ref, { diaryCopy: deleteField() });
-        configure({ synced: null, syncBase: null });
-        say('Remote copy removed.');
-      } else {
-        const local = { logs, waterLogs, weightLogs, workouts };
-        const { merged, json } = await syncCloud(db, user.uid, local, options.syncBase);
-        if (auth.currentUser?.uid !== user.uid) return;
-        await restoreWorkouts(merged.workouts, workouts);
-        mergeLocal(merged, local);
-        configure({ synced: Date.now(), syncBase: json });
-        say('Diary and workouts synchronized.');
-      }
-    } catch (e) {
-      say(
-        e.message === 'size'
-          ? 'Diary too large for a single sync. Your local entries remain.'
-          : 'Unable to sync. Check your account and connection.',
-      );
-    } finally {
-      set(false);
-    }
-  }
+  const { status, refresh, verified } = useAccountSync();
   return (
     <Card>
-      <Label bold>Sync data</Label>
+      <Label bold>Account sync · {status}</Label>
       <Label muted>
-        Sync meals, water, weight and completed workouts on demand. Edits and deletions since your last
-        sync are included. This device wins conflicts. Photos and Apple Health imports stay local.
+        {verified
+          ? 'Plans, diary, water, weigh-ins and workouts sync automatically. Photos and Health imports stay on this device.'
+          : 'Sign in with a verified MFIT account to sync. Guest data stays on this device.'}
       </Label>
-      {options.synced && <Label muted>Last sync · {new Date(options.synced).toLocaleString()}</Label>}
-      <Button
-        disabled={busy}
-        onPress={() =>
-          confirmAction(
-            'Sync diary?',
-            'Merge meals, water, weight and completed workouts with your account? This includes edits and deletions on either device.',
-            [{ text: 'Cancel' }, { text: 'Sync', onPress: () => run(false) }],
-          )
-        }
-      >
-        Sync data
-      </Button>
-      <Button
-        disabled={busy}
-        onPress={() =>
-          confirmAction('Remove cloud diary?', 'Keep this device’s copy.', [
-            { text: 'Cancel' },
-            { text: 'Remove', onPress: () => run(true) },
-          ])
-        }
-      >
-        Remove cloud copy
-      </Button>
-      {!!status && <Label>{status}</Label>}
+      {auth?.currentUser && (
+        <Button onPress={refresh}>{verified ? 'Reconnect' : 'Check verification'}</Button>
+      )}
     </Card>
   );
 }
@@ -116,8 +54,8 @@ export function Participation() {
     <Card>
       <Label bold>Community participation</Label>
       <Label muted>
-        Share your membership and daily check-in status to contribute to aggregate counts. Refresh after
-        joining or leaving.
+        Share your membership and daily check-in status to contribute to aggregate counts. Refresh
+        after joining or leaving.
       </Label>
       <Button disabled={busy} onPress={() => refresh(false)}>
         Publish & refresh counts

@@ -23,6 +23,7 @@ const MEAL_SLOTS = [
     { key: 'snack', label: 'SNACKS', icon: 'ice-cream-outline', color: '#26A69A' },
 ];
 
+import {asFood} from '../sync/records';
 export default function NutritionPlanScreen({ navigation, route }) {
     const { prefs } = useOnboarding();
     const { getFoodForDate, removeFood, getDailyTotals } = useFoodLog();
@@ -63,6 +64,8 @@ export default function NutritionPlanScreen({ navigation, route }) {
 
     // AI-suggested meals from the plan
     const aiMeals = useMemo(() => {
+        const meals=prefs.schedule?.[dateStr]?.meals;
+        if(meals)return Object.entries(meals).map(([slot,m])=>({...asFood(m,+slot),icon:'sparkles'}));
         let activeDayIdx = 0;
         if (prefs?.generatedPlanDate) {
             const start = new Date(prefs.generatedPlanDate);
@@ -83,7 +86,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
             mealSlot: (m.meal || 'snack').toLowerCase(),
             icon: 'sparkles',
         }));
-    }, [dailyPlan, plan, prefs?.generatedPlanDate, selectedDate, dateOffset]);
+    }, [dailyPlan, plan, prefs?.generatedPlanDate, selectedDate, dateOffset,prefs.schedule,dateStr]);
 
     // Group logged foods by meal slot
     const groupedFoods = useMemo(() => {

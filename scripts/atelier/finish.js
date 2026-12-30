@@ -1,5 +1,6 @@
 // The gallery and interactive phone use the same rendering pass.
 const finish18=(()=>{
+ const nativeSessions=info=>Object.entries(info.shared||{}).filter(([k])=>k.startsWith('pref_session_')).map(([,v])=>v)
  const overview=['progress','stats','foodprogress','weight','steps','exhistory']
  const detail=['physique','comparison','distribution','journal','recovery','manualactivity','badges','record','overview','coach','empty','measurements','stepsEntry','reading']
  const training=['exercise','train','exercises','workout','library','program','fast','rotation','routine','filters','favorites','settings','note','swap','session','set2','setoptions','partial','review','rest','resume','detail','plates','phases','watch','readiness','strengthTools','progression','restSetup','createEx','movePick','exchangeR','regionRecovery']
@@ -49,6 +50,7 @@ const finish18=(()=>{
   const info=planner15.insights?.()
   const sessions=info?[...info.logs].map(([day,sets])=>[day,Object.values(sets).reduce((n,v)=>n+Number(v||0),0)]).filter(x=>x[1]>0):[]
   const isStats=id==='stats',isTraining=isStats||id==='progress'
+  if(info)for(const v of nativeSessions(info))sessions.push([Date.parse(v.date+'T00:00Z')/86400000,Number(v.totalSets)||0])
   let values,labels,unit,subtitle,timeframe,heading
   if(id==='foodprogress'&&info){
    const days=Array.from({length:7},(_,i)=>info.day+i-6)
@@ -117,17 +119,23 @@ const finish18=(()=>{
   const {day,today,store,logs,journal}=info
   const d=new Date(day*86400000), month=d.getUTCMonth(), year=d.getUTCFullYear()
   const start=i=>Date.UTC(year,month+i,1)/86400000,first=start(0),n=start(1)-first
+  const sessions=nativeSessions(info),iso=n=>new Date(n*86400000).toISOString().slice(0,10)
   const calendar=el.querySelector('.card'),list=el.querySelector('.card.list')
   const jump=(i,side)=>btn(ico('caret-'+side,16),'pt:homeDate:'+start(i),'round',i<0?'Previous month':'Next month')
   calendar.querySelector('.bt').innerHTML=jump(-1,'left')+t(d.toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}))+jump(1,'right')
   calendar.querySelector('.month').innerHTML=Array.from('MTWTFSS',c=>sm(c)).join('')+'<i></i>'.repeat((new Date(first*86400000).getUTCDay()+6)%7)+Array.from({length:n},(_,i)=>{
-   const key=first+i,hasData=logs.has(key)||journal.get(key)?.length||store.has(key)
+   const key=first+i,hasData=sessions.some(x=>x.date===iso(key))||logs.has(key)||journal.get(key)?.length||store.has(key)
    return btn(i+1,'pt:homeDate:'+key,key===day?'current':hasData?'logged':'',dateLabel(key)+(hasData?' · Activity':''))
   }).join('')
   const w=store.get(day)?.work,entries=journal.get(day)||[],sets=Object.values(logs.get(day)||{}).reduce((a,v)=>a+v,0)
   list.previousElementSibling.querySelector('h3').textContent=day===today?'Today · '+dateLabel(day):dateLabel(day)
   const row=(name,desc,to,i)=>btn(ico(i,22)+div('grow',b(name)+sm(escape2(desc)))+ico('caret-right',16),to,'strip')
   list.innerHTML=row('Training',sets?fmt(sets)+' '+setUnit18(sets)+' logged':w?.name||'Plan a workout','pt:training:'+day,'barbell')+row('Nutrition',entries.length?entries.length+(entries.length===1?' meal':' meals')+' · '+fmt(entries.reduce((s,m)=>s+m.energy,0))+' kcal':'View diary','fuel','bowl-food')
+  for(const v of sessions.filter(x=>x.date===iso(day)))list.innerHTML+=row('Workout',v.workoutName+' · '+Number(v.totalSets||0)+' sets','stats','barbell')
+  for(const [k,t,u,path] of [['weight','Weight',' kg','weight'],['water','Water',' L','water']]){
+   const v=info.shared?.['pref_'+k+'_'+day]
+   if(v!=null)list.innerHTML+=row(t,Number(v)+u,path,k==='water'?'drop':'scales')
+  }
  }
  function train(el){
   const body=el.querySelector('.body'),filters=body.querySelector('.field+.row'),field=body.querySelector('.field')
