@@ -1,3 +1,4 @@
+import { MovementCards, useDemo } from './MovementCards';
 import Mode from './Mode';
 import { confirmAction } from '../training/confirm';
 import React, { useState } from 'react';
@@ -206,6 +207,7 @@ export function Library({ navigation: n }) {
 export function Program({ route, navigation: n }) {
   const p = route.params.program,
     { updatePrefs, prefs } = useOnboarding();
+  const demo = useDemo();
   const days = p.workoutPlan.filter((d) => d.exercises.length);
   return (
     <Page
@@ -233,7 +235,12 @@ export function Program({ route, navigation: n }) {
           <Label bold size={18}>
             {day.day} · {day.title}
           </Label>
-          <Label muted>{day.exercises.map((e) => e.name).join('   /   ')}</Label>
+          <MovementCards
+            exercises={day.exercises}
+            controller={demo}
+            group={String(i)}
+            guide={(exercise) => n.navigate('ExerciseDetail', { exercise })}
+          />
           <Button onPress={() => n.navigate('Routine', { routine: day, copy: true })}>
             Customize day
           </Button>
@@ -243,6 +250,7 @@ export function Program({ route, navigation: n }) {
   );
 }
 export function Routine({ route, navigation: n }) {
+  const demo = useDemo();
   const src = route.params?.routine;
   const { prefs, updatePrefs } = useOnboarding(),
     { theme: t } = useTheme();
@@ -305,7 +313,11 @@ export function Routine({ route, navigation: n }) {
         placeholderTextColor={t.textSecondary}
       />
       {!!prefs.routines?.some((r) => r.folder) && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
           {[...new Set(prefs.routines.map((r) => r.folder).filter(Boolean))].map((f) => (
             <Button
               key={f}
@@ -322,10 +334,14 @@ export function Routine({ route, navigation: n }) {
         <View key={i} style={{ backgroundColor: t.surface, borderRadius: 16, padding: 12, gap: 8 }}>
           <Prescription
             ex={ex}
+            controller={demo}
             number={i + 1}
             change={(updated) => set(list.map((v, j) => (i === j ? updated : v)))}
             guide={() => n.navigate('ExerciseDetail', { exercise: ex })}
-            replace={() => pick({ index: i })}
+            replace={() => {
+              demo.select(null);
+              pick({ index: i });
+            }}
             remove={() => set(list.filter((_, j) => j !== i))}
           />
           {i > 0 && (
@@ -357,7 +373,11 @@ export function Routine({ route, navigation: n }) {
           <Picker
             multiple={adding === true ? 30 - list.length : 0}
             choose={(e) => {
-              set(adding === true ? [...list, ...e] : list.map((v, i) => (i === adding.index ? e : v)));
+              set(
+                adding === true
+                  ? [...list, ...e]
+                  : list.map((v, i) => (i === adding.index ? e : v)),
+              );
               pick(false);
             }}
             close={() => pick(false)}

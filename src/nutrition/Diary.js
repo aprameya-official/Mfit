@@ -1,8 +1,8 @@
-import {SharedMenu} from '../sync/SharedMenu';
-import FoodPhoto, { hasFoodPhoto } from './FoodPhoto';
+import { SharedMenu } from '../sync/SharedMenu';
+import { MealPhoto, hasMealPhoto } from './MealCard';
 import { useWords } from '../training/language';
 import { LinearGradient } from 'expo-linear-gradient';
-import {displayText} from './dedupe';
+import { displayText } from './dedupe';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Pressable, ScrollView, Image, Animated, AppState } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -112,7 +112,10 @@ export default function Diary({ navigation: n, route }) {
     async function refresh() {
       try {
         const start = new Date(date + 'T00:00:00').getTime();
-        const data = await apple.dailyHealth(start, new Date(offset(date, 1) + 'T00:00:00').getTime());
+        const data = await apple.dailyHealth(
+          start,
+          new Date(offset(date, 1) + 'T00:00:00').getTime(),
+        );
         if (live)
           configure((o) => ({
             activity: { ...o.activity, [date]: { ...o.activity?.[date], ...data } },
@@ -136,7 +139,8 @@ export default function Diary({ navigation: n, route }) {
     if (options.celebrate !== false) award(earned[0]);
   }, [stats.earned.length, panel, focused, badge]);
   useEffect(() => {
-    if (!focused || !options.alerts || d.score === null || options.lastScore?.[date] === d.score) return;
+    if (!focused || !options.alerts || d.score === null || options.lastScore?.[date] === d.score)
+      return;
     configure((o) => ({ lastScore: { ...o.lastScore, [date]: d.score } }));
     notice(true);
   }, [date, d.score, focused, options.alerts]);
@@ -252,7 +256,6 @@ export default function Diary({ navigation: n, route }) {
           </Label>
         </Pressable>
         <Pressable
-          disabled={!week}
           accessibilityLabel="Next seven days"
           hitSlop={10}
           onPress={() => {
@@ -260,7 +263,7 @@ export default function Diary({ navigation: n, route }) {
             pick(offset(date, 7));
           }}
         >
-          <Ionicons name="chevron-forward" color={week ? t.textSecondary : t.borderLight} size={18} />
+          <Ionicons name="chevron-forward" color={t.textSecondary} size={18} />
         </Pressable>
       </View>
       <View style={{ ...line, gap: 3 }}>
@@ -355,7 +358,13 @@ export default function Diary({ navigation: n, route }) {
                       </Label>
                     </Label>
                     <Label bold>
-                      {tr(consumed ? 'Calories eaten' : d.left < 0 ? 'Calories over' : 'Calories left')}{' '}
+                      {tr(
+                        consumed
+                          ? 'Calories eaten'
+                          : d.left < 0
+                            ? 'Calories over'
+                            : 'Calories left',
+                      )}{' '}
                       ⌄
                     </Label>
                     <Label muted size={11}>
@@ -364,14 +373,22 @@ export default function Diary({ navigation: n, route }) {
                         : '+' + d.extra + ' active  ·  +' + d.carry + ' rollover'}
                     </Label>
                   </View>
-                  <Ring size={98} icon="flame" value={d.total.calories} target={d.targets.calories} />
+                  <Ring
+                    size={98}
+                    icon="flame"
+                    value={d.total.calories}
+                    target={d.targets.calories}
+                  />
                 </LinearGradient>
               </Card>
               <View style={{ ...line, gap: 8 }}>{tiles.slice(0, 3).map(tile)}</View>
             </View>
             <View style={{ width, gap: 10 }}>
               <View style={{ ...line, gap: 8 }}>{tiles.slice(3).map(tile)}</View>
-              <Card onPress={() => show('Daily score')} style={{ flex: 1, justifyContent: 'center' }}>
+              <Card
+                onPress={() => show('Daily score')}
+                style={{ flex: 1, justifyContent: 'center' }}
+              >
                 <Label bold size={19}>
                   Daily score {d.score === null ? '—' : d.score + ' / 100'}
                 </Label>
@@ -389,7 +406,12 @@ export default function Diary({ navigation: n, route }) {
                   <Label bold size={22}>
                     {a.steps || 0}
                   </Label>
-                  <Ring size={72} value={a.steps || 0} target={options.steps || 10000} icon="walk" />
+                  <Ring
+                    size={72}
+                    value={a.steps || 0}
+                    target={options.steps || 10000}
+                    icon="walk"
+                  />
                 </Card>
                 <Card onPress={activitySheet} style={{ flex: 1 }}>
                   <Label muted>Active calories</Label>
@@ -432,7 +454,15 @@ export default function Diary({ navigation: n, route }) {
           ))}
         </View>
       </View>
-      <SharedMenu date={date} />
+      <SharedMenu
+        key={date}
+        date={date}
+        select={(key) => {
+          const days = (Date.parse(today) - Date.parse(key)) / 86400000;
+          move(Math.floor(days / 7));
+          pick(key === today ? null : key);
+        }}
+      />
       {!d.base && (
         <Button active icon="sparkles-outline" onPress={() => nav('FuelSetup')}>
           Set up my nutrition goals
@@ -463,11 +493,8 @@ export default function Diary({ navigation: n, route }) {
             style={{ width: options.grid ? '48%' : '100%', padding: 14, gap: 5 }}
             onPress={() => nav('FoodDetail', { item: f, edit: true })}
           >
-            {hasFoodPhoto(f) && (
-              <FoodPhoto
-                item={f}
-                style={{ height: 102, width: '100%', borderRadius: 14 }}
-              />
+            {hasMealPhoto(f) && (
+              <MealPhoto item={f} style={{ height: 102, width: '100%', borderRadius: 14 }} />
             )}
             <View style={line}>
               <Label bold size={16} style={{ flex: 1 }}>
@@ -479,7 +506,17 @@ export default function Diary({ navigation: n, route }) {
                 </Label>
               )}
             </View>
-            <Label muted size={12}>{[f.brand && !f.name.includes(f.brand) ? displayText(f.brand) : null, f.amount && f.amountUnit ? f.amount+' '+f.amountUnit : (f.quantity || 1)+' × '+(f.servingSize || 'serving'), f.estimated || f.aiEstimate ? 'Estimate' : null].filter(Boolean).join(' · ')}</Label>
+            <Label muted size={12}>
+              {[
+                f.brand && !f.name.includes(f.brand) ? displayText(f.brand) : null,
+                f.amount && f.amountUnit
+                  ? f.amount + ' ' + f.amountUnit
+                  : (f.quantity || 1) + ' × ' + (f.servingSize || 'serving'),
+                f.estimated || f.aiEstimate ? 'Estimate' : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Label>
             <Label bold>{Math.round(f.calories)} kcal</Label>
             <Label muted size={12}>
               P {round(f.protein)}g C {round(f.carbs)}g F {round(f.fat)}g
@@ -536,7 +573,11 @@ export default function Diary({ navigation: n, route }) {
               </View>
               <Link name="Water" icon="water-outline" onPress={() => show('Log water')} />
               <Link name="Steps & active calories" icon="walk" onPress={activitySheet} />
-              <Link name="Weight" icon="scale" onPress={() => nav('FoodProgress', { weigh: true })} />
+              <Link
+                name="Weight"
+                icon="scale"
+                onPress={() => nav('FoodProgress', { weigh: true })}
+              />
             </>
           )}
           {panel === 'Calorie display' && (
@@ -568,8 +609,8 @@ export default function Diary({ navigation: n, route }) {
                 </Label>
               ))}
               <Label muted>
-                Average closeness to your calorie and macro goals. Appears after logging 500 kcal or a
-                quarter of your calorie goal, whichever comes first. This measures logging against
+                Average closeness to your calorie and macro goals. Appears after logging 500 kcal or
+                a quarter of your calorie goal, whichever comes first. This measures logging against
                 targets, not health.
               </Label>
               <Button onPress={() => nav('Targets')}>Edit nutrition goals</Button>
@@ -629,8 +670,8 @@ export default function Diary({ navigation: n, route }) {
                 onChange={(extra) => edit({ ...activity, extra })}
               />
               <Label muted>
-                Enter only activity outside your logged workouts. When Health is linked, MFIT uses the
-                higher of Health active energy and your manual total.
+                Enter only activity outside your logged workouts. When Health is linked, MFIT uses
+                the higher of Health active energy and your manual total.
               </Label>
               <Button
                 primary
@@ -663,7 +704,9 @@ export default function Diary({ navigation: n, route }) {
               {badge.name}
             </Label>
           </Reveal>
-          <Button onPress={() => share('I earned a badge in MFIT · ' + badge.name)}>Share badge</Button>
+          <Button onPress={() => share('I earned a badge in MFIT · ' + badge.name)}>
+            Share badge
+          </Button>
           <Button
             primary
             onPress={() => {

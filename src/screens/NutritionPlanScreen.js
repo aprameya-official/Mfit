@@ -1,3 +1,4 @@
+import { MealCard } from '../nutrition/MealCard';
 import {aiAvailable} from '../services/geminiService';
 import {confirmAction} from '../training/confirm';
 import {Button} from '../training/ui'
@@ -105,7 +106,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
         const logged = groupedFoods[slotKey] || [];
         return aiMeals
             .filter(m => m.mealSlot === slotKey)
-            .filter(m => !logged.some(l => l.name === m.name && l.isAISuggested));
+            .filter(m => !logged.some(l => m.flowSlot!=null ? l.flowSlot===m.flowSlot : l.name===m.name && l.isAISuggested));
     }, [aiMeals, groupedFoods]);
 
     const slotCalories = useCallback((slotKey) => {
@@ -267,7 +268,7 @@ export default function NutritionPlanScreen({ navigation, route }) {
                                 ))}
 
                                 {/* AI Suggestions (tap to quickly log) */}
-                                {isToday && suggestions.map((s, i) => (
+                                {(isToday || prefs.schedule?.[dateStr]?.meals) && suggestions.map((s, i) => (
                                     <QuickSuggestion
                                         key={`sug-${slot.key}-${i}`}
                                         food={s}
@@ -293,38 +294,19 @@ export default function NutritionPlanScreen({ navigation, route }) {
 
 /* ── Quick Suggestion (tap to log) ── */
 function QuickSuggestion({ food, dateStr }) {
-    const { theme } = useTheme();
-    const styles = getStyles(theme);
     const { logFood } = useFoodLog();
-    const [logged, setLogged] = useState(false);
-
-    const handleLog = () => {
-        logFood({
-            date: dateStr,
-            mealSlot: food.mealSlot,
-            name: food.name,
-            calories: food.calories,
-            protein: food.protein,
-            carbs: food.carbs,
-            fat: food.fat,
-            isAISuggested: true,
-        });
-        setLogged(true);
-    };
-
-    if (logged) return null;
-
     return (
-        <TouchableOpacity style={styles.suggestionItem} onPress={handleLog} activeOpacity={0.7}>
-            <View style={styles.suggestionLeft}>
-                <Ionicons name="sparkles" size={14} color={theme.primary} style={{ marginRight: 8 }} />
-                <CustomText style={styles.suggestionName} numberOfLines={1}>{food.name}</CustomText>
-            </View>
-            <View style={styles.suggestionRight}>
-                <CustomText style={styles.suggestionCal}>{food.calories} kcal</CustomText>
-                <Ionicons name="add-circle" size={22} color={theme.primary} />
-            </View>
-        </TouchableOpacity>
+        <MealCard
+            food={food}
+            log={() =>
+                logFood({
+                    ...food,
+                    date: dateStr,
+                    isAISuggested: true,
+                    ...(food.flowSlot != null ? { flowId: 'slot' + food.flowSlot } : {}),
+                })
+            }
+        />
     );
 }
 

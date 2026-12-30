@@ -1,3 +1,4 @@
+import { MovementCard, useDemo } from '../training/MovementCards';
 import Finish from '../training/Finish';
 import Sheet from '../training/Sheet';
 import { localize } from '../training/language';
@@ -27,7 +28,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useWorkoutLog } from '../context/WorkoutLogContext';
 import { asRows, record, summary, valid, history } from '../utils/training';
 import { Picker } from '../training/Library';
-import { Button, Page, Label, Thumb, Reveal, line } from '../training/ui';
+import { Button, Page, Label, Reveal, line } from '../training/ui';
 
 const fmt = (ms) => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
 const modes = ['Normal', 'Warm-up', 'Drop', 'Superset'];
@@ -35,6 +36,7 @@ function elapsed(s, now) {
   return s.elapsed + (s.running ? Math.max(0, now - s.started) : 0);
 }
 export default function ActiveSessionScreen({ navigation: n, route }) {
+  const demo = useDemo();
   const { theme: t } = useTheme(),
     { logs, logWorkout, setLive } = useWorkoutLog();
   const [wheel, selectWheel] = useState(null);
@@ -299,7 +301,10 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
     </View>
   );
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={{ flex: 1 }}
+    >
       <Page
         title={session.title}
         back={() => n.goBack()}
@@ -397,23 +402,21 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
           contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
         >
           <Reveal key={index} style={{ gap: 14 }}>
-            <Pressable style={line} onPress={() => n.navigate('ExerciseDetail', { exercise: ex })}>
-              <Thumb ex={ex} size={68} />
-              <View style={{ flex: 1, gap: 6 }}>
-                <Label bold size={18}>
-                  {ex.name}
-                </Label>
-                <Label size={12} muted>
-                  {previous
-                    ? 'Last time · ' +
-                      previous
-                        .map((r) => (r.seconds ? r.seconds + 's' : r.weight + ' kg × ' + r.reps))
-                        .join(' / ')
-                    : 'View form & instructions'}
-                </Label>
-              </View>
-              <Ionicons name="information-circle-outline" size={22} color={t.primary} />
-            </Pressable>
+            <MovementCard
+              ex={ex}
+              index={index}
+              identity={index}
+              demo={demo}
+              guide={() => n.navigate('ExerciseDetail', { exercise: ex })}
+              subtitle={
+                previous?.length
+                  ? 'Last time · ' +
+                    previous
+                      .map((r) => (r.seconds ? r.seconds + 's' : r.weight + ' kg × ' + r.reps))
+                      .join(' / ')
+                  : 'View form & instructions'
+              }
+            />
             <View style={line}>
               <Button
                 icon="swap-horizontal"
@@ -501,7 +504,9 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
             <View style={line}>
               <Button
                 icon="add"
-                onPress={() => edit({ rows: [...ex.rows, { ...ex.rows.at(-1), completed: false }] })}
+                onPress={() =>
+                  edit({ rows: [...ex.rows, { ...ex.rows.at(-1), completed: false }] })
+                }
               >
                 Add set
               </Button>
@@ -532,7 +537,10 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
                   {
                     text: 'Mark all',
                     onPress: () =>
-                      edit({ rows: ex.rows.map((r) => ({ ...r, completed: true })) }, { restEnd: 0 }),
+                      edit(
+                        { rows: ex.rows.map((r) => ({ ...r, completed: true })) },
+                        { restEnd: 0 },
+                      ),
                   },
                 ])
               }
@@ -541,7 +549,12 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
             </Button>
             <TextInput
               multiline
-              style={{ color: t.textPrimary, padding: 14, backgroundColor: t.surface, borderRadius: 16 }}
+              style={{
+                color: t.textPrimary,
+                padding: 14,
+                backgroundColor: t.surface,
+                borderRadius: 16,
+              }}
               placeholder="Add a note…"
               placeholderTextColor={t.textSecondary}
               value={ex.note}
@@ -627,7 +640,10 @@ export default function ActiveSessionScreen({ navigation: n, route }) {
                   swap[index] = prepare(item);
                   return update({ exercises: swap });
                 }
-                update({ exercises: [...exercises, ...item.map(prepare)], index: exercises.length });
+                update({
+                  exercises: [...exercises, ...item.map(prepare)],
+                  index: exercises.length,
+                });
               }}
             />
           </SafeAreaView>

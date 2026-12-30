@@ -19,6 +19,8 @@ The [hosted MFIT app](https://mfit-aprameya-in.web.app/) uses project `mfit-apra
 
 ## Nutrition
 
+Run `node scripts/build-plan-photos.cjs` after updating the Atelier meal recipes, photo assignments or offline food catalog. Expo bundles the selected photos for plan previews, meal swaps and diary cards. Personal photos and exact product matches take priority. Custom recipes without a match can show an ingredient or a neutral placeholder.
+
 Choose **Personalize my plan** for nutrition setup after workout duration. Guest users can also open **Nutrition** directly, log without a target, or set goals later. No trial or payment is required.
 
 - The diary shares meals, hydration, weight and completed workouts with the rest of MFIT. Tap the calorie ring to switch views, swipe for nutrients or activity, and open the plus menu for logging. The daily score compares intake with configured energy and macro targets. Missing nutrient values are treated as zero. Estimates can be edited before saving.
@@ -49,6 +51,8 @@ Use `node scripts/expand-market.cjs <checked-batch.json>` with reviewed commerce
 The web client requests App Check when a protected operation starts. Check a real scan on a supported Firebase Hosting domain before release. An automated browser may be denied by reCAPTCHA. Use the [Firebase App Check debug provider](https://firebase.google.com/docs/app-check/web/debug-provider) only in an isolated test environment. Keep debug credentials out of bundles, logs and source control and revoke them after testing. A debug pass verifies the SDK and backend path only.
 
 ## Training
+
+In a workout or weekly plan, tap the preview or play button on a matched movement to watch its bundled 3D demonstration. Switching movements closes the previous player. Check playback, pause, resume and backgrounding in both themes when changing the video player or exercise catalog.
 
 - Personalize my plan includes an editable age, height and weight review and a day-by-day preview. The weight ruler stores kilograms and can display pounds.
 - Tap the workout title to switch between My plan, Custom workouts and Fast workout. My plan rotates through training days. Adjust your schedule, equipment and focus, choose a program or make an independent routine. Use the menu to export plan text. Import it under saved routines.

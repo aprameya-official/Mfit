@@ -1,3 +1,4 @@
+import PlanPreview from '../../components/PlanPreview';
 import React, { useRef, useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,7 +6,7 @@ import { useOnboarding } from '../../context/OnboardingContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { aiAvailable, generatePlan } from '../../services/geminiService';
-import { Button, Page, Label, Reveal, Row } from '../../training/ui';
+import { Button, Page, Label } from '../../training/ui';
 
 export default function Planner({ navigation: n }) {
   const { theme: t } = useTheme(),
@@ -14,7 +15,7 @@ export default function Planner({ navigation: n }) {
   const [busy, lock] = useState(false),
     [error, report] = useState(''),
     [preview, set] = useState(null);
-  const [info, setInfo] = useState(null);
+
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -73,37 +74,17 @@ export default function Planner({ navigation: n }) {
             {preview.summary.planName}
           </Label>
           <Label muted>
-            Review your training days. Using this plan replaces your active schedule and meal
-            suggestions.
+            Tap a day to review workouts and meals. Using this plan replaces your active schedule
+            and meal suggestions.
           </Label>
-          {info && (
-            <Label muted>
-              {info.name} · {info.rest}s rest · {info.notes}
-            </Label>
-          )}
-          {preview.workoutPlan.map((day, i) => (
-            <Reveal
-              key={i}
-              style={{ backgroundColor: t.surface, borderRadius: 20, padding: 14, gap: 6 }}
-            >
-              <Label bold color={t.primary} size={12}>
-                DAY {i + 1}
-              </Label>
-              <Label bold size={20}>
-                {day.title}
-              </Label>
-              {day.exercises.map((ex, k) => (
-                <Row
-                  key={k}
-                  ex={ex}
-                  subtitle={ex.sets + ' sets · ' + ex.reps}
-                  onPress={() =>
-                    hasCompletedOnboarding ? n.navigate('ExerciseDetail', { exercise: ex }) : setInfo(ex)
-                  }
-                />
-              ))}
-            </Reveal>
-          ))}
+          <PlanPreview
+            plan={preview}
+            guide={
+              hasCompletedOnboarding
+                ? (exercise) => n.navigate('ExerciseDetail', { exercise })
+                : undefined
+            }
+          />
           <Button onPress={() => set(null)}>Discard preview</Button>
         </>
       ) : (
@@ -114,8 +95,8 @@ export default function Planner({ navigation: n }) {
               Plan your week
             </Label>
             <Label muted>
-              Build a training schedule and meal suggestions around your goals, equipment and available
-              time.
+              Build a training schedule and meal suggestions around your goals, equipment and
+              available time.
             </Label>
             <Label bold>{prefs.workoutDays} days per week</Label>
           </View>
@@ -133,8 +114,8 @@ export default function Planner({ navigation: n }) {
             </>
           ) : (
             <Label muted>
-              Connected planning requires a verified account and a configured planner. You can build a
-              plan on this device.
+              Connected planning requires a verified account and a configured planner. You can build
+              a plan on this device.
             </Label>
           )}
           <Button icon="options-outline" onPress={local}>

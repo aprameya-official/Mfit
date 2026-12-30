@@ -1,7 +1,8 @@
+import { MovementCard, useDemo } from './MovementCards';
 import React from 'react';
 import { View, TextInput, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Label, Button, Thumb, line } from './ui';
+import { Label, Button, line } from './ui';
 import { useTheme } from '../context/ThemeContext';
 import { asRows, valid } from '../utils/training';
 import { lookup } from '../services/exerciseDbService';
@@ -12,8 +13,18 @@ export function planRows(ex, logs = []) {
 export function validPlan(ex) {
   return planRows(ex).every((r) => valid(r) && Number(r.weight) <= 999.99);
 }
-export default function Prescription({ ex, change, guide, replace, remove, number = 1, logs = [] }) {
+export default function Prescription({
+  ex,
+  change,
+  guide,
+  replace,
+  remove,
+  number = 1,
+  controller,
+  logs = [],
+}) {
   const { theme: t } = useTheme();
+  const local = useDemo(controller);
   const rows = planRows(ex, logs),
     timed = rows[0].timed;
   const apply = (next) =>
@@ -37,23 +48,17 @@ export default function Prescription({ ex, change, guide, replace, remove, numbe
   const rest = parseInt(ex.rest ?? 60) || 0;
   return (
     <View style={{ gap: 12 }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={'Guide for ' + ex.name}
-        onPress={guide}
-        style={line}
-      >
-        <Thumb ex={ex} size={62} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Label bold size={17}>
-            {ex.name}
-          </Label>
-          <Label muted size={12} style={{ textTransform: 'capitalize' }}>
-            {lookup(ex.name)?.target || ex.muscleGroup} · {rows.length} sets
-          </Label>
-        </View>
-        <Ionicons name="chevron-forward" color={t.textSecondary} size={16} />
-      </Pressable>
+      <MovementCard
+        embedded
+        identity={number}
+        index={number - 1}
+        ex={ex}
+        demo={local}
+        guide={guide}
+        subtitle={
+          (lookup(ex.name)?.target || ex.muscleGroup || 'Training') + ' · ' + rows.length + ' sets'
+        }
+      />
       <View style={{ ...line, gap: 6 }}>
         <Button icon="play-outline" style={{ flex: 1, paddingHorizontal: 6 }} onPress={guide}>
           How to
@@ -143,7 +148,9 @@ export default function Prescription({ ex, change, guide, replace, remove, numbe
         </View>
       ))}
       {!validPlan(ex) && (
-        <Label color={t.error}>Enter positive whole reps or seconds and a weight below 1,000 kg.</Label>
+        <Label color={t.error}>
+          Enter positive whole reps or seconds and a weight below 1,000 kg.
+        </Label>
       )}
       <Button
         icon="add-circle-outline"

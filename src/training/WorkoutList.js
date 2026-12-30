@@ -1,18 +1,18 @@
+import { MovementCard, useDemo } from './MovementCards';
 import { useIsFocused } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
+import { View } from 'react-native';
+
 import { useWorkoutLog } from '../context/WorkoutLogContext';
 import { useOnboarding } from '../context/OnboardingContext';
-import { Button, Label, line, Thumb } from './ui';
-import { lookup } from '../services/exerciseDbService';
+import { Button, Label, line } from './ui';
+
 import Picker from './Choose';
 import Sheet from './Sheet';
 import Prescription, { validPlan, planRows } from './Prescription';
 
 export default function WorkoutList({ day, save, n, start }) {
-  const { theme: t } = useTheme(),
+  const demo = useDemo(),
     { logs } = useWorkoutLog(),
     { prefs } = useOnboarding();
   const [draft, edit] = useState(null),
@@ -33,7 +33,7 @@ export default function WorkoutList({ day, save, n, start }) {
     n.navigate('ExerciseDetail', { exercise: ex });
   }
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 10 }}>
       <View style={line}>
         <Label bold size={12} style={{ flex: 1, letterSpacing: 0.9 }}>
           {exercises.length} EXERCISES
@@ -47,71 +47,38 @@ export default function WorkoutList({ day, save, n, start }) {
           icon="add-outline"
           label="Add exercises"
           disabled={exercises.length >= 30}
-          onPress={() => choose('add')}
+          onPress={() => {
+            demo.select(null);
+            choose('add');
+          }}
         />
       </View>
       {exercises.map((ex, i) => {
         const rows = planRows(ex, logs),
           first = rows[0],
           weight = Number(first.weight);
+        const subtitle =
+          rows.length +
+          ' sets · ' +
+          first.reps +
+          (first.timed ? ' sec' : ' reps') +
+          (weight
+            ? ' · ' +
+              Number((weight * (prefs.lb ? 2.20462 : 1)).toFixed(2)) +
+              (prefs.lb ? ' lb' : ' kg')
+            : '');
         return (
-          <View
+          <MovementCard
             key={i + ex.name}
-            style={{
-              ...line,
-              paddingVertical: compact ? 4 : 11,
-              borderBottomWidth: 1,
-              borderColor: t.border,
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => guide(ex)}
-              style={{ ...line, flex: 1, gap: 14 }}
-            >
-              {!compact && (
-                <View>
-                  <Thumb ex={ex} size={70} />
-                  {lookup(ex.name)?.video != null && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        right: -5,
-                        backgroundColor: t.surfaceLight,
-                        borderRadius: 9,
-                        padding: 5,
-                      }}
-                    >
-                      <Ionicons name="videocam" color={t.primary} size={14} />
-                    </View>
-                  )}
-                </View>
-              )}
-              <View style={{ flex: 1, gap: 5 }}>
-                <Label bold size={16}>
-                  {ex.name}
-                </Label>
-                <Label muted size={13}>
-                  {rows.length} sets · {first.reps}
-                  {first.timed ? ' sec' : ' reps'}
-                  {weight
-                    ? ' · ' +
-                      Number((weight * (prefs.lb ? 2.20462 : 1)).toFixed(2)) +
-                      (prefs.lb ? ' lb' : ' kg')
-                    : ''}
-                </Label>
-              </View>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={'Edit ' + ex.name}
-              onPress={() => edit({ index: i, ex })}
-              style={{ width: 35, height: 48, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Ionicons name="ellipsis-vertical" size={19} color={t.textSecondary} />
-            </Pressable>
-          </View>
+            identity={(day.scheduledDate || day.title) + ':' + i}
+            demo={demo}
+            index={i}
+            ex={ex}
+            compact={compact}
+            guide={() => guide(ex)}
+            edit={() => edit({ index: i, ex })}
+            subtitle={subtitle}
+          />
         );
       })}
       {focused && draft && !pick && (

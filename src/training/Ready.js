@@ -1,6 +1,7 @@
+import { MovementCards } from './MovementCards';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
-import { Page, Label, Button, Reveal, useMotion, Thumb, line } from './ui';
+import { Page, Label, Button, Reveal, useMotion, line } from './ui';
 import { useAuth } from '../context/AuthContext';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useTheme } from '../context/ThemeContext';
@@ -30,7 +31,8 @@ export default function Ready({ navigation: n }) {
     return () => clearInterval(id);
   }, [motion]);
   const minutes =
-    { quick: '≤20', short: '20–40', standard: '40–60', long: '60+' }[prefs.workoutDuration] || '40–60';
+    { quick: '≤20', short: '20–40', standard: '40–60', long: '60+' }[prefs.workoutDuration] ||
+    '40–60';
   return (
     <Page
       title="Step 16 of 16"
@@ -107,23 +109,7 @@ export default function Ready({ navigation: n }) {
             <Label bold size={20}>
               {day.title}
             </Label>
-            {day.exercises.map((ex, i) => (
-              <View
-                key={i}
-                style={{ ...line, backgroundColor: t.surface, padding: 10, borderRadius: 20 }}
-              >
-                <Thumb ex={ex} size={85} />
-                <View style={{ flex: 1, gap: 6 }}>
-                  <Label bold size={16}>
-                    {ex.name}
-                  </Label>
-                  <Label muted>
-                    {ex.sets} sets · {ex.reps}
-                    {typeof ex.reps === 'number' ? ' reps' : ''}
-                  </Label>
-                </View>
-              </View>
-            ))}
+            <MovementCards exercises={day.exercises} />
           </Reveal>
         </Reveal>
       )}
